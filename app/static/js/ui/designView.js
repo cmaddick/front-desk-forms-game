@@ -11,8 +11,10 @@ import {
 } from './designModel.js';
 import { renderPropertySheet } from './propertySheet.js';
 import { comboBoxWizard, optionGroupWizard } from './wizards.js';
-import { openMacroBuilder } from './macroView.js';
-import { messageBox, confirmBox } from './dialogs.js';
+import { openMacroBuilder as openMacroView } from './macroView.js';
+import { openMacroBuilder, chooseBuilder } from './macroBuilder.js';
+import { hasActions } from './macroModel.js';
+import { messageBox, confirmBox, panelDialog } from './dialogs.js';
 import { mountFormView } from './formView.js';
 import {
   BoundForm, cloneDatabase, checkExpression, findTable, findField, findControlForField, CONTROL_TYPE_LABELS,
@@ -95,6 +97,10 @@ export function mountDesignView(root, app, hooks) {
         ribbonButton('Add Existing Fields', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showFieldList) }, onclick: () => { app.showFieldList = !app.showFieldList; render(); } }, h('span', { class: 'rb-icon' }, '☰'), 'Add Existing Fields'),
         ribbonButton('Property Sheet', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showPropertySheet) }, onclick: () => { app.showPropertySheet = !app.showPropertySheet; render(); } }, h('span', { class: 'rb-icon' }, '⚙'), 'Property Sheet'),
         ribbonButton('Delete the selected control', { disabled: app.view !== 'design' || !app.selected, onclick: () => removeSelected() }, h('span', { class: 'rb-icon' }, '✕'), 'Delete'),
+        ribbonButton('Tab Order', {
+          disabled: app.view !== 'design' || !(app.level.editableProperties ?? []).includes('tabIndex'),
+          onclick: () => openTabOrder(),
+        }, h('span', { class: 'rb-icon' }, '⇥'), 'Tab Order'),
         ribbonButton('Start again with the original form', { onclick: () => resetForm() }, h('span', { class: 'rb-icon' }, '↺'), 'Reset form')),
       h('div', { class: 'ribbon-group-name' }, 'Tools'));
 
@@ -387,14 +393,72 @@ export function mountDesignView(root, app, hooks) {
   }
 
   async function openBuilder(control) {
-    if (!control.onClick) {
-      await messageBox('This button has no On Click macro. You will build macros from Level 2.', { type: 'Information' });
+    const editable = (app.level.editableProperties ?? []).includes('onClick');
+    if (!editable) {
+      if (!hasActions(control.onClick)) {
+        await messageBox('This button has no On Click macro. You will build macros from Level 2.', { type: 'Information' });
+        return;
+      }
+      await openMacroView(app.design.name, control, {
+        note: 'In this level the submit macro is provided: it saves the record, shows a message and moves to a new record. You build your own macros from Level 2.',
+      });
       return;
     }
-    const editable = (app.level.editableProperties ?? []).includes('onClick');
-    await openMacroBuilder(app.design.name, control, {
-      note: editable ? null : 'In this level the submit macro is provided: it saves the record, shows a message and moves to a new record. You build your own macros from Level 2.',
+    // An empty event asks which builder to use first, as in Access.
+    if (!hasActions(control.onClick) && !(await chooseBuilder())) return;
+    const saved = await openMacroBuilder({ formName: app.design.name, control, messageOptions: app.level.messageOptions ?? [] });
+    if (saved) {
+      control.onClick = saved;
+      app.selected = control.name;
+      commit();
+    }
+  }
+
+  /** Access's Tab Order dialog: put the controls in the order Tab moves through them. */
+  async function openTabOrder() {
+    const sectionRank = (c) => SECTIONS.indexOf(c.section);
+    let order = app.design.controls
+      .filter((c) => c.tabIndex !== undefined && c.controlType !== 'Label')
+      .sort((a, b) => a.tabIndex - b.tabIndex);
+    const result = await panelDialog('Tab Order', (close) => {
+      const list = h('ol', { class: 'tab-order-list' });
+      const draw = (focusName = null, focusDirection = null) => {
+        replaceChildren(list, order.map((c, i) => h('li', {},
+          h('span', { class: 'tab-order-name' }, c.name),
+          h('button', {
+            type: 'button', class: 'mb-tool', disabled: i === 0, dataset: { name: c.name, dir: 'up' },
+            attrs: { 'aria-label': `Move ${c.name} up` },
+            onclick: () => { [order[i - 1], order[i]] = [order[i], order[i - 1]]; draw(c.name, 'up'); },
+          }, '▲'),
+          h('button', {
+            type: 'button', class: 'mb-tool', disabled: i === order.length - 1, dataset: { name: c.name, dir: 'down' },
+            attrs: { 'aria-label': `Move ${c.name} down` },
+            onclick: () => { [order[i + 1], order[i]] = [order[i], order[i + 1]]; draw(c.name, 'down'); },
+          }, '▼'))));
+        if (focusName) {
+          const button = list.querySelector(`[data-name="${CSS.escape(focusName)}"][data-dir="${focusDirection}"]:not([disabled])`)
+            ?? list.querySelector(`[data-name="${CSS.escape(focusName)}"]:not([disabled])`);
+          button?.focus();
+        }
+      };
+      draw();
+      return h('div', {},
+        h('p', {}, 'Custom Order: the order the cursor moves through the controls when you press Tab.'),
+        list,
+        h('div', { class: 'dialog-buttons' },
+          h('button', {
+            type: 'button', class: 'button',
+            onclick: () => {
+              order = [...order].sort((a, b) => sectionRank(a) - sectionRank(b) || a.top - b.top || a.left - b.left);
+              draw();
+            },
+          }, 'Auto Order'),
+          h('button', { type: 'button', class: 'button', onclick: () => close(null) }, 'Cancel'),
+          h('button', { type: 'button', class: 'button primary', onclick: () => close(order) }, 'OK')));
     });
+    if (!result) return;
+    result.forEach((control, i) => { control.tabIndex = i; });
+    commit();
   }
 
   // ------------------------------------------------------------ the Property Sheet

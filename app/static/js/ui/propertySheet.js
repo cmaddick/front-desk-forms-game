@@ -7,6 +7,7 @@
 
 import { h, replaceChildren, toCm, fromCm } from './dom.js';
 import { CONTROL_TYPE_LABELS } from '../engine/index.js';
+import { hasActions } from './macroModel.js';
 
 export const TABS = ['Format', 'Data', 'Event', 'Other', 'All'];
 
@@ -80,7 +81,7 @@ function displayValue(prop, target) {
   switch (prop.kind) {
     case 'cm': return toCm(value ?? 0);
     case 'yesno': return (value ?? prop.fallback) ? 'Yes' : 'No';
-    case 'event': return value ? '[Embedded Macro]' : '';
+    case 'event': return hasActions(value) ? '[Embedded Macro]' : '';
     case 'int': return value === undefined ? '' : String(value);
     default: return value ?? '';
   }

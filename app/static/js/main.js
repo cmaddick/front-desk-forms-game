@@ -19,7 +19,7 @@ import { submitScore, onScoreUpdate, startRetrying } from './net/scoreQueue.js';
 import { followBoard } from './net/boardClient.js';
 
 // Levels whose screens are built so far. The rest arrive in later milestones.
-const PLAYABLE = new Set(['level1']);
+const PLAYABLE = new Set(['level1', 'level2', 'level3']);
 
 const root = document.getElementById('app');
 const crumbs = document.getElementById('crumbs');
@@ -158,7 +158,10 @@ function showWelcome() {
           h('p', {}, `${level.formName}: ${level.concept}`),
           best !== null ? h('p', { class: 'best' }, `Your best: ${best} / 100`) : null),
         playable
-          ? h('button', { type: 'button', class: 'button primary', onclick: () => openLevel(level.id) }, 'Play')
+          ? h('button', {
+            type: 'button', class: 'button primary', onclick: () => openLevel(level.id),
+            attrs: { 'aria-label': `Play Level ${level.number}: ${level.title}` },
+          }, 'Play')
           : h('span', { class: 'coming' }, note));
     })),
     h('p', {}, h('button', { type: 'button', class: 'link-button', onclick: leaveRoom }, inRoom(app.player) ? 'Leave this room' : 'Join a room instead'))));
@@ -166,15 +169,21 @@ function showWelcome() {
 }
 
 function showBrief() {
-  return panelDialog(`Level ${app.level.number}: ${app.level.title}`, (close) => h('div', { class: 'brief' },
+  // The text scrolls on its own and the button sits below it, so focusing the
+  // button never scrolls the brief past its start.
+  return panelDialog(`Level ${app.level.number}: ${app.level.title}`, (close) => h('div', { class: 'brief' }, h('div', { class: 'brief-scroll' },
     h('p', { class: 'brief-scene' }, app.level.brief),
     h('h3', {}, 'Your goal'),
     h('p', {}, app.level.goal),
+    (app.level.tips ?? []).length ? [
+      h('h3', {}, 'New in this level'),
+      h('dl', { class: 'tips' }, app.level.tips.map((tip) => [h('dt', {}, tip.title), h('dd', {}, tip.text)])),
+    ] : null,
     h('h3', {}, 'How it works'),
     h('ol', {},
       h('li', {}, `Set up ${app.level.formName} in Design View. Use Form View to try it out.`),
       h('li', {}, 'Click Start the shift. The temp types exactly what each customer says and clicks the button. You just watch.'),
-      h('li', {}, 'The debrief shows what reached the table and why. Rebuild and try again as often as you like.')),
+      h('li', {}, 'The debrief shows what reached the table and why. Rebuild and try again as often as you like.'))),
     h('div', { class: 'dialog-buttons' }, h('button', { type: 'button', class: 'button primary', onclick: () => close() }, 'Start building'))));
 }
 
@@ -247,6 +256,19 @@ function sendResult(result, statusLine) {
   });
 }
 
+/** The next level after this one that can be played here, or null. */
+function nextLevel() {
+  const levels = app.pack.levels;
+  const after = levels.slice(levels.indexOf(app.level) + 1);
+  return after.find((level) => levelState(level).playable) ?? null;
+}
+
+function nextLevelNote() {
+  const later = app.pack.levels.slice(app.pack.levels.indexOf(app.level) + 1);
+  if (later.length === 0) return 'Levels 4 and 5 arrive in a later update.';
+  return 'The next level isn\'t open in this room yet.';
+}
+
 function showDebrief(result, best) {
   leaveScreen();
   setCrumbs(app.pack.business.name, `Level ${app.level.number}: ${app.level.title}`, 'Debrief');
@@ -260,7 +282,8 @@ function showDebrief(result, best) {
     onRebuild: () => { app.view = 'design'; showDesign(); },
     onReplay: () => startShift(),
     onLeaderboard: inRoom(app.player) ? () => showLeaderboard(() => showDebrief(result, best)) : null,
-    nextLevelNote: 'Levels 2 and 3 arrive in a later update.',
+    onNextLevel: nextLevel() ? () => openLevel(nextLevel().id) : null,
+    nextLevelNote: nextLevelNote(),
     scoreStatus: statusLine,
   });
   sendResult(result, statusLine);

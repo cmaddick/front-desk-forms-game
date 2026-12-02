@@ -64,7 +64,7 @@ function recordsTable(result, fields, tableName) {
  * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet) }
  */
 export function renderDebrief(root, {
-  level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null,
+  level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null, onNextLevel = null,
 }) {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
@@ -82,8 +82,8 @@ export function renderDebrief(root, {
       h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, '◀ Back to Design View'),
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
       onLeaderboard ? h('button', { type: 'button', class: 'button', onclick: onLeaderboard }, 'Leaderboard') : null,
-      h('button', { type: 'button', class: 'button', disabled: true, attrs: { title: nextLevelNote } }, 'Next level ▶'),
-      nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
+      h('button', { type: 'button', class: 'button', disabled: !onNextLevel, onclick: onNextLevel, attrs: { title: onNextLevel ? null : nextLevelNote } }, 'Next level ▶'),
+      !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
     scoreStatus,
 
     h('div', { class: 'debrief-columns' },

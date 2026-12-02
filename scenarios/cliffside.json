@@ -2079,6 +2079,20 @@
         "CheckBox",
         "CommandButton",
         "Label"
+      ],
+      "tips": [
+        {
+          "title": "Add Existing Fields",
+          "text": "Drag a field onto the form, or double-click it. Access adds a Text Box, or a Check Box for a Yes/No field."
+        },
+        {
+          "title": "Directed input",
+          "text": "A Combo Box, Option Group or Check Box lets people pick instead of type, so they can't enter something the table can't use."
+        },
+        {
+          "title": "The Combo Box Wizard",
+          "text": "Choose Combo Box on the ribbon and click on the form. The wizard asks where the list comes from and which field stores the choice. Hide the key column so people see names, not numbers."
+        }
       ]
     },
     {
@@ -3287,6 +3301,32 @@
         "CheckBox",
         "CommandButton",
         "Label"
+      ],
+      "tips": [
+        {
+          "title": "Default Value (Property Sheet, Data tab)",
+          "text": "=Date() fills in today's date on every new record, so nobody has to type it."
+        },
+        {
+          "title": "Enabled and Locked (Data tab)",
+          "text": "Enabled = No stops anyone clicking into a control. Locked = Yes stops its value changing. Use both for an ID that Access fills in."
+        },
+        {
+          "title": "The Macro Builder",
+          "text": "Select cmdSubmit and, on the Event tab, click … next to On Click. The Else part is there already. Type the first check in the If box, then use Add Else If for each other check."
+        },
+        {
+          "title": "Conditions",
+          "text": "IsNull([MemberID]) is true when MemberID is empty. Join checks with Or, as in IsNull([Hours]) Or [Hours]<1 Or [Hours]>4. Date() is today."
+        },
+        {
+          "title": "Inside each check",
+          "text": "Add a MessageBox that tells the user how to fix the problem, then GoToControl with the name of the control to move to."
+        },
+        {
+          "title": "Tab Order",
+          "text": "The Tab Order button on the ribbon sets the order the cursor moves through the controls. Auto Order goes top to bottom."
+        }
       ]
     },
     {
@@ -4492,6 +4532,20 @@
         "CheckBox",
         "CommandButton",
         "Label"
+      ],
+      "tips": [
+        {
+          "title": "Name (Property Sheet, Other tab)",
+          "text": "Name each control after its field, and the button cmdSubmit. Macros find controls by Name, so [Hours] fails if the control is still called Text6."
+        },
+        {
+          "title": "Data Entry (Form, Data tab)",
+          "text": "Click an empty part of the form (or choose Form in the Property Sheet). Data Entry = Yes opens the form on a new, blank record instead of an old one."
+        },
+        {
+          "title": "Finishing the Else",
+          "text": "SaveRecord, then a MessageBox to confirm the save, then GoToRecord with Record set to New so the form clears for the next record."
+        }
       ]
     }
   ]

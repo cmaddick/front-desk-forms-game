@@ -127,6 +127,16 @@
           "type": "array",
           "items": { "enum": ["name", "caption", "controlSource", "rowSource", "limitToList", "defaultValue", "enabled", "locked", "tabStop", "tabIndex", "onClick", "dataEntry", "left", "top", "width", "height", "linkMasterFields", "linkChildFields", "sourceObject"] }
         },
+        "tips": {
+          "description": "Short 'New in this level' notes shown in the brief, so every feature is introduced before the level relies on it.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "text"],
+            "additionalProperties": false,
+            "properties": { "title": { "type": "string" }, "text": { "type": "string" } }
+          }
+        },
         "tools": {
           "description": "Ribbon Controls group tools the student can use in this level.",
           "type": "array",
