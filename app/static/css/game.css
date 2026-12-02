@@ -339,6 +339,63 @@ tr.row-bad td { background: var(--bad-tint); }
 tr.row-note td { background: var(--note-tint); }
 td.cell-bad { font-weight: 700; color: var(--bad); text-decoration: underline wavy; }
 
+/* ------------------------------------------------------------------ app bar extras, join screen */
+
+.app-bar .spacer { flex: 1; }
+.player-info { font-size: 15px; }
+.player-name { font-weight: 600; }
+.app-bar-button { border: 1px solid rgba(255, 255, 255, 0.7); background: transparent; color: #fff; border-radius: var(--radius); padding: 3px 12px; cursor: pointer; }
+.app-bar-button:hover { background: rgba(255, 255, 255, 0.15); }
+
+.link-button { border: none; background: none; padding: 0; color: #1d4f91; text-decoration: underline; cursor: pointer; }
+.notice { background: var(--note-tint); border-left: 4px solid var(--note); padding: 8px 12px; border-radius: var(--radius); }
+
+.join { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+.join h1 { font-size: 32px; margin: 8px 0; color: var(--access-dark); }
+.join-form { background: var(--paper); padding: 20px 24px; border-radius: var(--radius); box-shadow: var(--shadow); display: grid; gap: 8px; justify-items: start; }
+.join-label { font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+.join-code { font-size: 24px; letter-spacing: 2px; text-transform: uppercase; width: 200px; padding: 6px 10px; border: 1px solid #8a8886; border-radius: var(--radius); }
+.nickname-choices { display: grid; gap: 6px; width: 100%; }
+.nickname-choice { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line-soft); border-radius: var(--radius); }
+.nickname-choice:has(input:checked) { border-color: var(--access); background: var(--access-tint); }
+.nickname-choice label { font-size: 18px; flex: 1; cursor: pointer; }
+.nickname-choice input { width: 18px; height: 18px; }
+.join-error { color: var(--bad); font-weight: 600; margin: 4px 0; min-height: 1.4em; }
+.button.big { font-size: 18px; padding: 6px 28px; }
+.privacy { background: var(--paper); padding: 10px 14px; border-radius: var(--radius); border-left: 4px solid #1d5fbf; }
+.score-status { font-weight: 600; margin: 0 0 12px; }
+
+/* ------------------------------------------------------------------ leaderboard */
+
+.leaderboard-screen { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; justify-items: start; }
+.leaderboard-holder { width: 100%; }
+.leaderboard { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 20px 20px; }
+.lb-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 16px; justify-content: space-between; }
+.lb-header h2 { margin: 6px 0; }
+.lb-status { margin: 0; color: var(--ink-soft); }
+.lb-live::before { content: "● "; color: var(--good); }
+.lb-offline { color: var(--bad); font-weight: 600; }
+.leaderboard.frozen .lb-status { color: var(--access-dark); font-size: 1.2em; }
+.leaderboard.frozen .lb-status::before { content: none; }
+.lb-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 8px 0 0; }
+.lb-tab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 6px 14px; cursor: pointer; border-radius: var(--radius) var(--radius) 0 0; }
+.lb-tab.active { border-color: var(--line); background: var(--paper); margin-bottom: -1px; font-weight: 600; }
+.lb-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.lb-table caption { text-align: left; font-weight: 600; padding: 6px 0; }
+.lb-table th { text-align: left; border-bottom: 2px solid var(--line); padding: 6px 10px; }
+.lb-table td { border-bottom: 1px solid var(--line-soft); padding: 6px 10px; }
+.lb-rank, .lb-score, .lb-time { font-variant-numeric: tabular-nums; }
+.lb-table tr.lb-mine td { background: var(--access-tint); font-weight: 700; }
+.lb-table tr.lb-mine td:first-child { box-shadow: inset 4px 0 0 var(--access); }
+.lb-you { font-weight: 400; }
+
+.board-page main { padding: 16px 24px; }
+.board-page .app-bar { height: 64px; }
+.board-page .app-bar .crumbs { font-size: 24px; }
+.leaderboard.big { font-size: 26px; max-width: 1600px; margin: 0 auto; }
+.leaderboard.big h2 { font-size: 34px; }
+.leaderboard.big .lb-table td, .leaderboard.big .lb-table th { padding: 10px 16px; }
+
 /* ------------------------------------------------------------------ smaller screens (down to 1366 x 768) */
 
 @media (max-width: 1500px) {

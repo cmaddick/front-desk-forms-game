@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard {{ room_code }} – Front Desk</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/boardPage.js') }}"></script>
+</head>
+<body class="board-page">
+  <header class="app-bar">
+    <span class="app-name">Front Desk</span>
+    <span class="crumbs">Join at <strong id="join-address"></strong> with code <strong>{{ room_code }}</strong></span>
+    <span class="spacer"></span>
+    <button type="button" id="fullscreen" class="app-bar-button">Full screen</button>
+  </header>
+  <main id="board" data-room="{{ room_code }}">
+    <p class="loading">Loading the leaderboard…</p>
+  </main>
+</body>
+</html>

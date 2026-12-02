@@ -1,24 +1,35 @@
-// Front Desk: the game page. Screens: welcome -> brief -> Design View -> shift -> debrief.
-// Everything runs in the browser, so a level can be played with no server
-// connection once the page and scenario pack have loaded.
+// Front Desk: the game page.
+// Screens: join -> welcome -> brief -> Design View -> shift -> debrief, plus the leaderboard.
+// Levels run entirely in the browser, so the game keeps working if the server
+// can't be reached: scores wait in a queue and the board says it's offline.
 
 import * as engine from './engine/index.js';
 import { h, replaceChildren } from './ui/dom.js';
 import * as storage from './ui/storage.js';
-import { panelDialog } from './ui/dialogs.js';
+import { panelDialog, confirmBox } from './ui/dialogs.js';
 import { copyDesign } from './ui/designModel.js';
 import { mountDesignView } from './ui/designView.js';
 import { playShift } from './ui/shiftView.js';
 import { renderDebrief } from './ui/debrief.js';
+import { mountJoinView } from './ui/joinView.js';
+import { renderLeaderboard } from './ui/leaderboardView.js';
+import { api } from './net/api.js';
+import { currentPlayer, savePlayer, forgetPlayer, inRoom } from './net/player.js';
+import { submitScore, onScoreUpdate, startRetrying } from './net/scoreQueue.js';
+import { followBoard } from './net/boardClient.js';
 
 // Levels whose screens are built so far. The rest arrive in later milestones.
 const PLAYABLE = new Set(['level1']);
 
 const root = document.getElementById('app');
 const crumbs = document.getElementById('crumbs');
+const playerInfo = document.getElementById('player-info');
+const leaderboardButton = document.getElementById('leaderboard-button');
+
 const app = {
   pack: null,
   db: null,
+  player: null,
   level: null,
   design: null,
   today: engine.todayDate(),
@@ -30,31 +41,100 @@ const app = {
   showPropertySheet: true,
   speed: storage.load('speed', 'normal'),
   levelStartedAt: 0,
+  stopBoard: null, // stops following the leaderboard when we leave that screen
 };
 
 function setCrumbs(...parts) {
   replaceChildren(crumbs, parts.filter(Boolean).join(' › '));
 }
 
+/** Leave whatever screen we're on: stop the live board if it's running. */
+function leaveScreen() {
+  app.stopBoard?.();
+  app.stopBoard = null;
+}
+
+function showPlayerInfo() {
+  if (inRoom(app.player)) {
+    replaceChildren(playerInfo, h('span', { class: 'player-name' }, app.player.nickname), ` · room ${app.player.roomCode}`);
+    leaderboardButton.hidden = false;
+  } else {
+    replaceChildren(playerInfo, app.player?.practice ? 'Practice (no leaderboard)' : '');
+    leaderboardButton.hidden = true;
+  }
+}
+
 // ---------------------------------------------------------------- loading
 
 async function loadPack() {
-  const response = await fetch(`api/scenarios/${encodeURIComponent(root.dataset.pack)}`);
-  if (!response.ok) throw new Error(`The scenario couldn't be loaded (${response.status}).`);
-  return response.json();
+  const reply = await api('GET', `/api/scenarios/${encodeURIComponent(root.dataset.pack)}`);
+  if (!reply.ok) throw new Error(reply.offline ? "We can't reach the Front Desk server." : `The scenario couldn't be loaded (${reply.status}).`);
+  return reply.data;
+}
+
+/** Quietly refresh the room's settings (open levels, frozen or not). Fine if it fails. */
+async function refreshRoom() {
+  if (!inRoom(app.player)) return;
+  const reply = await api('GET', `/api/rooms/${encodeURIComponent(app.player.roomCode)}/board`);
+  if (reply.ok) {
+    app.player.room = { ...app.player.room, ...reply.data.room };
+    savePlayer(app.player);
+  }
 }
 
 // ---------------------------------------------------------------- screens
 
+function showJoin() {
+  leaveScreen();
+  setCrumbs('Join a room');
+  showPlayerInfo();
+  mountJoinView(root, {
+    joined: (player) => {
+      app.player = player;
+      savePlayer(player);
+      showWelcome();
+    },
+    practise: () => {
+      app.player = { practice: true };
+      savePlayer(app.player);
+      showWelcome();
+    },
+  });
+}
+
+function levelState(level) {
+  if (!PLAYABLE.has(level.id)) return { playable: false, note: 'Coming soon' };
+  if (inRoom(app.player) && !(app.player.room?.openLevels ?? []).includes(level.id)) {
+    return { playable: false, note: 'Not open in this room' };
+  }
+  return { playable: true };
+}
+
+async function leaveRoom() {
+  const message = inRoom(app.player)
+    ? `Leave room ${app.player.roomCode}? Your scores stay on the leaderboard, but you'll need a new nickname to join again.`
+    : 'Stop practising and join a room?';
+  if (!(await confirmBox(message))) return;
+  forgetPlayer();
+  app.player = null;
+  showJoin();
+}
+
 function showWelcome() {
+  leaveScreen();
   setCrumbs(app.pack.business.name);
+  showPlayerInfo();
+  const frozen = app.player?.room?.status === 'frozen';
   replaceChildren(root, h('div', { class: 'welcome' },
     h('h1', {}, 'Front Desk'),
-    h('p', { class: 'lead' }, `Build Access forms for ${app.pack.business.name}, then watch the new temp use them.`),
+    inRoom(app.player)
+      ? h('p', { class: 'lead' }, `You're playing as `, h('strong', {}, app.player.nickname), ` in room ${app.player.roomCode}.`)
+      : h('p', { class: 'lead' }, 'You\'re practising: scores stay on this computer.'),
+    frozen ? h('p', { class: 'notice' }, 'Your teacher has frozen this room. You can still play, but new scores won\'t be added.') : null,
     h('div', { class: 'business-brief' }, h('h2', {}, app.pack.business.name), h('p', {}, app.pack.business.brief)),
     h('h2', {}, 'Levels'),
     h('ol', { class: 'level-list' }, app.pack.levels.map((level) => {
-      const playable = PLAYABLE.has(level.id);
+      const { playable, note } = levelState(level);
       const best = storage.load(`best:${level.id}`, null);
       return h('li', { class: ['level-card', !playable && 'locked'] },
         h('div', { class: 'level-number' }, String(level.number)),
@@ -64,8 +144,9 @@ function showWelcome() {
           best !== null ? h('p', { class: 'best' }, `Your best: ${best} / 100`) : null),
         playable
           ? h('button', { type: 'button', class: 'button primary', onclick: () => openLevel(level.id) }, 'Play')
-          : h('span', { class: 'coming' }, 'Coming soon'));
-    }))));
+          : h('span', { class: 'coming' }, note));
+    })),
+    h('p', {}, h('button', { type: 'button', class: 'link-button', onclick: leaveRoom }, inRoom(app.player) ? 'Leave this room' : 'Join a room instead'))));
   root.querySelector('button.primary')?.focus();
 }
 
@@ -83,6 +164,7 @@ function showBrief() {
 }
 
 async function openLevel(levelId) {
+  leaveScreen();
   app.level = engine.findLevel(app.pack, levelId);
   app.design = storage.load(`design:${levelId}`, null) ?? copyDesign(app.level.startingDesign);
   app.selected = null;
@@ -94,6 +176,7 @@ async function openLevel(levelId) {
 }
 
 function showDesign() {
+  leaveScreen();
   setCrumbs(app.pack.business.name, `Level ${app.level.number}: ${app.level.title}`, 'Design View');
   mountDesignView(root, app, {
     changed: () => storage.save(`design:${app.level.id}`, app.design),
@@ -109,6 +192,7 @@ function showDesign() {
 }
 
 async function startShift() {
+  leaveScreen();
   const timeMs = Math.round(performance.now() - app.levelStartedAt);
   const design = copyDesign(app.design); // the student can't change it mid-shift
   const queue = engine.buildQueue(app.level.queue, { seed: `${Date.now()}-${Math.random()}`, today: app.today });
@@ -124,9 +208,35 @@ async function startShift() {
   showDebrief(result, best);
 }
 
+/** Send the result to the leaderboard and keep the debrief's status line up to date. */
+function sendResult(result, statusLine) {
+  if (!inRoom(app.player)) {
+    statusLine.textContent = 'You\'re practising, so this score stays on this computer.';
+    return;
+  }
+  statusLine.textContent = 'Sending your score to the leaderboard…';
+  const id = submitScore(app.player.token, result);
+  const stop = onScoreUpdate((update) => {
+    if (update.id !== id) return;
+    if (update.state === 'sent') {
+      statusLine.textContent = update.counts
+        ? '✓ Your score is on the leaderboard.'
+        : '✓ Score sent. Only your first attempt counts in this room.';
+      stop();
+    } else if (update.state === 'queued') {
+      statusLine.textContent = 'Leaderboard offline: your score is saved and will be sent when the connection is back.';
+    } else {
+      statusLine.textContent = `This score wasn't added to the leaderboard: ${update.message}`;
+      stop();
+    }
+  });
+}
+
 function showDebrief(result, best) {
+  leaveScreen();
   setCrumbs(app.pack.business.name, `Level ${app.level.number}: ${app.level.title}`, 'Debrief');
   const table = engine.findTable(app.db, app.level.recordSource);
+  const statusLine = h('p', { class: 'score-status', attrs: { role: 'status' } });
   renderDebrief(root, {
     level: app.level,
     result,
@@ -134,24 +244,62 @@ function showDebrief(result, best) {
     tableFields: table.fields.map((f) => f.name),
     onRebuild: () => { app.view = 'design'; showDesign(); },
     onReplay: () => startShift(),
+    onLeaderboard: inRoom(app.player) ? () => showLeaderboard(() => showDebrief(result, best)) : null,
     nextLevelNote: 'Levels 2 and 3 arrive in a later update.',
+    scoreStatus: statusLine,
   });
+  sendResult(result, statusLine);
   root.querySelector('.debrief h2')?.setAttribute('tabindex', '-1');
   root.querySelector('.debrief h2')?.focus();
   window.frontDeskLastResult = result; // handy for the browser tests and for debugging
+}
+
+/** The room's leaderboard, with this player's row highlighted. `back` returns to the previous screen. */
+function showLeaderboard(back = showWelcome) {
+  leaveScreen();
+  setCrumbs(app.pack.business.name, 'Leaderboard');
+  const holder = h('div', { class: 'leaderboard-holder' });
+  replaceChildren(root, h('div', { class: 'leaderboard-screen' },
+    h('button', { type: 'button', class: 'button', onclick: () => back() }, '◀ Back'),
+    holder));
+  let board = null;
+  let state = 'connecting';
+  let tab = 'overall';
+  const draw = () => renderLeaderboard(holder, board, {
+    state, tab, highlight: app.player.nickname, onTab: (next) => { tab = next; draw(); },
+  });
+  draw();
+  app.stopBoard = followBoard(app.player.roomCode, {
+    onBoard: (next) => {
+      board = next;
+      app.player.room = { ...app.player.room, ...next.room };
+      draw();
+    },
+    onState: (next) => { state = next; draw(); },
+  });
 }
 
 // ---------------------------------------------------------------- start
 
 document.getElementById('home-link').addEventListener('click', (event) => {
   event.preventDefault();
-  if (app.pack) showWelcome();
+  if (!app.pack) return;
+  if (app.player) showWelcome();
+  else showJoin();
 });
+leaderboardButton.addEventListener('click', () => { if (inRoom(app.player)) showLeaderboard(); });
 
 try {
   app.pack = await loadPack();
   app.db = engine.databaseFromPack(app.pack);
-  showWelcome();
+  app.player = currentPlayer();
+  startRetrying();
+  if (app.player) {
+    await refreshRoom();
+    showWelcome();
+  } else {
+    showJoin();
+  }
 } catch (error) {
   replaceChildren(root, h('div', { class: 'load-error', attrs: { role: 'alert' } },
     h('h1', {}, 'Front Desk couldn\'t start'),
