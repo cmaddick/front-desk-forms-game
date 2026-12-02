@@ -171,6 +171,19 @@ def join_room(code):
     ), 201
 
 
+@game.post("/api/me")
+@limiter.limit(config_limit("RATE_BOARD"))
+def who_am_i():
+    """The player's current nickname (the teacher may have renamed them) and whether
+    they've been removed. The token goes in the body, never the URL."""
+    token = json_body().get("token")
+    db = database.get_db()
+    player = database.player_for_token(db, token) if isinstance(token, str) and len(token) < 200 else None
+    if player is None:
+        raise BadRequest("We don't recognise this player. Join the room again.", 403)
+    return jsonify(nickname=player["nickname"], removed=bool(player["removed"]), roomCode=player["room_code"])
+
+
 # ---------------------------------------------------------------- scores
 
 @game.post("/api/scores")

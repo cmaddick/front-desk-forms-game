@@ -230,6 +230,12 @@ def add_score(db, player, level, score, time_ms, mistake_keys):
 
 
 def counted_scores(db, room_id, attempt_mode):
+    """See counted_score_rows. Returns plain dicts without score ids."""
+    return [{key: row[key] for key in ("nickname", "level", "score", "time_ms")}
+            for row in counted_score_rows(db, room_id, attempt_mode)]
+
+
+def counted_score_rows(db, room_id, attempt_mode):
     """The score that counts for each player and level.
 
     Best attempt mode: the highest score (a faster time breaks a tie).
@@ -238,13 +244,120 @@ def counted_scores(db, room_id, attempt_mode):
     order = "s.attempt ASC" if attempt_mode == "first" else "s.score DESC, s.time_ms ASC, s.id ASC"
     rows = db.execute(
         f"""
-        SELECT nickname, level, score, time_ms FROM (
-            SELECT p.nickname, s.level, s.score, s.time_ms,
+        SELECT score_id, player_id, nickname, level, score, time_ms FROM (
+            SELECT s.id AS score_id, p.id AS player_id, p.nickname, s.level, s.score, s.time_ms,
                    ROW_NUMBER() OVER (PARTITION BY s.player_id, s.level ORDER BY {order}) AS pick
             FROM scores s JOIN players p ON p.id = s.player_id
             WHERE p.room_id = ? AND p.removed = 0
         ) WHERE pick = 1
+        ORDER BY nickname, level
         """,
         (room_id,),
     )
     return [dict(row) for row in rows]
+
+
+# ---------------------------------------------------------------- the teacher's dashboard
+
+def list_rooms(db):
+    """Every room, newest first, with how many players it has."""
+    rows = db.execute(
+        "SELECT rooms.*, COUNT(players.id) AS players FROM rooms"
+        " LEFT JOIN players ON players.room_id = rooms.id AND players.removed = 0"
+        " GROUP BY rooms.id ORDER BY rooms.created_at DESC, rooms.id DESC"
+    ).fetchall()
+    rooms = []
+    for row in rows:
+        room = dict(row)
+        room["open_levels"] = [level for level in room["open_levels"].split(",") if level]
+        if is_expired(room):
+            room["status"] = "closed"
+        rooms.append(room)
+    return rooms
+
+
+def update_room(db, code, open_levels=None, attempt_mode=None):
+    """Change a room's open levels and/or attempt mode."""
+    with db:
+        if open_levels is not None:
+            db.execute("UPDATE rooms SET open_levels = ? WHERE code = ?", (",".join(open_levels), code))
+        if attempt_mode is not None:
+            db.execute("UPDATE rooms SET attempt_mode = ? WHERE code = ?", (attempt_mode, code))
+        db.execute("UPDATE rooms SET board_version = board_version + 1 WHERE code = ?", (code,))
+
+
+def clear_room(db, room_id):
+    """Delete every score and mistake count in a room. Players stay, so nobody has to join again."""
+    with db:
+        db.execute("DELETE FROM scores WHERE player_id IN (SELECT id FROM players WHERE room_id = ?)", (room_id,))
+        db.execute("DELETE FROM mistakes WHERE room_id = ?", (room_id,))
+        bump_board(db, room_id)
+
+
+def room_players(db, room_id):
+    rows = db.execute(
+        "SELECT id, nickname, created_at FROM players WHERE room_id = ? AND removed = 0 ORDER BY nickname",
+        (room_id,),
+    )
+    return [dict(row) for row in rows]
+
+
+def room_scores(db, room_id):
+    """Every attempt in the room, newest first."""
+    rows = db.execute(
+        "SELECT s.id, s.player_id, p.nickname, s.level, s.score, s.time_ms, s.attempt, s.created_at"
+        " FROM scores s JOIN players p ON p.id = s.player_id"
+        " WHERE p.room_id = ? AND p.removed = 0 ORDER BY s.created_at DESC, s.id DESC",
+        (room_id,),
+    )
+    return [dict(row) for row in rows]
+
+
+def room_mistakes(db, room_id):
+    rows = db.execute("SELECT level, mistake_key, count FROM mistakes WHERE room_id = ? ORDER BY count DESC", (room_id,))
+    return [dict(row) for row in rows]
+
+
+def players_per_level(db, room_id):
+    """How many players have played each level (the "of 27" in "18 of 27")."""
+    rows = db.execute(
+        "SELECT s.level, COUNT(DISTINCT s.player_id) AS players FROM scores s"
+        " JOIN players p ON p.id = s.player_id WHERE p.room_id = ? AND p.removed = 0 GROUP BY s.level",
+        (room_id,),
+    )
+    return {row["level"]: row["players"] for row in rows}
+
+
+def get_player(db, player_id):
+    row = db.execute(
+        "SELECT players.*, rooms.code AS room_code FROM players JOIN rooms ON rooms.id = players.room_id WHERE players.id = ?",
+        (player_id,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def rename_player(db, player_id, room_id, nickname):
+    """Raises sqlite3.IntegrityError if someone in the room already has that nickname."""
+    with db:
+        db.execute("UPDATE players SET nickname = ? WHERE id = ?", (nickname, player_id))
+        bump_board(db, room_id)
+
+
+def remove_player(db, player_id, room_id):
+    """Take a player off the board. Their token stops working."""
+    with db:
+        db.execute("UPDATE players SET removed = 1 WHERE id = ?", (player_id,))
+        bump_board(db, room_id)
+
+
+def get_score(db, score_id):
+    row = db.execute(
+        "SELECT s.*, p.room_id FROM scores s JOIN players p ON p.id = s.player_id WHERE s.id = ?", (score_id,)
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def delete_score(db, score_id, room_id):
+    with db:
+        db.execute("DELETE FROM scores WHERE id = ?", (score_id,))
+        bump_board(db, room_id)

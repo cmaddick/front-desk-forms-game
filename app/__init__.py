@@ -1,10 +1,14 @@
 """Front Desk: the Flask application.
 
 create_app() builds the app. Settings come from environment variables (SPEC.md 11):
-    SECRET_KEY            Flask's session key (needed from milestone 4)
+    ADMIN_PASSWORD_HASH   the teacher's password hash (python manage.py hash-password)
+    SECRET_KEY            Flask's session key: a long random string. If it isn't set, a new
+                          one is made each time the app starts, which logs the teacher out.
     DATA_DIR              folder for the SQLite database (default ./data)
     PUBLIC_ORIGIN         the site's address (its https origin, such as games.example.co.uk)
     BEHIND_PROXY          set to 1 when nginx is in front, so rate limits see real addresses
+    DEFAULT_ATTEMPT_MODE  best (default) or first: the attempt mode new rooms start with
+    INSECURE_COOKIES      set to 1 only to log in over plain http on another computer while testing
 
 Run it locally (never with --debug in production):
     flask --app app run --debug
@@ -12,6 +16,8 @@ Run it locally (never with --debug in production):
 
 import logging
 import os
+import secrets
+from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, jsonify, request
@@ -34,7 +40,16 @@ def create_app(test_config=None):
     app = Flask(__name__)
     data_dir = Path(os.environ.get("DATA_DIR", Path.cwd() / "data"))
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
+        ADMIN_PASSWORD_HASH=os.environ.get("ADMIN_PASSWORD_HASH", ""),
+        DEFAULT_ATTEMPT_MODE=os.environ.get("DEFAULT_ATTEMPT_MODE", "best"),
+        # The teacher's login cookie (SPEC.md 8). Browsers allow Secure cookies on
+        # localhost even over plain http, so local testing still works.
+        SESSION_COOKIE_SECURE=os.environ.get("INSECURE_COOKIES") != "1",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Strict",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        RATE_LOGIN="5 per minute;30 per hour",
         DEFAULT_SCENARIO="cliffside",
         DATABASE=str(data_dir / "frontdesk.sqlite3"),
         MAX_CONTENT_LENGTH=16 * 1024,  # no request needs more than this
@@ -52,6 +67,10 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+    if not os.environ.get("SECRET_KEY") and not app.config.get("TESTING"):
+        app.logger.warning("SECRET_KEY isn't set, so the teacher will be logged out whenever the app restarts.")
+    if app.config["DEFAULT_ATTEMPT_MODE"] not in ("best", "first"):
+        raise ValueError("DEFAULT_ATTEMPT_MODE must be best or first.")
 
     if os.environ.get("BEHIND_PROXY") == "1":
         from werkzeug.middleware.proxy_fix import ProxyFix
@@ -72,9 +91,11 @@ def create_app(test_config=None):
 
     limiter.init_app(app)
 
+    from app.routes_admin import admin
     from app.routes_game import game
 
     app.register_blueprint(game)
+    app.register_blueprint(admin)
 
     @app.errorhandler(429)
     def too_many_requests(error):

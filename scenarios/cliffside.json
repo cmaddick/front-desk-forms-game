@@ -1366,7 +1366,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Hana Fujita wrongly (the temp typed \"Adult\" for the type and \"yes\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1413,7 +1413,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Rob Kerrigan wrongly (the temp typed \"adlt\" for the type and \"done\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1460,7 +1460,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Arlo Penn wrongly (the temp typed \"junior\" for the type and \"no\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1507,7 +1507,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Nadia Volkova wrongly (the temp typed \"studnet\" for the type and \"not yet\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1554,7 +1554,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Gareth Lloyd wrongly (the temp typed \"family\" for the type and \"Y\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1601,7 +1601,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Bea Marsh wrongly (the temp typed \"off peak\" for the type and \"y\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1648,7 +1648,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Tom Ruddock wrongly (the temp typed \"ADULT\" for the type and \"No\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1695,7 +1695,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Lina Haddad wrongly (the temp typed \"Student (uni)\" for the type and \"yep\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1742,7 +1742,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Desmond Achebe wrongly (the temp typed \"Off-Peak\" for the type and \"True\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1789,7 +1789,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Freya Lindqvist wrongly (the temp typed \"Adult\" for the type and \"Yes\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1836,7 +1836,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Ivy Coates wrongly (the temp typed \"kids\" for the type and \"nah\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1883,7 +1883,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Ravi Shah wrongly (the temp typed \"Family\" for the type and \"no\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1930,7 +1930,7 @@
                 "Inducted": true
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Moira Dunn wrongly (the temp typed \"the cheap daytime one\" for the type and \"tick\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           },
           {
@@ -1977,7 +1977,7 @@
                 "Inducted": false
               }
             },
-            "mistakeLabel": "saved a new member with the wrong membership type or induction",
+            "mistakeLabel": "saved Oscar Blyth wrongly (the temp typed \"Adult\" for the type and \"\" for Inducted)",
             "explanation": "A genuine new member: every detail should reach the table correctly."
           }
         ]

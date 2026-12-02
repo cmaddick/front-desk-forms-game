@@ -403,6 +403,39 @@ td.cell-bad { font-weight: 700; color: var(--bad); text-decoration: underline wa
 .leaderboard.big h2 { font-size: 34px; }
 .leaderboard.big .lb-table td, .leaderboard.big .lb-table th { padding: 10px 16px; }
 
+/* ------------------------------------------------------------------ teacher dashboard */
+
+.admin-narrow { max-width: 520px; margin: 0 auto; padding: 24px 16px; }
+.admin-wide { max-width: 1500px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; justify-items: stretch; }
+.admin-wide > .button { justify-self: start; }
+.admin-card { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 20px 16px; margin-bottom: 16px; }
+.admin-card h2 { margin: 4px 0 10px; font-size: 20px; }
+.admin-card h3 { font-size: 16px; margin: 12px 0 4px; }
+.admin-columns { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
+.admin-fieldset { border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 6px 12px 10px; min-width: 260px; }
+.admin-fieldset legend { font-weight: 600; padding: 0 4px; }
+.admin-check { display: block; margin: 4px 0; cursor: pointer; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.admin-table th { text-align: left; border-bottom: 2px solid var(--line); padding: 4px 8px; white-space: nowrap; }
+.admin-table td { border-bottom: 1px solid var(--line-soft); padding: 4px 8px; }
+.admin-table tr.counts td { background: var(--good-tint); }
+.counts-tag { color: var(--good); font-size: 13px; }
+.admin-scroll { max-height: 420px; overflow: auto; }
+.row-actions { display: flex; gap: 6px; }
+.room-code-cell { font-weight: 700; letter-spacing: 1px; }
+.room-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; }
+.room-header h1 { margin: 0; }
+.room-code-big { letter-spacing: 3px; color: var(--access-dark); }
+.room-status { margin: 4px 0 0; font-weight: 600; }
+.room-frozen { color: var(--access-dark); }
+.room-closed { color: var(--ink-soft); }
+.room-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+a.button { text-decoration: none; color: inherit; }
+a.button.primary { color: #fff; }
+.admin-room-columns { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.mistake-list { margin: 0; padding-left: 24px; }
+.mistake-list li { margin: 3px 0; }
+
 /* ------------------------------------------------------------------ smaller screens (down to 1366 x 768) */
 
 @media (max-width: 1500px) {
@@ -412,7 +445,7 @@ td.cell-bad { font-weight: 700; color: var(--bad); text-decoration: underline wa
 }
 
 @media (max-width: 1100px) {
-  .shift-columns, .debrief-columns { grid-template-columns: 1fr; }
+  .shift-columns, .debrief-columns, .admin-room-columns { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

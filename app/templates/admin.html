@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Teacher dashboard – Front Desk</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</head>
+<body class="admin-page">
+  <header class="app-bar">
+    <a href="/admin" id="home-link" class="app-name">Front Desk</a>
+    <span class="crumbs">Teacher dashboard</span>
+    <span class="spacer"></span>
+    <button type="button" id="logout" class="app-bar-button" hidden>Log out</button>
+  </header>
+  <main id="admin">
+    <p class="loading">Loading…</p>
+  </main>
+</body>
+</html>

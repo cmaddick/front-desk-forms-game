@@ -80,6 +80,21 @@ async function refreshRoom() {
     app.player.room = { ...app.player.room, ...reply.data.room };
     savePlayer(app.player);
   }
+  await syncPlayer();
+}
+
+/**
+ * Check our nickname with the server: the teacher may have renamed or removed us.
+ * Fine if it fails (offline).
+ */
+async function syncPlayer() {
+  if (!inRoom(app.player)) return;
+  const reply = await api('POST', '/api/me', { token: app.player.token });
+  if (!reply.ok) return;
+  app.player.nickname = reply.data.nickname;
+  app.player.removed = reply.data.removed;
+  savePlayer(app.player);
+  showPlayerInfo();
 }
 
 // ---------------------------------------------------------------- screens
@@ -268,11 +283,16 @@ function showLeaderboard(back = showWelcome) {
   const draw = () => renderLeaderboard(holder, board, {
     state, tab, highlight: app.player.nickname, onTab: (next) => { tab = next; draw(); },
   });
+  if (app.player.removed) {
+    holder.before(h('p', { class: 'notice' }, 'Your teacher has removed this nickname from the room, so your scores aren\'t on the board. Leave the room and join again if you need to.'));
+  }
   draw();
   app.stopBoard = followBoard(app.player.roomCode, {
-    onBoard: (next) => {
+    onBoard: async (next) => {
       board = next;
       app.player.room = { ...app.player.room, ...next.room };
+      // Not on the board under our name? The teacher may have renamed us.
+      if (!next.overall.some((row) => row.nickname === app.player.nickname)) await syncPlayer();
       draw();
     },
     onState: (next) => { state = next; draw(); },
