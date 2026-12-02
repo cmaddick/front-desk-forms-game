@@ -179,6 +179,64 @@ export async function comboBoxWizard(ctx) {
 }
 
 /**
+ * The SubForm Wizard. Resolves with { sourceObject, linkMasterFields, linkChildFields, name } or null.
+ * ctx = { tables (engine database tables), recordSource, recordSourceFields }
+ */
+export async function subformWizard(ctx) {
+  const tableNames = Object.keys(ctx.tables).filter((name) => name !== ctx.recordSource);
+  const state = { source: 'tables', table: tableNames[0], link: 'own', master: '', child: '', name: '' };
+  const fieldsOf = (name) => ctx.tables[name].fields.map((f) => f.name);
+
+  const linkSelect = (id, label, fields, key) => h('div', { class: 'wizard-field' },
+    h('label', { attrs: { for: id } }, label),
+    h('select', { id, onchange: (event) => { state[key] = event.target.value; } },
+      h('option', { value: '', selected: state[key] === '' }, '(none)'),
+      fields.map((name) => h('option', { value: name, selected: state[key] === name }, name))));
+
+  const steps = [
+    {
+      title: 'You can use an existing form to create your subform or subreport, or create your own using tables and/or queries. What data would you like to use for your subform or subreport?',
+      render: () => h('div', {},
+        radio('sfw-source', 'tables', 'Use existing Tables and Queries', state, 'source'),
+        radio('sfw-source', 'form', 'Use an existing form', state, 'source', { disabled: true, note: '(not used in this game)' })),
+    },
+    {
+      title: 'Which tables or queries do you want the subform to show?',
+      render: () => h('div', { class: 'wizard-list', attrs: { role: 'radiogroup', 'aria-label': 'Tables' } },
+        tableNames.map((name) => radio('sfw-table', name, `Table: ${name}`, state, 'table'))),
+      check: () => {
+        if (!state.name) state.name = `${state.table} subform`;
+        return null;
+      },
+    },
+    {
+      title: 'Would you like to define which fields link your main form to this subform yourself, or choose from a list?',
+      render: () => h('div', {},
+        radio('sfw-link', 'list', 'Choose from a list.', state, 'link', { disabled: true, note: '(not used in this game: you link it yourself)' }),
+        radio('sfw-link', 'own', 'Define my own.', state, 'link'),
+        linkSelect('sfw-master', 'Form/report fields', ctx.recordSourceFields, 'master'),
+        linkSelect('sfw-child', 'Subform/subreport fields', fieldsOf(state.table), 'child'),
+        h('p', { class: 'note' }, 'You can also set these later, as Link Master Fields and Link Child Fields in the Property Sheet.')),
+    },
+    {
+      title: 'What name would you like for your subform or subreport?',
+      render: () => h('div', { class: 'wizard-field' },
+        h('label', { attrs: { for: 'sfw-name' } }, 'Name'),
+        h('input', { id: 'sfw-name', value: state.name || `${state.table} subform`, oninput: (event) => { state.name = event.target.value; } })),
+    },
+  ];
+
+  const result = await runWizard('SubForm Wizard', steps, state);
+  if (!result) return null;
+  return {
+    sourceObject: result.table,
+    linkMasterFields: result.master,
+    linkChildFields: result.child,
+    name: (result.name || `${result.table} subform`).trim(),
+  };
+}
+
+/**
  * The Option Group Wizard. Resolves with { options: [{label, value}], controlSource, caption } or null.
  * ctx = { recordSourceFields }
  */

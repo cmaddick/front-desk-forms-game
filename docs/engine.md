@@ -12,6 +12,7 @@ The engine is the JavaScript in `app/static/js/engine/`. It runs in the students
 | `subform.js` | Link Master Fields / Link Child Fields filtering |
 | `queue.js` | Picks and orders a level's customer requests (seeded random) |
 | `shift.js` | The temp enters each request into the student's form. `shiftSteps()` is a generator the game animates one step at a time; `runShift()` runs it straight through |
+| `questions.js` | Form B levels (4 and 5): customers ask questions and the temp answers from the subform or calculated controls |
 | `scoring.js` | Judges the shift (70 points) and runs the design checks (30 points) |
 | `levels.js` | `playInputLevel()`: queue, shift and score in one call. `scoreInputLevel()` scores a shift that has already run |
 
@@ -89,6 +90,18 @@ The first branch is the If, and the rest are Else Ifs. `messageId` points at the
 3. If Access refuses a typed value, the temp deletes it. A Yes/No field can't be emptied, so it keeps its default.
 4. The temp clicks the submit button: the Command Button with an On Click macro, preferring `cmdSubmit`.
 5. Anything still unsaved is thrown away (Esc) before the next customer.
+
+## Form B levels: customer questions
+
+Levels 4 and 5 have nothing to save, so instead of a queue they have `questions`:
+
+```json
+{ "childTable": "tblSession", "keyField": "MemberID", "answerSource": "subform",
+  "asks": { "sessionCount": { "aggregate": "count" }, "totalHours": { "aggregate": "sum", "field": "Hours" } },
+  "pool": [ { "id": "L4-01", "tag": "normal", "customerSays": "...", "key": 3, "ask": "sessionCount" } ] }
+```
+
+For each question the temp finds the record with `keyField` = `key` on the main form, then reads the answer from the first Subform control (counting or adding up its rows) or, when `answerSource` is `controls`, from the control named in `answerControls`. The right answer is worked out from `childTable` directly, so an unlinked subform or a wrong D function gives the customer a wrong answer. An empty box counts as none for counts and totals. Each question answered correctly earns an equal share of the 70 data points.
 
 ## Scoring
 

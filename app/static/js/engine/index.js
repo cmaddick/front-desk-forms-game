@@ -11,4 +11,5 @@ export * from './subform.js';
 export * from './queue.js';
 export * from './shift.js';
 export * from './scoring.js';
+export * from './questions.js';
 export * from './levels.js';

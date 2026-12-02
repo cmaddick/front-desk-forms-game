@@ -15,13 +15,32 @@ export function displayValue(value) {
   return String(value);
 }
 
+// Errors Access shows as #Name? (a name it can't find); anything else is #Error.
+const NAME_ERRORS = new Set(['unknownControl', 'unknownField', 'unknownDomain', 'unknownFunction']);
+
 function safeValue(form, name) {
   try {
     return { value: form.getControlValue(name) };
   } catch (error) {
-    if (error instanceof ExpressionError) return { error: error.kind === 'unknownField' ? '#Name?' : '#Error' };
+    if (error instanceof ExpressionError) {
+      return { error: NAME_ERRORS.has(error.kind) ? '#Name?' : '#Error', message: error.message };
+    }
     throw error;
   }
+}
+
+/** Draw a subform's records as a datasheet (or say why it can't). */
+function drawSubform(holder, form, control) {
+  const result = form.subformRows(control);
+  if (result.error) {
+    replaceChildren(holder, h('p', { class: 'fv-subform-error' }, result.error));
+    return;
+  }
+  replaceChildren(holder,
+    h('div', { class: 'fv-subform-caption' }, `${control.name}: ${result.rows.length} record${result.rows.length === 1 ? '' : 's'}`),
+    h('div', { class: 'fv-subform-scroll' }, h('table', { class: 'datasheet' },
+      h('thead', {}, h('tr', {}, result.fields.map((f) => h('th', { scope: 'col' }, f)))),
+      h('tbody', {}, result.rows.map((row) => h('tr', {}, result.fields.map((f) => h('td', {}, displayValue(row[f])))))))));
 }
 
 /**
@@ -44,18 +63,32 @@ export function renderFormView(design, form, { interactive = false } = {}) {
     return body;
   });
 
-  const status = h('div', { class: 'fv-status', attrs: { 'aria-live': 'polite' } });
+  const status = h('span', { class: 'fv-record', attrs: { 'aria-live': 'polite' } });
+  const go = (which) => {
+    const result = form.goToRecord(which);
+    if (!result.ok) messageBox(result.message, { type: 'Information' });
+    refresh();
+  };
+  // Record navigation, as at the bottom of an Access form (not on Data Entry forms).
+  const navigation = interactive && !design.dataEntry
+    ? h('span', { class: 'fv-nav', attrs: { role: 'group', 'aria-label': 'Record navigation' } },
+      [['First', '|◀'], ['Previous', '◀'], ['Next', '▶'], ['Last', '▶|']].map(([which, symbol]) => h('button', {
+        type: 'button', class: 'fv-nav-button', attrs: { 'aria-label': `${which} record`, title: `${which} record` }, onclick: () => go(which),
+      }, symbol)))
+    : null;
   const element = h('div', { class: 'form-view', attrs: { role: 'form', 'aria-label': design.caption ?? design.name } },
     h('div', { class: 'fv-caption' }, design.caption ?? design.name),
     h('div', { class: 'fv-body' }, sections),
-    status);
+    h('div', { class: 'fv-status' }, status, navigation));
   // During the shift the temp drives the form, so the student can't change it.
   if (!interactive) element.inert = true;
 
   function refresh() {
-    for (const { control, input } of elements.values()) {
+    for (const { control, input, box } of elements.values()) {
+      if (control.controlType === 'Subform') drawSubform(box, form, control);
       if (!input) continue;
-      const { value, error } = safeValue(form, control.name);
+      const { value, error, message } = safeValue(form, control.name);
+      input.title = message ?? '';
       if (control.controlType === 'CheckBox') input.checked = value === true;
       else if (control.controlType === 'OptionGroup') {
         for (const radio of input.querySelectorAll('input')) radio.checked = value !== null && radio.dataset.value === String(value);
@@ -168,7 +201,7 @@ function buildControl(control, design, form, interactive) {
       box = h('button', { class: 'fv-control fv-button', type: 'button', disabled, style }, control.caption ?? control.name);
       break;
     default:
-      box = h('div', { class: 'fv-control fv-subform', style }, 'Subform');
+      box = h('div', { class: 'fv-control fv-subform', style, attrs: { role: 'region', 'aria-label': `Subform ${control.name}` } });
   }
   return { box, input };
 }

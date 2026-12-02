@@ -121,6 +121,11 @@
         "startingDesign": { "$ref": "#/$defs/design" },
         "modelAnswer": { "$ref": "#/$defs/design" },
         "queue": { "$ref": "#/$defs/queue" },
+        "questions": { "$ref": "#/$defs/questions" },
+        "expressionBuilder": {
+          "description": "Show the … builder next to Control Source, for building D functions from parts.",
+          "type": "boolean"
+        },
         "designChecks": { "type": "array", "items": { "$ref": "#/$defs/designCheck" } },
         "editableProperties": {
           "description": "Property Sheet properties the student can change in this level. Everything else is shown greyed out.",
@@ -144,7 +149,54 @@
         }
       },
       "if": { "properties": { "formStyle": { "const": "input" } } },
-      "then": { "required": ["queue"] }
+      "then": { "required": ["queue"] },
+      "else": { "required": ["questions"] }
+    },
+
+    "questions": {
+      "description": "The questions customers ask in a Form B level. The temp finds the customer's record by keyField and reads the answer from the subform or from calculated controls.",
+      "type": "object",
+      "required": ["size", "childTable", "keyField", "answerSource", "asks", "pool"],
+      "additionalProperties": false,
+      "properties": {
+        "size": { "type": "integer", "minimum": 5, "maximum": 15 },
+        "childTable": { "$ref": "#/$defs/tableName" },
+        "keyField": { "$ref": "#/$defs/accessName" },
+        "answerSource": { "enum": ["subform", "controls"] },
+        "answerControls": { "type": "object", "additionalProperties": { "$ref": "#/$defs/accessName" } },
+        "asks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["aggregate"],
+            "additionalProperties": false,
+            "properties": {
+              "aggregate": { "enum": ["count", "sum", "max"] },
+              "field": { "$ref": "#/$defs/accessName" },
+              "noun": { "type": "string" }
+            }
+          }
+        },
+        "wrongAnswerHint": { "type": "string" },
+        "pool": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["id", "tag", "customerSays", "key", "ask"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+              "tag": { "enum": ["normal", "erroneous", "extreme"] },
+              "required": { "type": "boolean" },
+              "customerSays": { "type": "string", "minLength": 1 },
+              "key": { "type": ["integer", "string"] },
+              "ask": { "type": "string" },
+              "mistakeLabel": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
     },
 
     "messageOption": {
@@ -343,7 +395,11 @@
       "required": ["id", "type", "points", "label"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-        "type": { "enum": ["controlType", "comboShowsAndStores", "controlProperty", "formProperty", "controlsNamedAfterFields", "buttonName", "messagesExplainFix", "goToMatchesCondition", "elseCompletesSave", "tabOrder"] },
+        "type": { "enum": ["controlType", "comboShowsAndStores", "controlProperty", "formProperty", "controlsNamedAfterFields", "buttonName", "messagesExplainFix", "goToMatchesCondition", "elseCompletesSave", "tabOrder", "subform", "calculatedControl"] },
+        "aspect": { "enum": ["source", "name", "linkMaster", "linkChild"] },
+        "fn": { "enum": ["DCount", "DSum", "DAvg", "DMax", "DMin", "DLookup"] },
+        "domain": { "type": "string" },
+        "joins": { "type": "string" },
         "points": { "type": "number", "exclusiveMinimum": 0 },
         "label": { "type": "string" },
         "hint": { "type": "string" },

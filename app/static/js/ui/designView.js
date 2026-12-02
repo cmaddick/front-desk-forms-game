@@ -10,7 +10,8 @@ import {
   moveControl, resizeControl, sectionHeight, nextFreeSpot, setRowSource, attachedLabel,
 } from './designModel.js';
 import { renderPropertySheet } from './propertySheet.js';
-import { comboBoxWizard, optionGroupWizard } from './wizards.js';
+import { comboBoxWizard, optionGroupWizard, subformWizard } from './wizards.js';
+import { openExpressionBuilder } from './expressionBuilder.js';
 import { openMacroBuilder as openMacroView } from './macroView.js';
 import { openMacroBuilder, chooseBuilder } from './macroBuilder.js';
 import { hasActions } from './macroModel.js';
@@ -167,7 +168,13 @@ export function mountDesignView(root, app, hooks) {
         : h('span', { class: 'dc-hint' }, '(no options)');
         break;
       case 'ComboBox': content = [h('span', { class: 'dc-source' }, control.controlSource || 'Unbound'), h('span', { class: 'dc-arrow' }, '▾')]; break;
-      case 'Subform': content = `Subform: ${control.sourceObject ?? ''}`; break;
+      case 'Subform': content = [
+        h('div', { class: 'dc-sub-title' }, `Subform: ${control.sourceObject || '(no Source Object)'}`),
+        h('div', { class: 'dc-hint' }, control.linkMasterFields || control.linkChildFields
+          ? `Linked: ${control.linkMasterFields || '?'} → ${control.linkChildFields || '?'}`
+          : 'Not linked'),
+      ];
+        break;
       default: content = h('span', { class: 'dc-source' }, control.controlSource || 'Unbound');
     }
     const el = h('div', {
@@ -188,6 +195,8 @@ export function mountDesignView(root, app, hooks) {
   // Which of the level's fields have a control on the form, and what kind. It
   // only reports what's there; whether it's the right choice is for the shift.
   function renderChecklist() {
+    checklist.hidden = app.level.formStyle !== 'input'; // only input forms are built field by field
+    if (checklist.hidden) return;
     const fields = app.level.fields ?? [];
     const placed = fields.filter((name) => findControlForField(app.design, name));
     replaceChildren(checklist,
@@ -233,6 +242,7 @@ export function mountDesignView(root, app, hooks) {
       select: (name) => select(name),
       change: (key, value) => changeProperty(key, value),
       openBuilder: (control) => openBuilder(control),
+      openExpressionBuilder: app.level.expressionBuilder ? (control) => buildExpression(control) : null,
     });
   }
 
@@ -302,8 +312,19 @@ export function mountDesignView(root, app, hooks) {
         section, left: x, top: y, controlSource: settings.controlSource, caption: settings.caption || undefined,
         extra: { options: settings.options, height: snap(16 + settings.options.length * 28) },
       });
+    } else if (tool === 'Subform' && app.useWizards) {
+      const settings = await subformWizard({ tables: app.db.tables, recordSource: recordSource.name, recordSourceFields: fieldNames });
+      if (!settings) { render(); return; }
+      control = addControl(app.design, 'Subform', {
+        section, left: x, top: y, name: checkName(app.design, '', settings.name) ? undefined : settings.name,
+        extra: {
+          sourceObject: settings.sourceObject, linkMasterFields: settings.linkMasterFields, linkChildFields: settings.linkChildFields,
+          width: 640, height: 200,
+        },
+      });
     } else {
-      control = addControl(app.design, tool, { section, left: x, top: y, extra: tool === 'OptionGroup' ? { options: [] } : {} });
+      const extra = { OptionGroup: { options: [] }, Subform: { sourceObject: '', linkMasterFields: '', linkChildFields: '' } }[tool] ?? {};
+      control = addControl(app.design, tool, { section, left: x, top: y, extra });
     }
     app.selected = control.name;
     commit();
@@ -414,6 +435,14 @@ export function mountDesignView(root, app, hooks) {
     }
   }
 
+  async function buildExpression(control) {
+    const text = await openExpressionBuilder({ design: app.design, control, database: app.db, today: app.today });
+    if (text === null) return;
+    control.controlSource = text;
+    app.selected = control.name;
+    commit();
+  }
+
   /** Access's Tab Order dialog: put the controls in the order Tab moves through them. */
   async function openTabOrder() {
     const sectionRank = (c) => SECTIONS.indexOf(c.section);
@@ -521,6 +550,18 @@ export function mountDesignView(root, app, hooks) {
         control.defaultValue = text;
         break;
       }
+      case 'sourceObject': {
+        const text = String(value).trim().replace(/^Table\./i, '');
+        const table = text === '' ? null : findTable(app.db, text);
+        if (text !== '' && !table) return fail(`There's no table called ${text}. Choose a table from the list.`);
+        control.sourceObject = table ? table.name : '';
+        break;
+      }
+      case 'linkMasterFields':
+      case 'linkChildFields':
+        // Access accepts any text here; a wrong name shows up in Form View.
+        control[key] = String(value).split(';').map((part) => part.trim()).filter(Boolean).join(';');
+        break;
       case 'tabIndex': {
         const number = Number.parseInt(value, 10);
         const ordered = app.design.controls.filter((c) => c.tabIndex !== undefined).sort((a, b) => a.tabIndex - b.tabIndex);

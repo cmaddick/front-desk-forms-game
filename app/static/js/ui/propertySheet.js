@@ -39,7 +39,7 @@ const CONTROL_PROPERTIES = [
   P('height', 'Height', 'Format', ALL, 'cm'),
   P('top', 'Top', 'Format', ALL, 'cm'),
   P('left', 'Left', 'Format', ALL, 'cm'),
-  P('sourceObject', 'Source Object', 'Data', ['Subform'], 'text'),
+  P('sourceObject', 'Source Object', 'Data', ['Subform'], 'table'),
   P('linkMasterFields', 'Link Master Fields', 'Data', ['Subform'], 'text'),
   P('linkChildFields', 'Link Child Fields', 'Data', ['Subform'], 'text'),
   P('controlSource', 'Control Source', 'Data', DATA, 'field'),
@@ -172,6 +172,15 @@ function propertyRow(prop, target, control, ctx, editable) {
       },
     });
     if (options.length) input = h('span', { class: 'ps-with-list' }, input, h('datalist', { id: listId }, options.map((o) => h('option', { value: o }))));
+    // Level 5: the … button next to Control Source opens the Expression Builder.
+    if (prop.key === 'controlSource' && ctx.openExpressionBuilder && control?.controlType === 'TextBox') {
+      input = h('div', { class: 'ps-event' }, input, h('button', {
+        type: 'button',
+        class: 'ps-builder',
+        attrs: { 'aria-label': 'Open the Expression Builder for Control Source', title: 'Build' },
+        onclick: () => ctx.openExpressionBuilder(control),
+      }, '…'));
+    }
   }
 
   return h('tr', { class: [!canEdit && prop.kind !== 'event' && 'greyed'] },

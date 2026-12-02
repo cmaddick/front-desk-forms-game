@@ -103,6 +103,40 @@ def _queue_problems(level, table):
     return problems
 
 
+def _questions_problems(level, table, tables):
+    """Check a Form B level's customer questions."""
+    problems = []
+    where = f"level {level['id']} questions"
+    questions = level["questions"]
+    child = _find(tables, questions["childTable"])
+    if child is None:
+        return [f"{where}: childTable {questions['childTable']} isn't a table."]
+    for owner in (table, child):
+        if _find(owner["fields"], questions["keyField"]) is None:
+            problems.append(f"{where}: {owner['name']} has no field {questions['keyField']}.")
+    for name, spec in questions["asks"].items():
+        if spec.get("field") and _find(child["fields"], spec["field"]) is None:
+            problems.append(f"{where}: ask {name} uses {spec['field']}, which isn't in {child['name']}.")
+    model_names = {control["name"] for control in level["modelAnswer"]["controls"]}
+    if questions["answerSource"] == "controls":
+        for ask in questions["asks"]:
+            control = questions.get("answerControls", {}).get(ask)
+            if control not in model_names:
+                problems.append(f"{where}: no answer control for {ask} in the model answer.")
+    key_values = {row.get(questions["keyField"]) for row in table["rows"]}
+    ids = [item["id"] for item in questions["pool"]]
+    if len(ids) != len(set(ids)):
+        problems.append(f"{where}: two questions share an id.")
+    if questions["size"] > len(ids):
+        problems.append(f"{where}: size is bigger than the pool.")
+    for item in questions["pool"]:
+        if item["ask"] not in questions["asks"]:
+            problems.append(f"question {item['id']}: unknown ask {item['ask']}.")
+        if item["key"] not in key_values:
+            problems.append(f"question {item['id']}: there's no {questions['keyField']} {item['key']} in {table['name']}.")
+    return problems
+
+
 def cross_reference_problems(pack):
     """Problems the schema can't see: names that must point at real tables, fields and options."""
     problems = []
@@ -144,6 +178,8 @@ def cross_reference_problems(pack):
             problems.extend(_design_problems(level, level[design_name], design_name, tables, message_ids))
         if level["formStyle"] == "input":
             problems.extend(_queue_problems(level, table))
+        else:
+            problems.extend(_questions_problems(level, table, tables))
         points = sum(check["points"] for check in level["designChecks"])
         if points != 30:
             problems.append(f"level {level['id']}: design checks add up to {points} points, not 30.")

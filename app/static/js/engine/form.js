@@ -12,7 +12,8 @@
 //
 // A form design is plain data (see docs/engine.md).
 
-import { convertTyped, convertValue, todayDate } from './values.js';
+import { convertTyped, convertValue, todayDate, valuesEqual } from './values.js';
+import { linkedRows } from './subform.js';
 import {
   parseExpression, evaluate, ExpressionError, unknownControlError, toText,
 } from './expressions.js';
@@ -227,6 +228,34 @@ export class BoundForm {
     }
     this.loadRow(rows[target]);
     return { ok: true, saved };
+  }
+
+  /** Move to the record whose field has this value (how the temp finds a customer). Returns true if found. */
+  findRecord(fieldName, value) {
+    if (this.dirty) this.saveRecord();
+    const row = this.navigableRows().find((r) => valuesEqual(getFieldValue(r, fieldName), value));
+    if (!row) return false;
+    this.loadRow(row);
+    return true;
+  }
+
+  /**
+   * The records a Subform/Subreport control shows for the current main record,
+   * using its Source Object (a table) and Link Master Fields / Link Child Fields.
+   * Returns { rows, fields } or { error } with a friendly message.
+   */
+  subformRows(control) {
+    const source = findTable(this.database, String(control.sourceObject ?? '').replace(/^Table\./i, ''));
+    if (!source) {
+      return { error: control.sourceObject ? `The subform's Source Object \`${control.sourceObject}\` isn't a table in this database.` : 'The subform has no Source Object, so it shows nothing.' };
+    }
+    try {
+      const rows = linkedRows(this.record?.values ?? {}, source.rows, control);
+      return { rows, fields: source.fields.map((f) => f.name), table: source.name };
+    } catch (error) {
+      if (error instanceof ExpressionError) return { error: error.message };
+      throw error;
+    }
   }
 
   // ------------------------------------------------------------ controls

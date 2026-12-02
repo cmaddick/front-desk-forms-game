@@ -4547,6 +4547,984 @@
           "text": "SaveRecord, then a MessageBox to confirm the save, then GoToRecord with Record set to New so the form clears for the next record."
         }
       ]
+    },
+    {
+      "id": "level4",
+      "number": 4,
+      "title": "Link it",
+      "formStyle": "formB",
+      "formName": "frmMemberSessions",
+      "recordSource": "tblMember",
+      "concept": "Subforms",
+      "brief": "Members keep asking the front desk about their own sessions, and the temp has to scroll through every session in the database to answer. Put each member's sessions on their record.",
+      "goal": "Add a Subform/Subreport control called subSessions that shows tblSession, then set Link Master Fields and Link Child Fields so it shows only the member's own sessions. This form has no validation and no save button.",
+      "fields": [
+        "MemberID",
+        "FirstName",
+        "Surname"
+      ],
+      "tips": [
+        {
+          "title": "The SubForm Wizard",
+          "text": "Choose Subform/Subreport on the ribbon and click on the form. Pick tblSession as the table it shows, and name the subform subSessions."
+        },
+        {
+          "title": "Link Master Fields and Link Child Fields (Data tab)",
+          "text": "Link Master Fields is the field on the main form (MemberID in tblMember). Link Child Fields is the matching field in the subform (MemberID in tblSession). With both set, the subform only shows that member's sessions."
+        },
+        {
+          "title": "Checking it in Form View",
+          "text": "Use the record buttons at the bottom of Form View to step through members. The subform should change with each member."
+        },
+        {
+          "title": "Form B style forms",
+          "text": "This form shows information and answers questions. It has no validation and nothing to save."
+        }
+      ],
+      "startingDesign": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          }
+        ]
+      },
+      "editableProperties": [
+        "name",
+        "caption",
+        "sourceObject",
+        "linkMasterFields",
+        "linkChildFields",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "Label",
+        "Subform"
+      ],
+      "questions": {
+        "size": 10,
+        "childTable": "tblSession",
+        "keyField": "MemberID",
+        "answerSource": "subform",
+        "asks": {
+          "sessionCount": {
+            "aggregate": "count",
+            "noun": "number of sessions"
+          },
+          "totalHours": {
+            "aggregate": "sum",
+            "field": "Hours",
+            "noun": "total hours"
+          },
+          "lastSessionDate": {
+            "aggregate": "max",
+            "field": "SessionDate",
+            "noun": "date of their last session"
+          }
+        },
+        "wrongAnswerHint": "If the subform shows sessions that aren't this member's, check Link Master Fields and Link Child Fields.",
+        "pool": [
+          {
+            "id": "L4-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, I'm Chloe Nguyen, member 3. How many sessions have I had here?",
+            "key": 3,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Chloe Nguyen the wrong number of sessions"
+          },
+          {
+            "id": "L4-02",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Ellie Brennan here, member 5. How many hours have I climbed in total?",
+            "key": 5,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Ellie Brennan the wrong total hours"
+          },
+          {
+            "id": "L4-03",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "I'm Grace Adeyemi, member 7. When was my last session?",
+            "key": 7,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Grace Adeyemi the wrong date of their last session"
+          },
+          {
+            "id": "L4-04",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Hi, I'm Finn Calder, member 6. How many sessions have I had here?",
+            "key": 6,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Finn Calder the wrong number of sessions"
+          },
+          {
+            "id": "L4-05",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Hi, I'm Rosa Delgado, member 17. How many sessions have I had here?",
+            "key": 17,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Rosa Delgado the wrong number of sessions"
+          },
+          {
+            "id": "L4-06",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Amara Okafor here, member 1. How many hours have I climbed in total?",
+            "key": 1,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Amara Okafor the wrong total hours"
+          },
+          {
+            "id": "L4-07",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Leo Fairbairn, member 12. How many sessions have I had here?",
+            "key": 12,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Leo Fairbairn the wrong number of sessions"
+          },
+          {
+            "id": "L4-08",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm Pip Ashworth, member 16. When was my last session?",
+            "key": 16,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Pip Ashworth the wrong date of their last session"
+          },
+          {
+            "id": "L4-09",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Vince Holloway here, member 21. How many hours have I climbed in total?",
+            "key": 21,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Vince Holloway the wrong total hours"
+          },
+          {
+            "id": "L4-10",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm Isla McCrae, member 9. When was my last session?",
+            "key": 9,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Isla McCrae the wrong date of their last session"
+          },
+          {
+            "id": "L4-11",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Noah Pemberton, member 14. How many sessions have I had here?",
+            "key": 14,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Noah Pemberton the wrong number of sessions"
+          },
+          {
+            "id": "L4-12",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Yusuf Bello here, member 23. How many hours have I climbed in total?",
+            "key": 23,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Yusuf Bello the wrong total hours"
+          },
+          {
+            "id": "L4-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Ben Hartley, member 2. How many sessions have I had here?",
+            "key": 2,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Ben Hartley the wrong number of sessions"
+          },
+          {
+            "id": "L4-14",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "I'm Tara Venn, member 19. When was my last session?",
+            "key": 19,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Tara Venn the wrong date of their last session"
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "subform-source",
+          "type": "subform",
+          "aspect": "source",
+          "expected": "tblSession",
+          "points": 8,
+          "label": "The subform shows tblSession"
+        },
+        {
+          "id": "subform-name",
+          "type": "subform",
+          "aspect": "name",
+          "expected": "subSessions",
+          "points": 4,
+          "label": "The subform control is named subSessions"
+        },
+        {
+          "id": "link-master",
+          "type": "subform",
+          "aspect": "linkMaster",
+          "expected": "MemberID",
+          "points": 9,
+          "label": "Link Master Fields is MemberID"
+        },
+        {
+          "id": "link-child",
+          "type": "subform",
+          "aspect": "linkChild",
+          "expected": "MemberID",
+          "points": 9,
+          "label": "Link Child Fields is MemberID"
+        }
+      ]
+    },
+    {
+      "id": "level5",
+      "number": 5,
+      "title": "Totals on the main form",
+      "formStyle": "formB",
+      "formName": "frmMemberSessions",
+      "recordSource": "tblMember",
+      "concept": "Calculated controls, D functions",
+      "brief": "Members want their totals at a glance: how many sessions they've had and how many hours they've climbed. Counting rows in the subform takes the temp too long.",
+      "goal": "Give txtSessionCount and txtTotalHours a Control Source that works out the totals for the member on screen: DCount for the number of sessions and DSum for the total hours. Click … next to Control Source to build each one.",
+      "fields": [
+        "MemberID",
+        "FirstName",
+        "Surname"
+      ],
+      "expressionBuilder": true,
+      "tips": [
+        {
+          "title": "Calculated controls",
+          "text": "A Control Source that starts with = is worked out each time, not stored. Select the text box, then click … next to Control Source (Data tab) to build it."
+        },
+        {
+          "title": "DCount and DSum",
+          "text": "DCount counts records and DSum adds up a field. Each needs the field (in quotes, or \"*\" to count records), the table (in quotes) and the criteria."
+        },
+        {
+          "title": "Criteria from the form",
+          "text": "The criteria picks this member's records. It joins the form's value on with &, as in \"MemberID=\" & [MemberID]. Without the &, every record is counted."
+        }
+      ],
+      "startingDesign": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          },
+          {
+            "name": "lblSessionCount",
+            "controlType": "Label",
+            "caption": "Sessions booked",
+            "section": "Detail",
+            "left": 420,
+            "top": 16,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtSessionCount"
+          },
+          {
+            "name": "txtSessionCount",
+            "controlType": "TextBox",
+            "controlSource": "",
+            "section": "Detail",
+            "left": 560,
+            "top": 16,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblTotalHours",
+            "controlType": "Label",
+            "caption": "Total hours",
+            "section": "Detail",
+            "left": 420,
+            "top": 56,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtTotalHours"
+          },
+          {
+            "name": "txtTotalHours",
+            "controlType": "TextBox",
+            "controlSource": "",
+            "section": "Detail",
+            "left": 560,
+            "top": 56,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          },
+          {
+            "name": "lblSessionCount",
+            "controlType": "Label",
+            "caption": "Sessions booked",
+            "section": "Detail",
+            "left": 420,
+            "top": 16,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtSessionCount"
+          },
+          {
+            "name": "txtSessionCount",
+            "controlType": "TextBox",
+            "controlSource": "=DCount(\"*\",\"tblSession\",\"MemberID=\" & [MemberID])",
+            "section": "Detail",
+            "left": 560,
+            "top": 16,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblTotalHours",
+            "controlType": "Label",
+            "caption": "Total hours",
+            "section": "Detail",
+            "left": 420,
+            "top": 56,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtTotalHours"
+          },
+          {
+            "name": "txtTotalHours",
+            "controlType": "TextBox",
+            "controlSource": "=DSum(\"Hours\",\"tblSession\",\"MemberID=\" & [MemberID])",
+            "section": "Detail",
+            "left": 560,
+            "top": 56,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "linkMasterFields",
+        "linkChildFields",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "Label"
+      ],
+      "questions": {
+        "size": 10,
+        "childTable": "tblSession",
+        "keyField": "MemberID",
+        "answerSource": "controls",
+        "answerControls": {
+          "sessionCount": "txtSessionCount",
+          "totalHours": "txtTotalHours"
+        },
+        "asks": {
+          "sessionCount": {
+            "aggregate": "count",
+            "noun": "number of sessions"
+          },
+          "totalHours": {
+            "aggregate": "sum",
+            "field": "Hours",
+            "noun": "total hours"
+          }
+        },
+        "wrongAnswerHint": "Check the function, the field, the table and the criteria in the Control Source.",
+        "pool": [
+          {
+            "id": "L5-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, I'm Chloe Nguyen, member 3. How many sessions have I had here?",
+            "key": 3,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Chloe Nguyen the wrong number of sessions"
+          },
+          {
+            "id": "L5-02",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Ellie Brennan here, member 5. How many hours have I climbed in total?",
+            "key": 5,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Ellie Brennan the wrong total hours"
+          },
+          {
+            "id": "L5-03",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Hi, I'm Finn Calder, member 6. How many sessions have I had here?",
+            "key": 6,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Finn Calder the wrong number of sessions"
+          },
+          {
+            "id": "L5-04",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Finn Calder here, member 6. How many hours have I climbed in total?",
+            "key": 6,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Finn Calder the wrong total hours"
+          },
+          {
+            "id": "L5-05",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Rosa Delgado here, member 17. How many hours have I climbed in total?",
+            "key": 17,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Rosa Delgado the wrong total hours"
+          },
+          {
+            "id": "L5-06",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Amara Okafor, member 1. How many sessions have I had here?",
+            "key": 1,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Amara Okafor the wrong number of sessions"
+          },
+          {
+            "id": "L5-07",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Leo Fairbairn here, member 12. How many hours have I climbed in total?",
+            "key": 12,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Leo Fairbairn the wrong total hours"
+          },
+          {
+            "id": "L5-08",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Pip Ashworth, member 16. How many sessions have I had here?",
+            "key": 16,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Pip Ashworth the wrong number of sessions"
+          },
+          {
+            "id": "L5-09",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Vince Holloway here, member 21. How many hours have I climbed in total?",
+            "key": 21,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Vince Holloway the wrong total hours"
+          },
+          {
+            "id": "L5-10",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Isla McCrae, member 9. How many sessions have I had here?",
+            "key": 9,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Isla McCrae the wrong number of sessions"
+          },
+          {
+            "id": "L5-11",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Noah Pemberton here, member 14. How many hours have I climbed in total?",
+            "key": 14,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Noah Pemberton the wrong total hours"
+          },
+          {
+            "id": "L5-12",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Yusuf Bello, member 23. How many sessions have I had here?",
+            "key": 23,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Yusuf Bello the wrong number of sessions"
+          },
+          {
+            "id": "L5-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Callum Ferris here, member 25. How many hours have I climbed in total?",
+            "key": 25,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Callum Ferris the wrong total hours"
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "count-fn",
+          "type": "calculatedControl",
+          "control": "txtSessionCount",
+          "fn": "DCount",
+          "domain": "tblSession",
+          "joins": "MemberID",
+          "points": 15,
+          "label": "txtSessionCount counts this member's sessions with DCount"
+        },
+        {
+          "id": "hours-fn",
+          "type": "calculatedControl",
+          "control": "txtTotalHours",
+          "fn": "DSum",
+          "field": "Hours",
+          "domain": "tblSession",
+          "joins": "MemberID",
+          "points": 15,
+          "label": "txtTotalHours adds up this member's hours with DSum"
+        }
+      ]
     }
   ]
 }

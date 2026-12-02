@@ -207,6 +207,17 @@ function checkTarget(check, design) {
   return findControlForField(design, check.field);
 }
 
+/** The first call to a function (such as DCount) anywhere in an expression tree. */
+function findCall(node, name) {
+  if (!node) return null;
+  if (node.type === 'call' && sameName(node.name, name)) return node;
+  for (const child of [node.left, node.right, node.operand, ...(node.args ?? [])]) {
+    const found = findCall(child, name);
+    if (found) return found;
+  }
+  return null;
+}
+
 const pass = (explanation = '') => ({ fraction: 1, explanation });
 const failCheck = (explanation) => ({ fraction: 0, explanation });
 
@@ -320,6 +331,62 @@ const CHECKS = {
     return { fraction: (3 - missing.length) / 3, explanation: `The Else branch needs ${missing.join(', ')}, in that order.` };
   },
 
+  // Level 4: the Subform/Subreport control. aspect: source | name | linkMaster | linkChild
+  subform(check, design) {
+    const control = (design.controls ?? []).find((c) => c.controlType === 'Subform');
+    if (!control) return failCheck('There\'s no Subform/Subreport control on the form yet.');
+    const fieldList = (text) => String(text ?? '').split(';').map((s) => s.trim().toLowerCase()).filter(Boolean).join(';');
+    switch (check.aspect) {
+      case 'source': {
+        const source = String(control.sourceObject ?? '').replace(/^Table\./i, '');
+        return sameName(source, check.expected)
+          ? pass(`The subform shows ${check.expected}.`)
+          : failCheck(`The subform's Source Object should be ${check.expected}.`);
+      }
+      case 'name':
+        return control.name === check.expected
+          ? pass(`The subform control is named ${check.expected}.`)
+          : failCheck(`The subform control is called ${control.name}. Give it a descriptive name starting sub: ${check.expected}.`);
+      case 'linkMaster':
+      case 'linkChild': {
+        const property = check.aspect === 'linkMaster' ? 'linkMasterFields' : 'linkChildFields';
+        const label = check.aspect === 'linkMaster' ? 'Link Master Fields' : 'Link Child Fields';
+        return fieldList(control[property]) === fieldList(check.expected)
+          ? pass(`${label} is ${check.expected}.`)
+          : failCheck(check.hint ?? `Set ${label} to ${check.expected}, the field that joins the member to their sessions.`);
+      }
+      default:
+        throw new Error(`Unknown subform aspect ${check.aspect}`);
+    }
+  },
+
+  // Level 5: a calculated control built from a D function.
+  calculatedControl(check, design) {
+    const control = findControl(design, check.control);
+    if (!control) return failCheck(`There's no control called ${check.control}.`);
+    let tree;
+    try {
+      tree = parseExpression(control.controlSource ?? '', { leadingEquals: 'required' });
+    } catch (error) {
+      if (!(error instanceof ExpressionError)) throw error;
+      return failCheck(`${check.control}'s Control Source isn't a working expression yet.`);
+    }
+    const call = findCall(tree, check.fn);
+    if (!call) return failCheck(`${check.control} should use ${check.fn}, like =${check.fn}("${check.field ?? '*'}","${check.domain}",criteria).`);
+    const literal = (node) => (node?.type === 'literal' && typeof node.value === 'string' ? node.value.trim().replace(/^\[|\]$/g, '') : null);
+    const problems = [];
+    if (check.field && !sameName(literal(call.args[0]), check.field)) problems.push(`the field should be "${check.field}"`);
+    if (check.domain && !sameName(literal(call.args[1]), check.domain)) problems.push(`the table should be "${check.domain}"`);
+    if (check.joins) {
+      const criteria = call.args[2];
+      const joined = criteria?.type === 'concat' && collectReferences(criteria).some((name) => sameName(name, check.joins));
+      if (!joined) problems.push(`the criteria should join the form's [${check.joins}] on with &, as in "${check.joins}=" & [${check.joins}]`);
+    }
+    const parts = 1 + [check.field, check.domain, check.joins].filter(Boolean).length;
+    if (problems.length === 0) return pass(`${check.control} uses ${check.fn} correctly.`);
+    return { fraction: (parts - problems.length) / parts, explanation: `${check.control} uses ${check.fn}, but ${problems.join('; ')}.` };
+  },
+
   tabOrder(check, design) {
     const controls = check.order.map((name) => findControl(design, name) ?? findControlForField(design, name));
     if (controls.some((control) => !control)) return failCheck('Some controls are missing, so the Tab Order can\'t be checked.');
@@ -370,9 +437,9 @@ export function collectMistakeKeys(verdicts, designResults) {
 
 /** Form B levels: points for each customer question the form answers correctly (up to 70). */
 export function scoreQuestions(answers) {
-  if (answers.length === 0) return { points: 0, max: DATA_QUALITY_MAX, right: 0 };
+  if (answers.length === 0) return { points: 0, max: DATA_QUALITY_MAX, right: 0, wrong: 0 };
   const right = answers.filter((answer) => answer.correct).length;
-  return { points: Math.round((right / answers.length) * DATA_QUALITY_MAX), max: DATA_QUALITY_MAX, right };
+  return { points: Math.round((right / answers.length) * DATA_QUALITY_MAX), max: DATA_QUALITY_MAX, right, wrong: answers.length - right };
 }
 
 /** Leaderboard order: higher score first; time only breaks ties (faster first). */

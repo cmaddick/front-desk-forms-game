@@ -10,6 +10,7 @@ import { panelDialog, confirmBox } from './ui/dialogs.js';
 import { copyDesign } from './ui/designModel.js';
 import { mountDesignView } from './ui/designView.js';
 import { playShift } from './ui/shiftView.js';
+import { playQuestions } from './ui/questionsView.js';
 import { renderDebrief } from './ui/debrief.js';
 import { mountJoinView } from './ui/joinView.js';
 import { renderLeaderboard } from './ui/leaderboardView.js';
@@ -19,7 +20,7 @@ import { submitScore, onScoreUpdate, startRetrying } from './net/scoreQueue.js';
 import { followBoard } from './net/boardClient.js';
 
 // Levels whose screens are built so far. The rest arrive in later milestones.
-const PLAYABLE = new Set(['level1', 'level2', 'level3']);
+const PLAYABLE = new Set(['level1', 'level2', 'level3', 'level4', 'level5']);
 
 const root = document.getElementById('app');
 const crumbs = document.getElementById('crumbs');
@@ -219,12 +220,21 @@ async function startShift() {
   leaveScreen();
   const timeMs = Math.round(performance.now() - app.levelStartedAt);
   const design = copyDesign(app.design); // the student can't change it mid-shift
-  const queue = engine.buildQueue(app.level.queue, { seed: `${Date.now()}-${Math.random()}`, today: app.today });
+  const seed = `${Date.now()}-${Math.random()}`;
   setCrumbs(app.pack.business.name, `Level ${app.level.number}: ${app.level.title}`, 'The shift');
 
-  const shift = await playShift(root, { level: app.level, design, db: app.db, queue, today: app.today, app });
+  let result;
+  if (app.level.formStyle === 'formB') {
+    // Form B levels: customers ask questions instead of the temp entering records.
+    const items = engine.buildQueue(app.level.questions, { seed, today: app.today });
+    const run = await playQuestions(root, { level: app.level, design, db: app.db, items, today: app.today, app });
+    result = engine.scoreFormBLevel(app.level, design, items, run, { timeMs });
+  } else {
+    const queue = engine.buildQueue(app.level.queue, { seed, today: app.today });
+    const shift = await playShift(root, { level: app.level, design, db: app.db, queue, today: app.today, app });
+    result = engine.scoreInputLevel(app.level, design, app.db, queue, shift, { today: app.today, timeMs });
+  }
   storage.save('speed', app.speed);
-  const result = engine.scoreInputLevel(app.level, design, app.db, queue, shift, { today: app.today, timeMs });
 
   const bestKey = `best:${app.level.id}`;
   const best = Math.max(result.score, storage.load(bestKey, 0));
@@ -265,7 +275,7 @@ function nextLevel() {
 
 function nextLevelNote() {
   const later = app.pack.levels.slice(app.pack.levels.indexOf(app.level) + 1);
-  if (later.length === 0) return 'Levels 4 and 5 arrive in a later update.';
+  if (later.length === 0) return 'That\'s the last level. Well done!';
   return 'The next level isn\'t open in this room yet.';
 }
 

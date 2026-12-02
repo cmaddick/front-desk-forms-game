@@ -45,12 +45,13 @@ export function openMacroBuilder({ formName, control, messageOptions = [] }) {
       close(saved);
     }
 
-    // Esc asks about unsaved changes, as Close does.
+    // Esc asks about unsaved changes, as Close does. (Capture, so this runs
+    // before the dialog's own Esc handling, which then leaves it alone.)
     queueMicrotask(() => {
       canvas.closest('dialog')?.addEventListener('cancel', (event) => {
         event.preventDefault();
         closeBuilder();
-      });
+      }, { capture: true });
     });
 
     function redraw() {

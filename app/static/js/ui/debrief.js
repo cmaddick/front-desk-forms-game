@@ -14,7 +14,25 @@ const OUTCOMES = {
   letIn: { label: 'Let in, but should have been blocked', good: false },
   existingChanged: { label: 'An existing record was changed', good: false },
   walkOff: { label: 'Walked off part-way (bound-form limitation)', good: null },
+  answered: { label: 'Answered correctly', good: true },
+  wrongAnswer: { label: 'Given the wrong answer', good: false },
+  noAnswer: { label: 'The form couldn\'t answer', good: false },
 };
+
+function spoken(value) {
+  return value === null || value === undefined || value === '' ? '(nothing)' : displayValue(value);
+}
+
+/** Form B levels: each question, what the form said and the right answer. */
+function answersTable(result) {
+  return h('div', { class: 'datasheet-scroll' }, h('table', { class: 'datasheet' },
+    h('thead', {}, h('tr', {}, ['Check', 'Question', 'The form said', 'Right answer'].map((t) => h('th', { scope: 'col' }, t)))),
+    h('tbody', {}, result.verdicts.map((v) => h('tr', { class: [!v.correct && 'row-bad'] },
+      h('td', { class: 'row-status' }, mark(v.correct), v.correct ? ' Right' : ' Wrong'),
+      h('td', { class: 'wrap' }, v.customerSays),
+      h('td', {}, v.outcome === 'noAnswer' ? '(couldn\'t tell)' : spoken(v.formAnswer)),
+      h('td', {}, spoken(v.truth)))))));
+}
 
 function mark(good) {
   if (good === true) return h('span', { class: 'mark mark-good', attrs: { role: 'img', 'aria-label': 'Right' } }, '✓');
@@ -69,6 +87,7 @@ export function renderDebrief(root, {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
   const turnedAway = result.verdicts.filter((v) => ['wronglyRejected', 'overwritten'].includes(v.outcome));
+  const formB = level.formStyle === 'formB';
 
   replaceChildren(root, h('div', { class: 'debrief' },
     h('h2', {}, `Debrief: Level ${level.number}, ${level.title}`),
@@ -88,13 +107,18 @@ export function renderDebrief(root, {
 
     h('div', { class: 'debrief-columns' },
       h('section', { attrs: { 'aria-labelledby': 'debrief-customers' } },
-        h('h3', { id: 'debrief-customers' }, `The customers: ${right} of ${scored.length} handled correctly`),
+        h('h3', { id: 'debrief-customers' }, formB
+          ? `The customers: ${right} of ${scored.length} answered correctly`
+          : `The customers: ${right} of ${scored.length} handled correctly`),
         h('ol', { class: 'verdicts' }, result.verdicts.map(customerItem))),
       h('div', {},
-        h('section', { attrs: { 'aria-labelledby': 'debrief-records' } },
+        formB ? h('section', { attrs: { 'aria-labelledby': 'debrief-answers' } },
+          h('h3', { id: 'debrief-answers' }, 'What the form told each customer'),
+          answersTable(result)) : null,
+        formB ? null : h('section', { attrs: { 'aria-labelledby': 'debrief-records' } },
           h('h3', { id: 'debrief-records' }, `Records in ${level.recordSource} after the shift`),
           recordsTable(result, tableFields, level.recordSource)),
-        h('section', { attrs: { 'aria-labelledby': 'debrief-turned-away' } },
+        formB ? null : h('section', { attrs: { 'aria-labelledby': 'debrief-turned-away' } },
           h('h3', { id: 'debrief-turned-away' }, 'Good customers who were turned away'),
           turnedAway.length === 0
             ? h('p', { class: 'empty' }, 'None: every good record was saved.')
