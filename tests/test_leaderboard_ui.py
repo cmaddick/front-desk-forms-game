@@ -30,7 +30,7 @@ def join_room(page, code):
 
 
 def play_level1(page):
-    page.get_by_role("button", name="Play").click()
+    page.get_by_role("button", name="Play Level 1").click()
     page.get_by_role("button", name="Start building").click()
     page.get_by_role("button", name="Start the shift ▶").click()
     page.wait_for_selector(".debrief", timeout=20_000)
@@ -83,8 +83,8 @@ def test_refresh_keeps_the_player(student, make_room):
 def test_levels_not_open_in_the_room_cannot_be_played(student, make_room):
     code = make_room(levels=("level2",))
     join_room(student, code)
-    assert student.get_by_role("button", name="Play").count() == 0
-    assert student.get_by_text("Not open in this room").count() == 1
+    assert student.get_by_role("button", name="Play Level").count() == 1  # only level 2 is open
+    assert student.get_by_text("Not open in this room").count() == 2
 
 
 def test_frozen_room_refuses_scores_and_shows_final_results(student, make_room, set_room_status):

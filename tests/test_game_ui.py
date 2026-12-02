@@ -29,7 +29,7 @@ def game(browser, live_server):
 
 
 def open_level1(page):
-    page.get_by_role("button", name="Play").click()
+    page.get_by_role("button", name="Play Level 1").click()
     page.get_by_role("button", name="Start building").click()
     page.wait_for_selector(".design-screen")
 
@@ -74,8 +74,8 @@ def add_membership_combo(page):
 def test_welcome_lists_levels(game):
     assert game.get_by_role("heading", name="Front Desk").is_visible()
     assert game.get_by_text("Cliffside Climbing Wall is an indoor climbing centre").is_visible()
-    assert game.get_by_role("button", name="Play").count() == 1  # only Level 1 so far
-    assert game.get_by_text("Coming soon").count() == 2
+    assert game.get_by_role("button", name="Play Level").count() == 3
+    assert game.get_by_text("Coming soon").count() == 0
     assert game.get_by_text("You're practising").is_visible()
 
 

@@ -2,7 +2,7 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts (directed input, validation in the submit macro, naming, subforms and totals) for BTEC Level 3 IT Unit 2. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** milestone 4 is done. Level 1 is playable, students join a room with a generated nickname, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Levels 2 and 3 need the Macro Builder (milestone 5).
+**Status:** milestone 5 is done. Levels 1–3 are playable, with the Macro Builder for the submit macro. Students join a room with a generated nickname, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Levels 4 and 5 (subforms and D functions) come in milestone 6.
 
 - `SPEC.md` — the full build specification
 - `CLAUDE.md` — standing instructions for Claude Code sessions working on this repo
@@ -12,7 +12,7 @@ A self-hosted web game that teaches Microsoft Access form concepts (directed inp
 ## What's here so far
 
 - `app/static/js/engine/` — the game engine (JavaScript, runs in the browser): expression interpreter, macro runner, D functions, the simulated bound form, the temp's shift and scoring
-- `app/static/js/ui/` — the game screens: join, Design View, Property Sheet, wizards, Form View, the shift, the debrief and the leaderboard
+- `app/static/js/ui/` — the game screens: join, Design View, Property Sheet, wizards, the Macro Builder, the Tab Order dialog, Form View, the shift, the debrief and the leaderboard
 - `app/static/js/net/` — talking to the server: joining, the score queue (retries quietly when offline) and the live board (event stream, with polling as a fallback)
 - `app/static/js/main.js`, `app/static/js/boardPage.js`, `app/templates/`, `app/static/css/game.css` — the game page and the projector board page
 - `app/__init__.py` — `create_app()` and the settings

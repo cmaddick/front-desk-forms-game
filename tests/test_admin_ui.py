@@ -45,7 +45,7 @@ def student_joins_and_plays(student, code):
     student.get_by_label("Room code").fill(code)
     nickname = student.locator(".nickname-choice input:checked").get_attribute("value")
     student.get_by_role("button", name="Join", exact=True).click()
-    student.get_by_role("button", name="Play").click()
+    student.get_by_role("button", name="Play Level 1").click()
     student.get_by_role("button", name="Start building").click()
     student.get_by_role("button", name="Start the shift ▶").click()
     expect(student.locator(".score-status")).to_contain_text("Your score is on the leaderboard", timeout=20_000)

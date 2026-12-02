@@ -3,6 +3,7 @@
 
 import * as engine from '../../app/static/js/engine/index.js';
 import * as designModel from '../../app/static/js/ui/designModel.js';
+import * as macroModel from '../../app/static/js/ui/macroModel.js';
 
 /** Turn engine values into plain JSON for Python: dates become "dd/mm/yyyy". */
 function plain(value) {
@@ -45,6 +46,7 @@ const pack = await response.json();
 
 window.engine = engine;
 window.designModel = designModel;
+window.macroModel = macroModel;
 window.pack = pack;
 window.plain = plain;
 window.revive = revive;
