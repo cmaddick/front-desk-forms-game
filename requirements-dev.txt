@@ -1,0 +1,5 @@
+# Everything in requirements.txt, plus the tools to run the tests.
+# After installing, run once: python -m playwright install chromium
+-r requirements.txt
+pytest==9.2.0
+playwright==1.65.3

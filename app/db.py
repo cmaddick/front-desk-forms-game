@@ -107,6 +107,55 @@ def hash_token(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+# ---------------------------------------------------------------- backups
+
+BACKUP_PATTERN = "frontdesk-*.sqlite3"
+
+
+def backup_database(db_path, backup_dir, keep_days=14, today=None):
+    """Copy the database with SQLite's own backup command (safe while the app is
+    running), as backup_dir/frontdesk-YYYY-MM-DD.sqlite3. Backups more than
+    keep_days old are deleted. Returns the new backup's path."""
+    from pathlib import Path
+
+    today = today or now().date()
+    backup_dir = Path(backup_dir)
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    target = backup_dir / f"frontdesk-{today.isoformat()}.sqlite3"
+    source = sqlite3.connect(db_path)
+    destination = sqlite3.connect(target)
+    try:
+        source.backup(destination)
+    finally:
+        destination.close()
+        source.close()
+
+    for old in backup_dir.glob(BACKUP_PATTERN):
+        try:
+            day = datetime.strptime(old.stem.removeprefix("frontdesk-"), "%Y-%m-%d").date()
+        except ValueError:
+            continue  # not one of ours
+        if (today - day).days >= keep_days:
+            old.unlink()
+    return target
+
+
+def restore_database(backup_path, db_path):
+    """Replace the database with a backup. Stop the app first. Checks the backup is sound."""
+    check = sqlite3.connect(backup_path)
+    try:
+        result = check.execute("PRAGMA integrity_check").fetchone()[0]
+        if result != "ok":
+            raise ValueError(f"The backup failed SQLite's integrity check: {result}")
+        destination = sqlite3.connect(db_path)
+        try:
+            check.backup(destination)
+        finally:
+            destination.close()
+    finally:
+        check.close()
+
+
 # ---------------------------------------------------------------- rooms
 
 def new_room_code(db):

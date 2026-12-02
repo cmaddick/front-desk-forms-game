@@ -6,13 +6,19 @@
                                                   make a room and print its code
     python manage.py list-rooms                   show rooms and how many players each has
     python manage.py close-expired                close rooms older than 24 hours
+    python manage.py check-packs                  check every scenario pack in scenarios/
+    python manage.py backup [--dir DIR] [--keep 14]
+                                                  back up the database (safe while running); keeps 14 days
+    python manage.py restore FILE                 replace the database with a backup (stop the app first)
 
 The database is DATA_DIR/frontdesk.sqlite3 (DATA_DIR defaults to ./data).
+Backups go to DATA_DIR/backups unless --dir says otherwise.
 """
 
 import argparse
 import getpass
 import sys
+from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
@@ -71,6 +77,37 @@ def close_expired(_args):
     print("Expired rooms closed.")
 
 
+def check_packs(_args):
+    from app.scenarios import load_all_packs
+
+    packs, problems = load_all_packs()
+    for pack_id in packs:
+        print(f"OK: {pack_id}")
+    for file_name, messages in problems.items():
+        print(f"PROBLEMS in {file_name}:")
+        for message in messages:
+            print(f"  - {message}")
+    if problems:
+        sys.exit(1)
+
+
+def backup(args):
+    app = create_app()
+    target_dir = args.dir or str(Path(app.config["DATABASE"]).parent / "backups")
+    path = database.backup_database(app.config["DATABASE"], target_dir, keep_days=args.keep)
+    print(f"Backed up to {path} (keeping {args.keep} days).")
+
+
+def restore(args):
+    app = create_app()
+    if not args.yes:
+        answer = input(f"Replace {app.config['DATABASE']} with {args.file}? Stop the app first. Type yes: ")
+        if answer.strip().lower() != "yes":
+            sys.exit("Nothing changed.")
+    database.restore_database(args.file, app.config["DATABASE"])
+    print("Restored. Start the app again.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Front Desk helper")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -82,6 +119,15 @@ def main():
     room.set_defaults(run=create_room)
     commands.add_parser("list-rooms").set_defaults(run=list_rooms)
     commands.add_parser("close-expired").set_defaults(run=close_expired)
+    commands.add_parser("check-packs").set_defaults(run=check_packs)
+    backup_parser = commands.add_parser("backup")
+    backup_parser.add_argument("--dir", help="where to put backups (default: DATA_DIR/backups)")
+    backup_parser.add_argument("--keep", type=int, default=14, help="days of backups to keep (default 14)")
+    backup_parser.set_defaults(run=backup)
+    restore_parser = commands.add_parser("restore")
+    restore_parser.add_argument("file", help="the backup file to restore")
+    restore_parser.add_argument("--yes", action="store_true", help="don't ask for confirmation")
+    restore_parser.set_defaults(run=restore)
     args = parser.parse_args()
     args.run(args)
 

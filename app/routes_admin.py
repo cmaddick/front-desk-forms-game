@@ -50,6 +50,9 @@ def same_origin():
     origin = request.headers.get("Origin")
     if not origin:
         return True  # same-origin GETs and older browsers send no Origin
+    public = current_app.config.get("PUBLIC_ORIGIN")
+    if public and origin.rstrip("/") == public:
+        return True
     return urlsplit(origin).netloc == request.host
 
 

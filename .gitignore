@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .env
+frontdesk.env
 *.db
 *.sqlite3
 data/
@@ -9,3 +10,5 @@ data/
 test-results/
 playwright-report/
 .DS_Store
+# Local preview settings for Claude Code (contain a throwaway password hash)
+.claude/launch.json

@@ -1,0 +1,40 @@
+# Front Desk on the server (SPEC.md 9.1 and 11).
+#
+# It keeps to itself: its own container, its own data volume and Compose's own
+# network for this project, and it only listens on 127.0.0.1, so the only way in
+# is through nginx on the same server. Settings come from frontdesk.env (copy
+# frontdesk.env.example and fill it in).
+#
+#   docker compose up -d --build      start or update
+#   docker compose logs -f            watch the logs
+#   docker compose ps                 is it healthy?
+
+services:
+  frontdesk:
+    build: .
+    image: frontdesk:latest
+    restart: unless-stopped
+    env_file: frontdesk.env
+    environment:
+      DATA_DIR: /data
+      BEHIND_PROXY: "1"
+    ports:
+      - "127.0.0.1:8085:8000"
+    volumes:
+      - frontdesk-data:/data
+    # A locked-down container: read-only files except the data volume and /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  frontdesk-data:
