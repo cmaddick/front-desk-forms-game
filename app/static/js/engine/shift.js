@@ -9,6 +9,9 @@
 //   3. presses Esc to throw away anything that wasn't saved, ready for the
 //      next customer.
 // The student's form design decides what ends up in the table.
+//
+// shiftSteps() is a generator that does this one step at a time, so the game
+// can animate each step. runShift() runs it straight through for scoring.
 
 import { BoundForm, findSubmitButton } from './form.js';
 import { findTable } from './dfunctions.js';
@@ -33,59 +36,57 @@ function entryMode(control) {
   return 'type';
 }
 
-function enterField(form, entry, steps) {
+/** The steps for filling in one field. Each step has already happened when it is yielded. */
+function* enterField(form, entry) {
   const control = form.controlForField(entry.field);
   if (!control) {
-    steps.push({ kind: 'noControl', field: entry.field });
+    yield { kind: 'noControl', field: entry.field };
     return;
   }
   const blocked = form.whyCannotEdit(control);
   if (blocked) {
-    steps.push({ kind: 'blocked', field: entry.field, control: control.name, message: blocked });
+    yield { kind: 'blocked', field: entry.field, control: control.name, message: blocked };
     return;
   }
 
   if (entryMode(control) === 'choose' && entry.choice !== undefined) {
     if (entry.choice === null) {
-      steps.push({ kind: 'leftBlank', field: entry.field, control: control.name });
+      yield { kind: 'leftBlank', field: entry.field, control: control.name };
       return;
     }
     const result = form.choose(control.name, entry.choice);
-    steps.push({ kind: 'choose', field: entry.field, control: control.name, value: entry.choice, ok: result.ok, message: result.message ?? null });
+    yield {
+      kind: 'choose', field: entry.field, control: control.name, value: entry.choice, ok: result.ok, message: result.message ?? null,
+    };
     return;
   }
 
   if (control.controlType === 'CheckBox' || control.controlType === 'OptionGroup') {
-    steps.push({ kind: 'leftBlank', field: entry.field, control: control.name });
+    yield { kind: 'leftBlank', field: entry.field, control: control.name };
     return;
   }
 
   const text = entry.typed ?? '';
   const result = form.typeInto(control.name, text);
-  steps.push({ kind: 'type', field: entry.field, control: control.name, text, ok: result.ok, message: result.message ?? null });
+  yield {
+    kind: 'type', field: entry.field, control: control.name, text, ok: result.ok, message: result.message ?? null,
+  };
   if (!result.ok) {
     // Access won't accept it, so the temp deletes what they typed.
     const cleared = form.typeInto(control.name, '');
-    steps.push({ kind: 'clear', field: entry.field, control: control.name, ok: cleared.ok, message: cleared.message ?? null });
+    yield { kind: 'clear', field: entry.field, control: control.name, ok: cleared.ok, message: cleared.message ?? null };
   }
 }
 
 /**
- * Run a whole shift.
- * @param design      the student's form design
- * @param database    the scenario database (not changed; a copy is used)
- * @param queueItems  resolved customer requests (see queue.js)
- * @param options     { today }
- * @returns {{
- *   requests: Array<{ id, steps }>,
- *   rows: Array<{ values, writer, existing }>,  every row in the table afterwards
- *   savedBy: string[],                          ids of requests that saved at any point
- *   changedExisting: Array<{ before, after }>,  records that were there before and got changed
- *   formProblems: string[],
- *   database                                    the database after the shift
- * }}
+ * Run the shift one step at a time. Yields:
+ *   { kind: 'open', form, table }                 once, at the start
+ *   { kind: 'customer', item, index }             a new customer arrives
+ *   { requestId, ...step }                        each thing the temp does (see enterField and below)
+ *   { kind: 'requestDone', requestId }            the request is finished
+ * and returns the summary described at runShift().
  */
-export function runShift(design, database, queueItems, { today } = {}) {
+export function* shiftSteps(design, database, queueItems, { today } = {}) {
   const db = cloneDatabase(database);
   const table = findTable(db, design.recordSource);
   if (!table) throw new Error(`The form's Record Source "${design.recordSource}" isn't a table in this database.`);
@@ -94,22 +95,35 @@ export function runShift(design, database, queueItems, { today } = {}) {
   const form = new BoundForm(design, db, { today });
   form.open();
   const submitButton = findSubmitButton(design);
-  const requests = [];
+  const requests = []; // { id, steps } for the debrief and scoring
+  yield { kind: 'open', form, table };
 
-  for (const item of queueItems) {
-    form.writerTag = item.id;
-    const steps = [];
-    for (const entry of item.entries ?? []) enterField(form, entry, steps);
+  for (const [index, item] of queueItems.entries()) {
+    const requestId = item.id;
+    const record = { id: requestId, steps: [] };
+    requests.push(record);
+    // Note each step for the request, then hand it to whoever is watching.
+    const step = (details) => {
+      record.steps.push(details);
+      return { requestId, ...details };
+    };
+    form.writerTag = requestId;
+    yield { kind: 'customer', item, index };
+
+    for (const entry of item.entries ?? []) {
+      for (const details of enterField(form, entry)) yield step(details);
+    }
 
     if (item.event === 'walkOff') {
       const result = form.close();
-      steps.push({ kind: 'walkOff', saved: result.saved });
+      yield step({ kind: 'walkOff', saved: result.saved });
       form.open();
+      yield step({ kind: 'reopen' });
     } else if (!submitButton) {
-      steps.push({ kind: 'noSubmitButton' });
+      yield step({ kind: 'noSubmitButton' });
     } else {
       const result = form.clickButton(submitButton.name);
-      steps.push({
+      yield step({
         kind: 'submit',
         button: submitButton.name,
         status: result.status,
@@ -120,9 +134,9 @@ export function runShift(design, database, queueItems, { today } = {}) {
 
     if (form.isDirty) {
       form.undo();
-      steps.push({ kind: 'tempUndo' });
+      yield step({ kind: 'tempUndo' });
     }
-    requests.push({ id: item.id, steps });
+    yield { kind: 'requestDone', requestId };
   }
   form.close();
 
@@ -139,4 +153,23 @@ export function runShift(design, database, queueItems, { today } = {}) {
     formProblems: form.problems,
     database: db,
   };
+}
+
+/**
+ * Run a whole shift straight through.
+ * @returns {{
+ *   requests: Array<{ id, steps }>,
+ *   rows: Array<{ values, writer, existing }>,  every row in the table afterwards
+ *   savedBy: string[],                          ids of requests that saved at any point
+ *   changedExisting: Array<{ before, after, writer }>,  records that were there before and got changed
+ *   formProblems: string[],
+ *   database                                    the database after the shift
+ * }}
+ */
+export function runShift(design, database, queueItems, options = {}) {
+  const steps = shiftSteps(design, database, queueItems, options);
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) return value;
+  }
 }

@@ -27,14 +27,10 @@ export function findLevel(pack, levelId) {
 }
 
 /**
- * Play an input-form level (Levels 1-3) with a form design.
- * options: { today, seed, queueItems (to use a fixed queue), timeMs }
- * Returns everything the debrief needs, plus the score out of 100.
+ * Score a shift that has already run (for example one the game animated).
+ * `shift` is what runShift() or shiftSteps() returned.
  */
-export function playInputLevel(level, design, database, options = {}) {
-  const today = options.today ?? todayDate();
-  const queueItems = options.queueItems ?? buildQueue(level.queue, { seed: options.seed, today });
-  const shift = runShift(design, database, queueItems, { today });
+export function scoreInputLevel(level, design, database, queueItems, shift, { today = todayDate(), timeMs = null } = {}) {
   const verdicts = judgeShift(level, queueItems, shift, { today, database });
   const dataQuality = scoreDataQuality(verdicts);
   const designResults = checkDesign(level, design);
@@ -52,6 +48,18 @@ export function playInputLevel(level, design, database, options = {}) {
     requests: shift.requests,
     rows: shift.rows,
     formProblems: shift.formProblems,
-    timeMs: options.timeMs ?? null,
+    timeMs,
   };
+}
+
+/**
+ * Play an input-form level (Levels 1-3) with a form design.
+ * options: { today, seed, queueItems (to use a fixed queue), timeMs }
+ * Returns everything the debrief needs, plus the score out of 100.
+ */
+export function playInputLevel(level, design, database, options = {}) {
+  const today = options.today ?? todayDate();
+  const queueItems = options.queueItems ?? buildQueue(level.queue, { seed: options.seed, today });
+  const shift = runShift(design, database, queueItems, { today });
+  return scoreInputLevel(level, design, database, queueItems, shift, { today, timeMs: options.timeMs ?? null });
 }

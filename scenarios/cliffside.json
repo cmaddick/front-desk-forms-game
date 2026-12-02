@@ -1087,7 +1087,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "FirstName"
           },
           {
             "name": "FirstName",
@@ -1112,7 +1113,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Surname"
           },
           {
             "name": "Surname",
@@ -1137,7 +1139,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "DateOfBirth"
           },
           {
             "name": "DateOfBirth",
@@ -1162,7 +1165,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Mobile"
           },
           {
             "name": "Mobile",
@@ -1187,7 +1191,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "MembershipTypeID"
           },
           {
             "name": "MembershipTypeID",
@@ -1212,7 +1217,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Inducted"
           },
           {
             "name": "Inducted",
@@ -1285,7 +1291,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "FirstName"
           },
           {
             "name": "FirstName",
@@ -1310,7 +1317,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Surname"
           },
           {
             "name": "Surname",
@@ -1335,7 +1343,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "DateOfBirth"
           },
           {
             "name": "DateOfBirth",
@@ -1360,7 +1369,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Mobile"
           },
           {
             "name": "Mobile",
@@ -1385,7 +1395,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "MembershipTypeID"
           },
           {
             "name": "MembershipTypeID",
@@ -1414,7 +1425,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Inducted"
           },
           {
             "name": "Inducted",
@@ -2205,6 +2217,24 @@
           },
           "label": "Mobile uses a Text Box"
         }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
       ]
     },
     {
@@ -2296,7 +2326,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionID"
           },
           {
             "name": "SessionID",
@@ -2321,7 +2352,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "MemberID"
           },
           {
             "name": "MemberID",
@@ -2350,7 +2382,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionDate"
           },
           {
             "name": "SessionDate",
@@ -2375,7 +2408,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Hours"
           },
           {
             "name": "Hours",
@@ -2400,7 +2434,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "ShoesHired"
           },
           {
             "name": "ShoesHired",
@@ -2425,7 +2460,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Paid"
           },
           {
             "name": "Paid",
@@ -2504,7 +2540,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionID"
           },
           {
             "name": "SessionID",
@@ -2529,7 +2566,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "MemberID"
           },
           {
             "name": "MemberID",
@@ -2558,7 +2596,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionDate"
           },
           {
             "name": "SessionDate",
@@ -2583,7 +2622,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Hours"
           },
           {
             "name": "Hours",
@@ -2608,7 +2648,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "ShoesHired"
           },
           {
             "name": "ShoesHired",
@@ -2633,7 +2674,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Paid"
           },
           {
             "name": "Paid",
@@ -3377,6 +3419,30 @@
           "points": 4,
           "label": "Tab Order runs top to bottom"
         }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "defaultValue",
+        "enabled",
+        "locked",
+        "tabStop",
+        "tabIndex",
+        "onClick",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
       ]
     },
     {
@@ -3468,7 +3534,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Text0"
           },
           {
             "name": "Text0",
@@ -3493,7 +3560,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Combo2"
           },
           {
             "name": "Combo2",
@@ -3522,7 +3590,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Text4"
           },
           {
             "name": "Text4",
@@ -3547,7 +3616,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Text6"
           },
           {
             "name": "Text6",
@@ -3572,7 +3642,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Check8"
           },
           {
             "name": "Check8",
@@ -3597,7 +3668,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Check10"
           },
           {
             "name": "Check10",
@@ -3656,7 +3728,8 @@
             "left": 24,
             "top": 16,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionID"
           },
           {
             "name": "SessionID",
@@ -3681,7 +3754,8 @@
             "left": 24,
             "top": 56,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "MemberID"
           },
           {
             "name": "MemberID",
@@ -3710,7 +3784,8 @@
             "left": 24,
             "top": 96,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "SessionDate"
           },
           {
             "name": "SessionDate",
@@ -3735,7 +3810,8 @@
             "left": 24,
             "top": 136,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Hours"
           },
           {
             "name": "Hours",
@@ -3760,7 +3836,8 @@
             "left": 24,
             "top": 176,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "ShoesHired"
           },
           {
             "name": "ShoesHired",
@@ -3785,7 +3862,8 @@
             "left": 24,
             "top": 216,
             "width": 150,
-            "height": 24
+            "height": 24,
+            "attachedTo": "Paid"
           },
           {
             "name": "Paid",
@@ -4545,6 +4623,31 @@
           "points": 3,
           "label": "Each check moves to the right control"
         }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "defaultValue",
+        "enabled",
+        "locked",
+        "tabStop",
+        "tabIndex",
+        "onClick",
+        "dataEntry",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
       ]
     }
   ]

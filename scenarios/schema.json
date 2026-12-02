@@ -121,7 +121,17 @@
         "startingDesign": { "$ref": "#/$defs/design" },
         "modelAnswer": { "$ref": "#/$defs/design" },
         "queue": { "$ref": "#/$defs/queue" },
-        "designChecks": { "type": "array", "items": { "$ref": "#/$defs/designCheck" } }
+        "designChecks": { "type": "array", "items": { "$ref": "#/$defs/designCheck" } },
+        "editableProperties": {
+          "description": "Property Sheet properties the student can change in this level. Everything else is shown greyed out.",
+          "type": "array",
+          "items": { "enum": ["name", "caption", "controlSource", "rowSource", "limitToList", "defaultValue", "enabled", "locked", "tabStop", "tabIndex", "onClick", "dataEntry", "left", "top", "width", "height", "linkMasterFields", "linkChildFields", "sourceObject"] }
+        },
+        "tools": {
+          "description": "Ribbon Controls group tools the student can use in this level.",
+          "type": "array",
+          "items": { "enum": ["TextBox", "ComboBox", "OptionGroup", "CheckBox", "CommandButton", "Label", "Subform"] }
+        }
       },
       "if": { "properties": { "formStyle": { "const": "input" } } },
       "then": { "required": ["queue"] }
@@ -166,6 +176,7 @@
         "width": { "type": "number" },
         "height": { "type": "number" },
         "caption": { "type": "string" },
+        "attachedTo": { "type": "string", "description": "For a Label: the control it is attached to. It moves and is deleted with that control." },
         "controlSource": { "type": "string" },
         "defaultValue": { "type": "string" },
         "enabled": { "type": "boolean" },
