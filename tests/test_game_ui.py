@@ -1,8 +1,11 @@
-"""Browser tests for Level 1 (milestone 2): build the form in Design View, run the
-shift and read the debrief, all through the real page in headless Chromium."""
+"""Browser tests for Level 1: build the form in Design View (starting from an empty
+Detail section), run the shift and read the debrief, all through the real page in
+headless Chromium."""
 
 import pytest
 from playwright.sync_api import expect
+
+PLAIN_FIELDS = ["FirstName", "Surname", "DateOfBirth", "Mobile"]
 
 
 @pytest.fixture
@@ -35,10 +38,14 @@ def canvas_control(page, name):
     return page.locator(f".dc[data-name='{name}']")
 
 
-def delete_control(page, name):
-    canvas_control(page, name).click()
-    page.keyboard.press("Delete")
-    assert canvas_control(page, name).count() == 0
+def add_field(page, name):
+    """Double-click a field in Add Existing Fields: Access adds its default control."""
+    page.locator(f".fl-field[aria-label^='{name} (']").dblclick()
+    expect(canvas_control(page, name)).to_have_count(1)
+
+
+def checklist_entry(page, name):
+    return page.locator(".cl-field", has=page.locator(".cl-name", has_text=name))
 
 
 def run_shift(page):
@@ -47,31 +54,10 @@ def run_shift(page):
     return page.evaluate("window.frontDeskLastResult")
 
 
-def test_welcome_lists_levels(game):
-    assert game.get_by_role("heading", name="Front Desk").is_visible()
-    assert game.get_by_text("Cliffside Climbing Wall is an indoor climbing centre").is_visible()
-    assert game.get_by_role("button", name="Play").count() == 1  # only Level 1 so far
-    assert game.get_by_text("Coming soon").count() == 2
-    assert game.get_by_text("You're practising").is_visible()
-
-
-def test_starting_form_lets_bad_data_in(game):
-    open_level1(game)
-    result = run_shift(game)
-    assert result["score"] < 30
-    assert result["dataQuality"]["points"] == 0
-    assert game.locator("tr.row-bad").count() >= 1
-    assert game.get_by_text("Wrong data").first.is_visible()
-
-
-def test_level1_model_answer_through_the_ui(game):
-    """Swap MembershipTypeID for a Combo Box (with the wizard) and Inducted for a Check Box."""
-    open_level1(game)
-
-    delete_control(game, "MembershipTypeID")
-    game.get_by_role("button", name="Combo Box", exact=True).click()
-    game.locator(".section-body[data-section='Detail']").click(position={"x": 40, "y": 168})
-    wizard = game.locator("dialog.wizard-dialog")
+def add_membership_combo(page):
+    """Add a Combo Box for MembershipTypeID with the Combo Box Wizard."""
+    page.get_by_role("button", name="Combo Box", exact=True).press("Enter")  # keyboard: goes in the next free spot
+    wizard = page.locator("dialog.wizard-dialog")
     wizard.get_by_role("button", name="Next >").click()  # get values from a table
     wizard.get_by_role("button", name="Next >").click()  # tblMembershipType is first
     wizard.get_by_label("MembershipTypeID").check()
@@ -84,9 +70,63 @@ def test_level1_model_answer_through_the_ui(game):
     wizard.get_by_label("Label").fill("Membership type")
     wizard.get_by_role("button", name="Finish").click()
 
-    delete_control(game, "Inducted")
-    game.locator(".fl-field", has_text="Inducted").dblclick()
+
+def test_welcome_lists_levels(game):
+    assert game.get_by_role("heading", name="Front Desk").is_visible()
+    assert game.get_by_text("Cliffside Climbing Wall is an indoor climbing centre").is_visible()
+    assert game.get_by_role("button", name="Play").count() == 1  # only Level 1 so far
+    assert game.get_by_text("Coming soon").count() == 2
+    assert game.get_by_text("You're practising").is_visible()
+
+
+def test_level1_starts_with_an_empty_detail_section(game):
+    open_level1(game)
+    detail = game.locator(".section-body[data-section='Detail']")
+    assert detail.locator(".dc").count() == 0
+    assert canvas_control(game, "cmdSubmit").count() == 1  # the provided button is there
+    expect(game.locator(".checklist .pane-title")).to_have_text("Fields to place (0 of 6)")
+    expect(checklist_entry(game, "MembershipTypeID")).to_contain_text("Not placed yet")
+
+
+def test_checklist_reports_controls_without_judging_them(game):
+    open_level1(game)
+    add_field(game, "MembershipTypeID")
+    add_field(game, "Inducted")
+    expect(game.locator(".checklist .pane-title")).to_have_text("Fields to place (2 of 6)")
+    expect(checklist_entry(game, "MembershipTypeID")).to_contain_text("Text Box")  # no right or wrong shown
+    expect(checklist_entry(game, "Inducted")).to_contain_text("Check Box")  # Access's default for Yes/No
+    canvas_control(game, "Inducted").click()
+    game.keyboard.press("Delete")
+    expect(checklist_entry(game, "Inducted")).to_contain_text("Not placed yet")
+
+
+def test_empty_form_saves_nothing_and_says_why(game):
+    open_level1(game)
+    result = run_shift(game)
+    assert result["score"] == 0
+    expect(game.get_by_text("Nothing reached tblMember during the shift.")).to_be_visible()
+    expect(game.get_by_text("no controls for this customer's details").first).to_be_visible()
+
+
+def test_text_boxes_everywhere_let_bad_data_in(game):
+    open_level1(game)
+    for name in PLAIN_FIELDS + ["MembershipTypeID"]:
+        add_field(game, name)
+    result = run_shift(game)
+    assert result["dataQuality"]["points"] == 0
+    assert game.locator("tr.row-bad").count() >= 1
+    assert game.get_by_text("Wrong data").first.is_visible()
+
+
+def test_level1_model_answer_through_the_ui(game):
+    """Text Boxes for the plain fields, a Combo Box (with the wizard) and a Check Box."""
+    open_level1(game)
+    for name in PLAIN_FIELDS + ["Inducted"]:
+        add_field(game, name)
     assert "Check Box Inducted" in canvas_control(game, "Inducted").get_attribute("aria-label")
+    add_membership_combo(game)
+    expect(game.locator(".checklist .pane-title")).to_have_text("Fields to place (6 of 6)")
+    expect(checklist_entry(game, "MembershipTypeID")).to_contain_text("Combo Box")
 
     result = run_shift(game)
     assert result["score"] == 100, result["verdicts"]
@@ -96,9 +136,9 @@ def test_level1_model_answer_through_the_ui(game):
 
 def test_option_group_wizard_protects_data_but_loses_design_marks(game):
     open_level1(game)
-    delete_control(game, "MembershipTypeID")
-    game.get_by_role("button", name="Option Group", exact=True).click()
-    game.locator(".section-body[data-section='Detail']").click(position={"x": 40, "y": 168})
+    for name in PLAIN_FIELDS + ["Inducted"]:
+        add_field(game, name)
+    game.get_by_role("button", name="Option Group", exact=True).press("Enter")
     wizard = game.locator("dialog.wizard-dialog")
     for i, name in enumerate(["Adult", "Junior", "Student", "Family", "Off-Peak"]):
         wizard.locator(f"#ogw-label-{i}").fill(name)
@@ -106,9 +146,7 @@ def test_option_group_wizard_protects_data_but_loses_design_marks(game):
     wizard.get_by_role("button", name="Next >").click()
     wizard.get_by_label("Field", exact=True).select_option("MembershipTypeID")
     wizard.get_by_role("button", name="Finish").click()
-
-    delete_control(game, "Inducted")
-    game.locator(".fl-field", has_text="Inducted").dblclick()
+    expect(checklist_entry(game, "MembershipTypeID")).to_contain_text("Option Group")
 
     result = run_shift(game)
     assert result["dataQuality"]["points"] == 70
@@ -117,7 +155,7 @@ def test_option_group_wizard_protects_data_but_loses_design_marks(game):
 
 def test_validation_properties_are_always_greyed_out(game):
     open_level1(game)
-    canvas_control(game, "FirstName").click()
+    add_field(game, "FirstName")
     game.get_by_role("tab", name="Data").click()
     for name in ["Validation Rule", "Validation Text", "Input Mask"]:
         box = game.get_by_label(f"{name} (not used in this level)")
@@ -126,9 +164,11 @@ def test_validation_properties_are_always_greyed_out(game):
 
 def test_property_sheet_renames_and_rejects_duplicates(game):
     open_level1(game)
-    canvas_control(game, "Mobile").click()
+    add_field(game, "Surname")
+    add_field(game, "Mobile")  # adding a field selects it
     game.get_by_role("tab", name="Other").click()
     name_box = game.locator("#prop-name")
+    expect(name_box).to_have_value("Mobile")
     name_box.fill("Surname")
     name_box.press("Enter")
     message = game.locator("dialog.msgbox")
@@ -143,23 +183,23 @@ def test_property_sheet_renames_and_rejects_duplicates(game):
 
 def test_keyboard_moves_a_control_and_its_label(game):
     open_level1(game)
-    control = canvas_control(game, "Mobile")
-    control.focus()
-    before = game.evaluate("JSON.parse(sessionStorage.getItem('frontdesk:design:level1') || 'null')")
-    assert before is None  # nothing changed yet
+    add_field(game, "Mobile")
+    before = game.evaluate("JSON.parse(sessionStorage.getItem('frontdesk:design:level1'))")
+    start = next(c for c in before["controls"] if c["name"] == "Mobile")["left"]
+    start_label = next(c for c in before["controls"] if c["name"] == "lblMobile")["left"]
+    canvas_control(game, "Mobile").focus()
     game.keyboard.press("ArrowRight")
     game.keyboard.press("ArrowRight")
     design = game.evaluate("JSON.parse(sessionStorage.getItem('frontdesk:design:level1'))")
-    mobile = next(c for c in design["controls"] if c["name"] == "Mobile")
-    label = next(c for c in design["controls"] if c["name"] == "lblMobile")
-    assert mobile["left"] == 184 + 16
-    assert label["left"] == 24 + 16
+    assert next(c for c in design["controls"] if c["name"] == "Mobile")["left"] == start + 16
+    assert next(c for c in design["controls"] if c["name"] == "lblMobile")["left"] == start_label + 16
 
 
 def test_form_view_shows_access_messages(game):
     open_level1(game)
+    add_field(game, "MembershipTypeID")
     game.get_by_role("button", name="Form View").click()
-    box = game.get_by_label("Membership type")
+    box = game.get_by_role("textbox", name="MembershipTypeID")
     box.fill("adult")
     box.press("Tab")
     message = game.locator("dialog.msgbox")
@@ -168,13 +208,17 @@ def test_form_view_shows_access_messages(game):
     expect(box).to_have_value("")  # waits: the form redraws just after the message closes
 
 
-def test_design_survives_a_refresh(game):
+def test_design_survives_a_refresh_and_reset_empties_it(game):
     open_level1(game)
-    delete_control(game, "Mobile")
+    add_field(game, "Mobile")
     game.reload()
     game.wait_for_selector("body[data-ready='true']")
     open_level1(game)
-    assert canvas_control(game, "Mobile").count() == 0
+    assert canvas_control(game, "Mobile").count() == 1
+    game.get_by_role("button", name="Start again with the original form").click()
+    game.locator("dialog.msgbox").get_by_role("button", name="Yes").click()
+    expect(canvas_control(game, "Mobile")).to_have_count(0)
+    expect(game.locator(".checklist .pane-title")).to_have_text("Fields to place (0 of 6)")
 
 
 def test_works_at_1366_by_768_without_page_scroll(game):

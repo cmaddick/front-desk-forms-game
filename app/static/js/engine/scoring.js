@@ -34,22 +34,48 @@ export function expectedValue(raw, field, today) {
   return raw;
 }
 
-function compareRecord(level, expectedRecord, actual, table, today) {
+/** "A, B and C" */
+function listNames(names) {
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function compareRecord(level, expectedRecord, actual, table, today, design) {
   const problems = [];
   for (const [fieldName, raw] of Object.entries(expectedRecord)) {
     const field = findField(table, fieldName);
+    const name = field?.name ?? fieldName;
     const expected = expectedValue(raw, field, today);
     const value = getFieldValue(actual, fieldName) ?? null;
     if (!valuesEqual(expected, value)) {
       problems.push({
-        field: field?.name ?? fieldName,
+        field: name,
         expected,
         actual: value,
-        hint: level.fieldHints?.[field?.name ?? fieldName] ?? null,
+        missingControl: Boolean(design) && !findControlForField(design, name),
+        hint: level.fieldHints?.[name] ?? null,
       });
     }
   }
   return problems;
+}
+
+/** One explanation for a saved record with wrong values. Missing controls are grouped into one sentence. */
+function explainFieldProblems(problems) {
+  const missing = problems.filter((p) => p.missingControl).map((p) => p.field);
+  const parts = [];
+  if (missing.length === 1) parts.push(`There's no control for ${missing[0]} on the form, so the temp couldn't enter it.`);
+  if (missing.length > 1) parts.push(`There are no controls for ${listNames(missing)} on the form, so the temp couldn't enter them.`);
+  for (const p of problems.filter((problem) => !problem.missingControl)) {
+    parts.push(`${p.field} should be ${describeValue(p.expected)} but the table has ${describeValue(p.actual)}.${p.hint ? ` ${p.hint}` : ''}`);
+  }
+  return parts.join(' ');
+}
+
+/** True if the temp couldn't put anything at all into the form for this request. */
+function nothingEntered(shift, requestId) {
+  const steps = shift.requests.find((r) => r.id === requestId)?.steps ?? [];
+  const entries = steps.filter((step) => ['type', 'choose', 'noControl', 'blocked', 'leftBlank'].includes(step.kind));
+  return entries.length > 0 && entries.every((step) => step.kind === 'noControl');
 }
 
 function macroErrorFor(shift, requestId) {
@@ -60,6 +86,7 @@ function macroErrorFor(shift, requestId) {
 
 const OUTCOME_TEXT = {
   overwritten: 'This record was saved, then typed over by the next customer. The form needs GoToRecord New after saving so it clears ready for the next record.',
+  nowhereToType: 'The form has no controls for this customer\'s details, so the temp had nowhere to type them and nothing was saved. Add a control for each field.',
 };
 
 /**
@@ -70,7 +97,7 @@ const OUTCOME_TEXT = {
  * Outcomes: saved, savedWrong, overwritten, wronglyRejected, blocked, letIn,
  *           walkOff, existingChanged.
  */
-export function judgeShift(level, queueItems, shift, { today, database }) {
+export function judgeShift(level, queueItems, shift, { today, database, design = null }) {
   const table = findTable(database, level.recordSource);
   const rowsByWriter = new Map();
   for (const row of shift.rows) if (row.writer !== null) rowsByWriter.set(row.writer, row);
@@ -102,14 +129,12 @@ export function judgeShift(level, queueItems, shift, { today, database }) {
 
     if (item.expected.result === 'save') {
       if (row) {
-        const fieldProblems = compareRecord(level, item.expected.record ?? {}, row.values, table, today);
+        const fieldProblems = compareRecord(level, item.expected.record ?? {}, row.values, table, today, design);
         if (fieldProblems.length === 0) return right('saved');
-        const detail = fieldProblems
-          .map((p) => `${p.field} should be ${describeValue(p.expected)} but the table has ${describeValue(p.actual)}.${p.hint ? ` ${p.hint}` : ''}`)
-          .join(' ');
-        return wrong('savedWrong', detail, { fieldProblems });
+        return wrong('savedWrong', explainFieldProblems(fieldProblems), { fieldProblems });
       }
       if (everSaved.has(item.id)) return wrong('overwritten', OUTCOME_TEXT.overwritten);
+      if (nothingEntered(shift, item.id)) return wrong('wronglyRejected', OUTCOME_TEXT.nowhereToType);
       const reason = base.macroError ? ` The macro stopped with an error: ${base.macroError}` : '';
       return wrong('wronglyRejected', `${item.explanation ?? 'This was a good request and should have been saved.'}${reason}`);
     }

@@ -69,8 +69,42 @@ def test_starting_designs_score_badly(play):
 
 # ------------------------------------------------------------------ level 1: pick the control
 
-def test_level1_text_boxes_let_membership_types_go_wrong(play):
+ALL_TEXT_BOXES = """
+    for (const name of ['MembershipTypeID', 'Inducted']) {
+        const c = find(name);
+        c.controlType = 'TextBox';
+        delete c.rowSource; delete c.boundField; delete c.displayField; delete c.limitToList;
+    }
+"""
+
+
+def test_level1_starts_with_an_empty_detail_section(js):
+    names = js("return e.findLevel(pack, 'level1').startingDesign.controls.map(c => c.name);")
+    assert names == ["lblTitle", "cmdSubmit"]
+
+
+def test_level1_empty_form_saves_nothing_and_says_why(play):
     result = play("level1", start_from="startingDesign")
+    assert result["score"] == 0
+    assert set(wrong(result).values()) == {"wronglyRejected"}
+    assert all("no controls for this customer's details" in v["explanation"] for v in result["verdicts"])
+
+
+def test_level1_missing_controls_are_named_in_one_sentence(play):
+    result = play("level1", mutate="""
+        for (const name of ['Surname', 'DateOfBirth', 'Mobile']) {
+            design.controls = design.controls.filter(c => c.name !== name && c.attachedTo !== name);
+        }
+    """)
+    verdict = next(v for v in result["verdicts"] if v["requestId"] == "L1-01")
+    assert verdict["outcome"] == "savedWrong"
+    assert verdict["explanation"].startswith(
+        "There are no controls for Surname, DateOfBirth and Mobile on the form, so the temp couldn't enter them.")
+    assert verdict["explanation"].count("no control") == 1
+
+
+def test_level1_text_boxes_let_membership_types_go_wrong(play):
+    result = play("level1", mutate=ALL_TEXT_BOXES)
     assert result["dataQuality"]["points"] == 0
     assert set(wrong(result).values()) == {"savedWrong"}
     verdict = next(v for v in result["verdicts"] if v["requestId"] == "L1-02")

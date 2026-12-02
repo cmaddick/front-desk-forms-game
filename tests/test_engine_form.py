@@ -71,7 +71,8 @@ def test_check_box_choice(form_run):
 
 def test_yes_no_text_box_accepts_access_words_only(form_run):
     result = form_run("""
-        const design = JSON.parse(JSON.stringify(e.findLevel(pack, 'level1').startingDesign));
+        const design = JSON.parse(JSON.stringify(e.findLevel(pack, 'level1').modelAnswer));
+        design.controls.find(c => c.name === 'Inducted').controlType = 'TextBox';
         const f = new e.BoundForm(design, e.databaseFromPack(pack));
         f.open();
         return [f.typeInto('Inducted', 'Yes').ok, f.typeInto('Inducted', 'done').ok,

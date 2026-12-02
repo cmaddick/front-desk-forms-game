@@ -219,6 +219,13 @@ code { font-family: var(--mono); }
 
 .pane-title { font-weight: 600; padding: 8px 12px; background: var(--ribbon); border-bottom: 1px solid var(--line-soft); }
 .field-list { border-bottom: 1px solid var(--line); }
+.checklist { border-bottom: 1px solid var(--line); }
+.cl-fields { list-style: none; margin: 0; padding: 4px 8px 8px; }
+.cl-field { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: center; padding: 2px 6px; font-size: 15px; }
+.cl-mark { color: var(--ink-soft); text-align: center; }
+.cl-field.placed .cl-mark { color: var(--good); font-weight: 700; }
+.cl-state { color: var(--ink-soft); font-size: 14px; }
+.cl-field.placed .cl-state { color: var(--ink); }
 .fl-table { font-size: 14px; color: var(--ink-soft); padding: 6px 12px 0; }
 .fl-fields { list-style: none; margin: 0; padding: 4px 8px 8px; }
 .fl-field { display: flex; justify-content: space-between; width: 100%; padding: 3px 6px; border: none; background: transparent; text-align: left; cursor: grab; border-radius: 2px; }

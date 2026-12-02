@@ -31,7 +31,7 @@ export function findLevel(pack, levelId) {
  * `shift` is what runShift() or shiftSteps() returned.
  */
 export function scoreInputLevel(level, design, database, queueItems, shift, { today = todayDate(), timeMs = null } = {}) {
-  const verdicts = judgeShift(level, queueItems, shift, { today, database });
+  const verdicts = judgeShift(level, queueItems, shift, { today, database, design });
   const dataQuality = scoreDataQuality(verdicts);
   const designResults = checkDesign(level, design);
   const designScore = scoreDesign(designResults);

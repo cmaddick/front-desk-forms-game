@@ -15,7 +15,7 @@ import { openMacroBuilder } from './macroView.js';
 import { messageBox, confirmBox } from './dialogs.js';
 import { mountFormView } from './formView.js';
 import {
-  BoundForm, cloneDatabase, checkExpression, findTable, findField, CONTROL_TYPE_LABELS,
+  BoundForm, cloneDatabase, checkExpression, findTable, findField, findControlForField, CONTROL_TYPE_LABELS,
 } from '../engine/index.js';
 
 const TOOL_ORDER = ['TextBox', 'ComboBox', 'OptionGroup', 'CheckBox', 'CommandButton', 'Label', 'Subform'];
@@ -37,9 +37,10 @@ export function mountDesignView(root, app, hooks) {
   const ribbon = h('div', { class: 'ribbon', attrs: { role: 'toolbar', 'aria-label': 'Form Design ribbon' } });
   const goal = h('div', { class: 'goal-bar' });
   const canvas = h('div', { class: 'canvas', attrs: { 'aria-label': 'Form design canvas' } });
+  const checklist = h('div', { class: 'checklist' });
   const fieldList = h('div', { class: 'field-list' });
   const sheet = h('div', { class: 'property-sheet' });
-  const side = h('div', { class: 'side-pane' }, fieldList, sheet);
+  const side = h('div', { class: 'side-pane' }, checklist, fieldList, sheet);
   const work = h('div', { class: 'workspace' }, h('div', { class: 'canvas-scroll' }, canvas), side);
   const status = h('div', { class: 'status-bar', attrs: { 'aria-live': 'polite' } });
 
@@ -57,6 +58,7 @@ export function mountDesignView(root, app, hooks) {
     work.classList.remove('previewing');
     side.hidden = false;
     renderCanvas();
+    renderChecklist();
     renderFieldList();
     renderSheet();
     status.textContent = app.tool
@@ -175,6 +177,23 @@ export function mountDesignView(root, app, hooks) {
       el.append(h('span', { class: 'dc-move', attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'dc-resize', attrs: { 'aria-hidden': 'true' } }));
     }
     return el;
+  }
+
+  // Which of the level's fields have a control on the form, and what kind. It
+  // only reports what's there; whether it's the right choice is for the shift.
+  function renderChecklist() {
+    const fields = app.level.fields ?? [];
+    const placed = fields.filter((name) => findControlForField(app.design, name));
+    replaceChildren(checklist,
+      h('div', { class: 'pane-title' }, `Fields to place (${placed.length} of ${fields.length})`),
+      h('ul', { class: 'cl-fields', attrs: { 'aria-label': 'Fields the form needs' } },
+        fields.map((name) => {
+          const control = findControlForField(app.design, name);
+          return h('li', { class: ['cl-field', control && 'placed'] },
+            h('span', { class: 'cl-mark', attrs: { 'aria-hidden': 'true' } }, control ? '✓' : '○'),
+            h('span', { class: 'cl-name' }, name),
+            h('span', { class: 'cl-state' }, control ? CONTROL_TYPE_LABELS[control.controlType] : 'Not placed yet'));
+        })));
   }
 
   function renderFieldList() {

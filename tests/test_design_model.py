@@ -5,10 +5,10 @@ import pytest
 
 @pytest.fixture
 def dm(js):
-    """Run JavaScript with `d` = a copy of Level 1's starting design and `m` = the design model."""
+    """Run JavaScript with `d` = a copy of Level 1's model answer and `m` = the design model."""
 
     def run(body):
-        return js("const m = window.designModel; const d = m.copyDesign(e.findLevel(pack, 'level1').startingDesign);" + body)
+        return js("const m = window.designModel; const d = m.copyDesign(e.findLevel(pack, 'level1').modelAnswer);" + body)
 
     return run
 
