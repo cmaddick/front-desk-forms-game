@@ -1,0 +1,96 @@
+# The game engine
+
+The engine is the JavaScript in `app/static/js/engine/`. It runs in the students' browsers and has no UI of its own. Import everything from `index.js`. It never uses `eval` or `new Function`.
+
+| File | What it does |
+|---|---|
+| `values.js` | Access values: dates, typed text to field types, Access's error messages |
+| `expressions.js` | Parses and works out Access expressions (SPEC.md 4.5), with friendly errors |
+| `dfunctions.js` | DCount, DSum, DAvg, DMax, DMin, DLookup |
+| `macro.js` | Runs an embedded macro (If / Else If / Else, MessageBox, GoToControl, SaveRecord, GoToRecord) |
+| `form.js` | `BoundForm`: a bound form in Form View (Default Value, Enabled, Locked, Data Entry, saving) |
+| `subform.js` | Link Master Fields / Link Child Fields filtering |
+| `queue.js` | Picks and orders a level's customer requests (seeded random) |
+| `shift.js` | The temp enters each request into the student's form |
+| `scoring.js` | Judges the shift (70 points) and runs the design checks (30 points) |
+| `levels.js` | `playInputLevel()`: queue, shift and score in one call |
+
+## Values
+
+Null is `null`, text is a string, numbers are numbers, Yes/No is a boolean, and dates are JavaScript `Date`s at midnight UTC. Always make dates with `makeDate(year, month, day)`.
+
+## Form design
+
+```json
+{
+  "name": "frmAddSession",
+  "recordSource": "tblSession",
+  "caption": "Log a climbing session",
+  "dataEntry": true,
+  "controls": [
+    { "name": "SessionDate", "controlType": "TextBox", "controlSource": "SessionDate",
+      "defaultValue": "=Date()", "enabled": true, "locked": false, "tabStop": true, "tabIndex": 2,
+      "section": "Detail", "left": 184, "top": 96, "width": 220, "height": 24 },
+    { "name": "MemberID", "controlType": "ComboBox", "controlSource": "MemberID",
+      "rowSource": "tblMember", "boundField": "MemberID", "displayField": "Surname", "limitToList": true },
+    { "name": "cmdSubmit", "controlType": "CommandButton", "caption": "Submit", "onClick": { "actions": [] } }
+  ]
+}
+```
+
+- `controlType`: TextBox, ComboBox, OptionGroup, CheckBox, CommandButton, Label, Subform.
+- A Control Source starting with `=` makes a calculated control.
+- An Option Group has `options: [{ "label": "Adult", "value": 1 }]`.
+- A Subform control has `sourceObject`, `linkMasterFields` and `linkChildFields`.
+- `boundField` and `displayField` are this game's simplified version of Access's Bound Column and Column Widths. The UI can show them with the Access names.
+- No control has Validation Rule, Validation Text or Input Mask. The schema rejects them (SPEC.md 3.4).
+
+## Macro
+
+```json
+{ "actions": [ {
+    "type": "If",
+    "branches": [
+      { "condition": "IsNull([MemberID])", "actions": [
+          { "type": "MessageBox", "message": "Choose the member...", "messageId": "member-fix" },
+          { "type": "GoToControl", "controlName": "MemberID" } ] }
+    ],
+    "elseActions": [
+      { "type": "SaveRecord" },
+      { "type": "MessageBox", "message": "Session saved.", "messageId": "session-saved" },
+      { "type": "GoToRecord", "record": "New" } ] } ] }
+```
+
+The first branch is the If, and the rest are Else Ifs. `messageId` points at the level's `messageOptions`, which say whether the message explains how to fix the problem.
+
+## Customer requests (queue items)
+
+```json
+{ "id": "L2-05", "tag": "extreme", "required": true,
+  "customerSays": "Member 9. Five hours today please!",
+  "entries": [
+    { "field": "MemberID", "typed": "9", "choice": 9 },
+    { "field": "Hours", "typed": "5" } ],
+  "expected": { "result": "reject" },
+  "mistakeLabel": "let Hours = 5 through",
+  "explanation": "Hours = 5 is more than 4..." }
+```
+
+- `typed` is what the temp types into a Text Box. `choice` is what they pick from a list or tick when the control lets them. `null` means the customer gave nothing usable.
+- `"$today"`, `"$today+1"` and `"$today-1"` become real dates on the day of play, in `typed` and in expected records.
+- `"event": "walkOff"` makes the temp close the form part-way. Such an item must have `"scored": false`, because it demonstrates the bound-form limitation.
+
+## How the temp behaves
+
+1. For each entry, the temp finds the control bound to that field (by Control Source, not by Name).
+2. Check Boxes, Option Groups and Combo Boxes with a list are chosen from. Anything else is typed into.
+3. If Access refuses a typed value, the temp deletes it. A Yes/No field can't be emptied, so it keeps its default.
+4. The temp clicks the submit button: the Command Button with an On Click macro, preferring `cmdSubmit`.
+5. Anything still unsaved is thrown away (Esc) before the next customer.
+
+## Scoring
+
+- Each scored request is worth 70 ÷ (number of scored requests). A right outcome earns its share. A wrong one earns nothing and loses half a share. The total is capped between 0 and 70.
+- Wrong outcomes are `letIn`, `wronglyRejected`, `savedWrong` (saved with the wrong values), `overwritten` (saved and then typed over, usually because GoToRecord New is missing) and `existingChanged` (Data Entry = No let the temp change an old record).
+- Design checks come from the pack's `designChecks` and add up to 30 points per level. Their types are listed in `scoring.js`.
+- `mistakeKeys` (such as `level2:L2-05`) are what the dashboard will count for "18 of 27 let Hours = 5 through".
