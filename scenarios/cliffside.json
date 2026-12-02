@@ -1,0 +1,5530 @@
+{
+  "id": "cliffside",
+  "schemaVersion": 1,
+  "business": {
+    "name": "Cliffside Climbing Wall",
+    "brief": "Cliffside Climbing Wall is an indoor climbing centre. Members pay monthly for a type of membership, book climbing sessions at the front desk and sometimes hire climbing shoes. The front desk has just taken on a temp, and the database needs forms that keep the data clean however the temp types. All names, numbers and places in this scenario are made up."
+  },
+  "tables": [
+    {
+      "name": "tblMembershipType",
+      "description": "The kinds of membership the climbing wall sells.",
+      "fields": [
+        {
+          "name": "MembershipTypeID",
+          "dataType": "AutoNumber",
+          "primaryKey": true
+        },
+        {
+          "name": "TypeName",
+          "dataType": "Short Text",
+          "fieldSize": 20
+        },
+        {
+          "name": "MonthlyFee",
+          "dataType": "Currency"
+        }
+      ],
+      "rows": [
+        {
+          "MembershipTypeID": 1,
+          "TypeName": "Adult",
+          "MonthlyFee": 45.0
+        },
+        {
+          "MembershipTypeID": 2,
+          "TypeName": "Junior",
+          "MonthlyFee": 25.0
+        },
+        {
+          "MembershipTypeID": 3,
+          "TypeName": "Student",
+          "MonthlyFee": 32.0
+        },
+        {
+          "MembershipTypeID": 4,
+          "TypeName": "Family",
+          "MonthlyFee": 90.0
+        },
+        {
+          "MembershipTypeID": 5,
+          "TypeName": "Off-Peak",
+          "MonthlyFee": 30.0
+        }
+      ]
+    },
+    {
+      "name": "tblMember",
+      "description": "Everyone who has joined the climbing wall.",
+      "fields": [
+        {
+          "name": "MemberID",
+          "dataType": "AutoNumber",
+          "primaryKey": true
+        },
+        {
+          "name": "FirstName",
+          "dataType": "Short Text",
+          "fieldSize": 30
+        },
+        {
+          "name": "Surname",
+          "dataType": "Short Text",
+          "fieldSize": 30
+        },
+        {
+          "name": "DateOfBirth",
+          "dataType": "Date/Time"
+        },
+        {
+          "name": "Mobile",
+          "dataType": "Short Text",
+          "fieldSize": 15
+        },
+        {
+          "name": "MembershipTypeID",
+          "dataType": "Number",
+          "fieldSize": "Long Integer",
+          "lookup": {
+            "table": "tblMembershipType",
+            "valueField": "MembershipTypeID",
+            "displayField": "TypeName"
+          }
+        },
+        {
+          "name": "Inducted",
+          "dataType": "Yes/No",
+          "defaultValue": false
+        }
+      ],
+      "rows": [
+        {
+          "MemberID": 1,
+          "FirstName": "Amara",
+          "Surname": "Okafor",
+          "DateOfBirth": "1984-05-01",
+          "Mobile": "07700 900514",
+          "MembershipTypeID": 1,
+          "Inducted": false
+        },
+        {
+          "MemberID": 2,
+          "FirstName": "Ben",
+          "Surname": "Hartley",
+          "DateOfBirth": "1980-01-07",
+          "Mobile": "07700 900916",
+          "MembershipTypeID": 1,
+          "Inducted": true
+        },
+        {
+          "MemberID": 3,
+          "FirstName": "Chloe",
+          "Surname": "Nguyen",
+          "DateOfBirth": "1995-09-07",
+          "Mobile": "07700 900560",
+          "MembershipTypeID": 4,
+          "Inducted": true
+        },
+        {
+          "MemberID": 4,
+          "FirstName": "Dev",
+          "Surname": "Malhotra",
+          "DateOfBirth": "1996-04-23",
+          "Mobile": "07700 900451",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        },
+        {
+          "MemberID": 5,
+          "FirstName": "Ellie",
+          "Surname": "Brennan",
+          "DateOfBirth": "1974-12-20",
+          "Mobile": "07700 900294",
+          "MembershipTypeID": 1,
+          "Inducted": true
+        },
+        {
+          "MemberID": 6,
+          "FirstName": "Finn",
+          "Surname": "Calder",
+          "DateOfBirth": "1970-07-08",
+          "Mobile": "07700 900834",
+          "MembershipTypeID": 5,
+          "Inducted": false
+        },
+        {
+          "MemberID": 7,
+          "FirstName": "Grace",
+          "Surname": "Adeyemi",
+          "DateOfBirth": "1984-02-05",
+          "Mobile": "07700 900215",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        },
+        {
+          "MemberID": 8,
+          "FirstName": "Harvey",
+          "Surname": "Lund",
+          "DateOfBirth": "2007-03-19",
+          "Mobile": "07700 900365",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 9,
+          "FirstName": "Isla",
+          "Surname": "McCrae",
+          "DateOfBirth": "1985-04-09",
+          "Mobile": "07700 900091",
+          "MembershipTypeID": 1,
+          "Inducted": true
+        },
+        {
+          "MemberID": 10,
+          "FirstName": "Jamal",
+          "Surname": "Rahman",
+          "DateOfBirth": "2003-08-13",
+          "Mobile": "07700 900468",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 11,
+          "FirstName": "Kezia",
+          "Surname": "Thorne",
+          "DateOfBirth": "2002-02-20",
+          "Mobile": "07700 900868",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 12,
+          "FirstName": "Leo",
+          "Surname": "Fairbairn",
+          "DateOfBirth": "2004-08-02",
+          "Mobile": "07700 900432",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 13,
+          "FirstName": "Maya",
+          "Surname": "Kowalski",
+          "DateOfBirth": "1975-03-23",
+          "Mobile": "07700 900435",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        },
+        {
+          "MemberID": 14,
+          "FirstName": "Noah",
+          "Surname": "Pemberton",
+          "DateOfBirth": "1987-11-11",
+          "Mobile": "07700 900938",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        },
+        {
+          "MemberID": 15,
+          "FirstName": "Orla",
+          "Surname": "Quigley",
+          "DateOfBirth": "1995-04-20",
+          "Mobile": "07700 900948",
+          "MembershipTypeID": 4,
+          "Inducted": false
+        },
+        {
+          "MemberID": 16,
+          "FirstName": "Pip",
+          "Surname": "Ashworth",
+          "DateOfBirth": "1995-10-26",
+          "Mobile": "07700 900229",
+          "MembershipTypeID": 1,
+          "Inducted": true
+        },
+        {
+          "MemberID": 17,
+          "FirstName": "Rosa",
+          "Surname": "Delgado",
+          "DateOfBirth": "1993-06-21",
+          "Mobile": "07700 900908",
+          "MembershipTypeID": 1,
+          "Inducted": true
+        },
+        {
+          "MemberID": 18,
+          "FirstName": "Sam",
+          "Surname": "Whitlock",
+          "DateOfBirth": "1991-02-01",
+          "Mobile": "07700 900145",
+          "MembershipTypeID": 4,
+          "Inducted": true
+        },
+        {
+          "MemberID": 19,
+          "FirstName": "Tara",
+          "Surname": "Venn",
+          "DateOfBirth": "2014-10-07",
+          "Mobile": "07700 900907",
+          "MembershipTypeID": 2,
+          "Inducted": true
+        },
+        {
+          "MemberID": 20,
+          "FirstName": "Uma",
+          "Surname": "Sorensen",
+          "DateOfBirth": "1991-01-21",
+          "Mobile": "07700 900731",
+          "MembershipTypeID": 5,
+          "Inducted": false
+        },
+        {
+          "MemberID": 21,
+          "FirstName": "Vince",
+          "Surname": "Holloway",
+          "DateOfBirth": "2005-02-20",
+          "Mobile": "07700 900411",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 22,
+          "FirstName": "Willa",
+          "Surname": "Ingram",
+          "DateOfBirth": "2005-01-27",
+          "Mobile": "07700 900818",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 23,
+          "FirstName": "Yusuf",
+          "Surname": "Bello",
+          "DateOfBirth": "1988-01-12",
+          "Mobile": "07700 900443",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        },
+        {
+          "MemberID": 24,
+          "FirstName": "Zara",
+          "Surname": "Elwood",
+          "DateOfBirth": "2002-01-19",
+          "Mobile": "07700 900033",
+          "MembershipTypeID": 3,
+          "Inducted": true
+        },
+        {
+          "MemberID": 25,
+          "FirstName": "Callum",
+          "Surname": "Ferris",
+          "DateOfBirth": "1993-06-16",
+          "Mobile": "07700 900949",
+          "MembershipTypeID": 5,
+          "Inducted": true
+        }
+      ]
+    },
+    {
+      "name": "tblSession",
+      "description": "Each climbing session a member has had.",
+      "fields": [
+        {
+          "name": "SessionID",
+          "dataType": "AutoNumber",
+          "primaryKey": true
+        },
+        {
+          "name": "MemberID",
+          "dataType": "Number",
+          "fieldSize": "Long Integer",
+          "lookup": {
+            "table": "tblMember",
+            "valueField": "MemberID",
+            "displayField": "Surname"
+          }
+        },
+        {
+          "name": "SessionDate",
+          "dataType": "Date/Time"
+        },
+        {
+          "name": "Hours",
+          "dataType": "Number",
+          "fieldSize": "Long Integer"
+        },
+        {
+          "name": "ShoesHired",
+          "dataType": "Yes/No",
+          "defaultValue": false
+        },
+        {
+          "name": "Paid",
+          "dataType": "Yes/No",
+          "defaultValue": false
+        }
+      ],
+      "rows": [
+        {
+          "SessionID": 1,
+          "MemberID": 5,
+          "SessionDate": "2026-09-01",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 2,
+          "MemberID": 15,
+          "SessionDate": "2026-09-02",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 3,
+          "MemberID": 14,
+          "SessionDate": "2026-09-02",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 4,
+          "MemberID": 12,
+          "SessionDate": "2026-09-04",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 5,
+          "MemberID": 22,
+          "SessionDate": "2026-09-08",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 6,
+          "MemberID": 11,
+          "SessionDate": "2026-09-08",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 7,
+          "MemberID": 12,
+          "SessionDate": "2026-09-13",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 8,
+          "MemberID": 9,
+          "SessionDate": "2026-09-13",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 9,
+          "MemberID": 4,
+          "SessionDate": "2026-09-13",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 10,
+          "MemberID": 24,
+          "SessionDate": "2026-09-13",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 11,
+          "MemberID": 17,
+          "SessionDate": "2026-09-14",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 12,
+          "MemberID": 24,
+          "SessionDate": "2026-09-16",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 13,
+          "MemberID": 17,
+          "SessionDate": "2026-09-18",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 14,
+          "MemberID": 14,
+          "SessionDate": "2026-09-20",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 15,
+          "MemberID": 4,
+          "SessionDate": "2026-09-21",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 16,
+          "MemberID": 7,
+          "SessionDate": "2026-09-21",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 17,
+          "MemberID": 3,
+          "SessionDate": "2026-09-23",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 18,
+          "MemberID": 10,
+          "SessionDate": "2026-09-24",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 19,
+          "MemberID": 22,
+          "SessionDate": "2026-09-24",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 20,
+          "MemberID": 5,
+          "SessionDate": "2026-09-24",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 21,
+          "MemberID": 17,
+          "SessionDate": "2026-09-27",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 22,
+          "MemberID": 5,
+          "SessionDate": "2026-09-30",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 23,
+          "MemberID": 13,
+          "SessionDate": "2026-10-01",
+          "Hours": 4,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 24,
+          "MemberID": 7,
+          "SessionDate": "2026-10-04",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 25,
+          "MemberID": 4,
+          "SessionDate": "2026-10-04",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 26,
+          "MemberID": 14,
+          "SessionDate": "2026-10-04",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 27,
+          "MemberID": 17,
+          "SessionDate": "2026-10-04",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 28,
+          "MemberID": 18,
+          "SessionDate": "2026-10-04",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 29,
+          "MemberID": 20,
+          "SessionDate": "2026-10-06",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 30,
+          "MemberID": 17,
+          "SessionDate": "2026-10-08",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 31,
+          "MemberID": 19,
+          "SessionDate": "2026-10-08",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 32,
+          "MemberID": 3,
+          "SessionDate": "2026-10-08",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 33,
+          "MemberID": 10,
+          "SessionDate": "2026-10-11",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 34,
+          "MemberID": 12,
+          "SessionDate": "2026-10-11",
+          "Hours": 4,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 35,
+          "MemberID": 17,
+          "SessionDate": "2026-10-16",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 36,
+          "MemberID": 12,
+          "SessionDate": "2026-10-16",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 37,
+          "MemberID": 10,
+          "SessionDate": "2026-10-18",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 38,
+          "MemberID": 4,
+          "SessionDate": "2026-10-20",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 39,
+          "MemberID": 9,
+          "SessionDate": "2026-10-20",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 40,
+          "MemberID": 5,
+          "SessionDate": "2026-10-20",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 41,
+          "MemberID": 5,
+          "SessionDate": "2026-10-22",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 42,
+          "MemberID": 1,
+          "SessionDate": "2026-10-23",
+          "Hours": 4,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 43,
+          "MemberID": 17,
+          "SessionDate": "2026-10-23",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 44,
+          "MemberID": 25,
+          "SessionDate": "2026-10-24",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 45,
+          "MemberID": 9,
+          "SessionDate": "2026-10-25",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 46,
+          "MemberID": 1,
+          "SessionDate": "2026-10-25",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 47,
+          "MemberID": 16,
+          "SessionDate": "2026-10-26",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 48,
+          "MemberID": 24,
+          "SessionDate": "2026-10-26",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 49,
+          "MemberID": 16,
+          "SessionDate": "2026-10-27",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 50,
+          "MemberID": 10,
+          "SessionDate": "2026-10-28",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 51,
+          "MemberID": 2,
+          "SessionDate": "2026-10-28",
+          "Hours": 4,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 52,
+          "MemberID": 3,
+          "SessionDate": "2026-10-29",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 53,
+          "MemberID": 8,
+          "SessionDate": "2026-10-31",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 54,
+          "MemberID": 14,
+          "SessionDate": "2026-11-01",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 55,
+          "MemberID": 23,
+          "SessionDate": "2026-11-05",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 56,
+          "MemberID": 5,
+          "SessionDate": "2026-11-06",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 57,
+          "MemberID": 13,
+          "SessionDate": "2026-11-08",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 58,
+          "MemberID": 25,
+          "SessionDate": "2026-11-08",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 59,
+          "MemberID": 2,
+          "SessionDate": "2026-11-09",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 60,
+          "MemberID": 1,
+          "SessionDate": "2026-11-09",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 61,
+          "MemberID": 11,
+          "SessionDate": "2026-11-09",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 62,
+          "MemberID": 8,
+          "SessionDate": "2026-11-11",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 63,
+          "MemberID": 15,
+          "SessionDate": "2026-11-13",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 64,
+          "MemberID": 23,
+          "SessionDate": "2026-11-14",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": false
+        },
+        {
+          "SessionID": 65,
+          "MemberID": 16,
+          "SessionDate": "2026-11-15",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 66,
+          "MemberID": 5,
+          "SessionDate": "2026-11-15",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 67,
+          "MemberID": 7,
+          "SessionDate": "2026-11-16",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 68,
+          "MemberID": 3,
+          "SessionDate": "2026-11-18",
+          "Hours": 4,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 69,
+          "MemberID": 23,
+          "SessionDate": "2026-11-18",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 70,
+          "MemberID": 21,
+          "SessionDate": "2026-11-20",
+          "Hours": 1,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 71,
+          "MemberID": 7,
+          "SessionDate": "2026-11-22",
+          "Hours": 2,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 72,
+          "MemberID": 20,
+          "SessionDate": "2026-11-22",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 73,
+          "MemberID": 17,
+          "SessionDate": "2026-11-25",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 74,
+          "MemberID": 8,
+          "SessionDate": "2026-11-26",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 75,
+          "MemberID": 23,
+          "SessionDate": "2026-11-26",
+          "Hours": 1,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 76,
+          "MemberID": 16,
+          "SessionDate": "2026-11-26",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 77,
+          "MemberID": 18,
+          "SessionDate": "2026-11-27",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 78,
+          "MemberID": 4,
+          "SessionDate": "2026-11-27",
+          "Hours": 2,
+          "ShoesHired": false,
+          "Paid": true
+        },
+        {
+          "SessionID": 79,
+          "MemberID": 18,
+          "SessionDate": "2026-11-27",
+          "Hours": 3,
+          "ShoesHired": true,
+          "Paid": true
+        },
+        {
+          "SessionID": 80,
+          "MemberID": 16,
+          "SessionDate": "2026-11-28",
+          "Hours": 3,
+          "ShoesHired": false,
+          "Paid": true
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "one": {
+        "table": "tblMembershipType",
+        "field": "MembershipTypeID"
+      },
+      "many": {
+        "table": "tblMember",
+        "field": "MembershipTypeID"
+      },
+      "enforceIntegrity": true
+    },
+    {
+      "one": {
+        "table": "tblMember",
+        "field": "MemberID"
+      },
+      "many": {
+        "table": "tblSession",
+        "field": "MemberID"
+      },
+      "enforceIntegrity": true
+    }
+  ],
+  "levels": [
+    {
+      "id": "level1",
+      "number": 1,
+      "title": "Pick the control",
+      "formStyle": "input",
+      "formName": "frmAddMember",
+      "recordSource": "tblMember",
+      "concept": "Directed input",
+      "brief": "The front desk keeps typing membership types in different ways: \"adult\", \"Adlt\", \"ADULT\". Reports don't add up any more. Set up frmAddMember so the temp can only enter data the table can use.",
+      "goal": "Add a control for each field the form needs. Drag a field from Add Existing Fields, or choose a control from the ribbon and set its Control Source. Think about which control stops the temp typing rubbish. The submit macro is already built: it only saves and clears.",
+      "fields": [
+        "FirstName",
+        "Surname",
+        "DateOfBirth",
+        "Mobile",
+        "MembershipTypeID",
+        "Inducted"
+      ],
+      "fieldHints": {
+        "MembershipTypeID": "A Combo Box that shows TypeName and stores MembershipTypeID lets the temp pick the type from a list, so it can't be mistyped.",
+        "Inducted": "A Check Box means the temp just ticks it. A typed answer such as \"done\" can't be stored in a Yes/No field."
+      },
+      "messageOptions": [
+        {
+          "id": "member-saved",
+          "text": "Member added.",
+          "use": "success",
+          "explainsFix": false
+        }
+      ],
+      "startingDesign": {
+        "name": "frmAddMember",
+        "recordSource": "tblMember",
+        "caption": "Add a new member",
+        "dataEntry": true,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Add a new member",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "cmdSubmit",
+            "controlType": "CommandButton",
+            "caption": "Add member",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": [
+                {
+                  "type": "SaveRecord"
+                },
+                {
+                  "type": "MessageBox",
+                  "message": "Member added.",
+                  "messageId": "member-saved",
+                  "messageType": "Information"
+                },
+                {
+                  "type": "GoToRecord",
+                  "record": "New"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmAddMember",
+        "recordSource": "tblMember",
+        "caption": "Add a new member",
+        "dataEntry": true,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Add a new member",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblDateOfBirth",
+            "controlType": "Label",
+            "caption": "Date of birth",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "DateOfBirth"
+          },
+          {
+            "name": "DateOfBirth",
+            "controlType": "TextBox",
+            "controlSource": "DateOfBirth",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMobile",
+            "controlType": "Label",
+            "caption": "Mobile",
+            "section": "Detail",
+            "left": 24,
+            "top": 136,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Mobile"
+          },
+          {
+            "name": "Mobile",
+            "controlType": "TextBox",
+            "controlSource": "Mobile",
+            "section": "Detail",
+            "left": 184,
+            "top": 136,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMembershipTypeID",
+            "controlType": "Label",
+            "caption": "Membership type",
+            "section": "Detail",
+            "left": 24,
+            "top": 176,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MembershipTypeID"
+          },
+          {
+            "name": "MembershipTypeID",
+            "controlType": "ComboBox",
+            "controlSource": "MembershipTypeID",
+            "section": "Detail",
+            "left": 184,
+            "top": 176,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "",
+            "rowSource": "tblMembershipType",
+            "boundField": "MembershipTypeID",
+            "displayField": "TypeName",
+            "limitToList": true
+          },
+          {
+            "name": "lblInducted",
+            "controlType": "Label",
+            "caption": "Inducted",
+            "section": "Detail",
+            "left": 24,
+            "top": 216,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Inducted"
+          },
+          {
+            "name": "Inducted",
+            "controlType": "CheckBox",
+            "controlSource": "Inducted",
+            "section": "Detail",
+            "left": 184,
+            "top": 216,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "cmdSubmit",
+            "controlType": "CommandButton",
+            "caption": "Add member",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": [
+                {
+                  "type": "SaveRecord"
+                },
+                {
+                  "type": "MessageBox",
+                  "message": "Member added.",
+                  "messageId": "member-saved",
+                  "messageType": "Information"
+                },
+                {
+                  "type": "GoToRecord",
+                  "record": "New"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "queue": {
+        "size": 10,
+        "pool": [
+          {
+            "id": "L1-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi! I'd like to join. I'm Hana Fujita, born 14/02/1998, mobile 07700 900123. Adult membership, and I did the induction on Saturday.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Hana"
+              },
+              {
+                "field": "Surname",
+                "typed": "Fujita"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "14/02/1998"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900123"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Adult",
+                "choice": 1
+              },
+              {
+                "field": "Inducted",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Hana",
+                "Surname": "Fujita",
+                "DateOfBirth": "1998-02-14",
+                "Mobile": "07700 900123",
+                "MembershipTypeID": 1,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Hana Fujita wrongly (the temp typed \"Adult\" for the type and \"yes\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-02",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Rob Kerrigan, 3 June 1985. Mobile's 07700 900456. Just the normal adult one. Inducted? Yes, all done.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Rob"
+              },
+              {
+                "field": "Surname",
+                "typed": "Kerrigan"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "3 June 1985"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900456"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "adlt",
+                "choice": 1
+              },
+              {
+                "field": "Inducted",
+                "typed": "done",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Rob",
+                "Surname": "Kerrigan",
+                "DateOfBirth": "1985-06-03",
+                "Mobile": "07700 900456",
+                "MembershipTypeID": 1,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Rob Kerrigan wrongly (the temp typed \"adlt\" for the type and \"done\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-03",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Signing up my son, Arlo Penn. He's 13, born 21/09/2013. My mobile is 07700 900789. Junior please. No induction yet.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Arlo"
+              },
+              {
+                "field": "Surname",
+                "typed": "Penn"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "21/09/2013"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900789"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "junior",
+                "choice": 2
+              },
+              {
+                "field": "Inducted",
+                "typed": "no",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Arlo",
+                "Surname": "Penn",
+                "DateOfBirth": "2013-09-21",
+                "Mobile": "07700 900789",
+                "MembershipTypeID": 2,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Arlo Penn wrongly (the temp typed \"junior\" for the type and \"no\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-04",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "I'm at the university, so the student one please. Nadia Volkova, 02/11/2005, 07700 900321. Not inducted.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Nadia"
+              },
+              {
+                "field": "Surname",
+                "typed": "Volkova"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "02/11/2005"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900321"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "studnet",
+                "choice": 3
+              },
+              {
+                "field": "Inducted",
+                "typed": "not yet",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Nadia",
+                "Surname": "Volkova",
+                "DateOfBirth": "2005-11-02",
+                "Mobile": "07700 900321",
+                "MembershipTypeID": 3,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Nadia Volkova wrongly (the temp typed \"studnet\" for the type and \"not yet\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-05",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Family membership for us. I'm the lead member: Gareth Lloyd, 17/07/1979, 07700 900654. I've done the induction.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Gareth"
+              },
+              {
+                "field": "Surname",
+                "typed": "Lloyd"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "17/07/1979"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900654"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "family",
+                "choice": 4
+              },
+              {
+                "field": "Inducted",
+                "typed": "Y",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Gareth",
+                "Surname": "Lloyd",
+                "DateOfBirth": "1979-07-17",
+                "Mobile": "07700 900654",
+                "MembershipTypeID": 4,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Gareth Lloyd wrongly (the temp typed \"family\" for the type and \"Y\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-06",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "I only come in the daytime, so the off-peak one. Bea Marsh, 30/04/1961, 07700 900987. Inducted last month.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Bea"
+              },
+              {
+                "field": "Surname",
+                "typed": "Marsh"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "30/04/1961"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900987"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "off peak",
+                "choice": 5
+              },
+              {
+                "field": "Inducted",
+                "typed": "y",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Bea",
+                "Surname": "Marsh",
+                "DateOfBirth": "1961-04-30",
+                "Mobile": "07700 900987",
+                "MembershipTypeID": 5,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Bea Marsh wrongly (the temp typed \"off peak\" for the type and \"y\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-07",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "ADULT MEMBERSHIP PLEASE! Sorry, my caps lock voice. Tom Ruddock, 09/12/1990, 07700 900222. No induction.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Tom"
+              },
+              {
+                "field": "Surname",
+                "typed": "Ruddock"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "09/12/1990"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900222"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "ADULT",
+                "choice": 1
+              },
+              {
+                "field": "Inducted",
+                "typed": "No",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Tom",
+                "Surname": "Ruddock",
+                "DateOfBirth": "1990-12-09",
+                "Mobile": "07700 900222",
+                "MembershipTypeID": 1,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Tom Ruddock wrongly (the temp typed \"ADULT\" for the type and \"No\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-08",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Student (uni) membership. Lina Haddad, 25/01/2004, 07700 900333. Yep, inducted.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Lina"
+              },
+              {
+                "field": "Surname",
+                "typed": "Haddad"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "25/01/2004"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900333"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Student (uni)",
+                "choice": 3
+              },
+              {
+                "field": "Inducted",
+                "typed": "yep",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Lina",
+                "Surname": "Haddad",
+                "DateOfBirth": "2004-01-25",
+                "Mobile": "07700 900333",
+                "MembershipTypeID": 3,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Lina Haddad wrongly (the temp typed \"Student (uni)\" for the type and \"yep\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-09",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Off-Peak, please. Desmond Achebe, 11/03/1956, 07700 900444. I'm inducted.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Desmond"
+              },
+              {
+                "field": "Surname",
+                "typed": "Achebe"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "11/03/1956"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900444"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Off-Peak",
+                "choice": 5
+              },
+              {
+                "field": "Inducted",
+                "typed": "True",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Desmond",
+                "Surname": "Achebe",
+                "DateOfBirth": "1956-03-11",
+                "Mobile": "07700 900444",
+                "MembershipTypeID": 5,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Desmond Achebe wrongly (the temp typed \"Off-Peak\" for the type and \"True\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-10",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Adult membership. Freya Lindqvist, 5/8/1994, 07700 900555. I did the induction this morning.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Freya"
+              },
+              {
+                "field": "Surname",
+                "typed": "Lindqvist"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "5/8/1994"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900555"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Adult",
+                "choice": 1
+              },
+              {
+                "field": "Inducted",
+                "typed": "Yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Freya",
+                "Surname": "Lindqvist",
+                "DateOfBirth": "1994-08-05",
+                "Mobile": "07700 900555",
+                "MembershipTypeID": 1,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Freya Lindqvist wrongly (the temp typed \"Adult\" for the type and \"Yes\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-11",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "The kids' membership for my daughter, Ivy Coates, born 08/05/2015. Mobile 07700 900666. She hasn't been inducted.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Ivy"
+              },
+              {
+                "field": "Surname",
+                "typed": "Coates"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "08/05/2015"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900666"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "kids",
+                "choice": 2
+              },
+              {
+                "field": "Inducted",
+                "typed": "nah",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Ivy",
+                "Surname": "Coates",
+                "DateOfBirth": "2015-05-08",
+                "Mobile": "07700 900666",
+                "MembershipTypeID": 2,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Ivy Coates wrongly (the temp typed \"kids\" for the type and \"nah\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-12",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "We'd like the family one. Lead member Ravi Shah, 19/10/1983, 07700 900777. No induction yet.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Ravi"
+              },
+              {
+                "field": "Surname",
+                "typed": "Shah"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "19/10/1983"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900777"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Family",
+                "choice": 4
+              },
+              {
+                "field": "Inducted",
+                "typed": "no",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Ravi",
+                "Surname": "Shah",
+                "DateOfBirth": "1983-10-19",
+                "Mobile": "07700 900777",
+                "MembershipTypeID": 4,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Ravi Shah wrongly (the temp typed \"Family\" for the type and \"no\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-13",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "The cheap one for daytimes, please. Moira Dunn, 22/06/1968, 07700 900888. Tick me as inducted.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Moira"
+              },
+              {
+                "field": "Surname",
+                "typed": "Dunn"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "22/06/1968"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900888"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "the cheap daytime one",
+                "choice": 5
+              },
+              {
+                "field": "Inducted",
+                "typed": "tick",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Moira",
+                "Surname": "Dunn",
+                "DateOfBirth": "1968-06-22",
+                "Mobile": "07700 900888",
+                "MembershipTypeID": 5,
+                "Inducted": true
+              }
+            },
+            "mistakeLabel": "saved Moira Dunn wrongly (the temp typed \"the cheap daytime one\" for the type and \"tick\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          },
+          {
+            "id": "L1-14",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Adult, please. Oscar Blyth, 01/01/2000, 07700 900999. I haven't done the induction.",
+            "entries": [
+              {
+                "field": "FirstName",
+                "typed": "Oscar"
+              },
+              {
+                "field": "Surname",
+                "typed": "Blyth"
+              },
+              {
+                "field": "DateOfBirth",
+                "typed": "01/01/2000"
+              },
+              {
+                "field": "Mobile",
+                "typed": "07700 900999"
+              },
+              {
+                "field": "MembershipTypeID",
+                "typed": "Adult",
+                "choice": 1
+              },
+              {
+                "field": "Inducted",
+                "typed": "",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "FirstName": "Oscar",
+                "Surname": "Blyth",
+                "DateOfBirth": "2000-01-01",
+                "Mobile": "07700 900999",
+                "MembershipTypeID": 1,
+                "Inducted": false
+              }
+            },
+            "mistakeLabel": "saved Oscar Blyth wrongly (the temp typed \"Adult\" for the type and \"\" for Inducted)",
+            "explanation": "A genuine new member: every detail should reach the table correctly."
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "type-control",
+          "type": "controlType",
+          "field": "MembershipTypeID",
+          "points": 10,
+          "accepted": {
+            "ComboBox": 10,
+            "OptionGroup": 6,
+            "TextBox": 0,
+            "CheckBox": 0
+          },
+          "label": "MembershipTypeID uses directed input",
+          "hint": "MembershipTypeID should be a Combo Box: five types is too many for a tidy Option Group, and a Text Box lets anything in."
+        },
+        {
+          "id": "type-combo",
+          "type": "comboShowsAndStores",
+          "field": "MembershipTypeID",
+          "points": 4,
+          "rowSource": "tblMembershipType",
+          "boundField": "MembershipTypeID",
+          "displayField": "TypeName",
+          "label": "The Combo Box shows TypeName and stores the ID"
+        },
+        {
+          "id": "inducted-control",
+          "type": "controlType",
+          "field": "Inducted",
+          "points": 8,
+          "accepted": {
+            "CheckBox": 8,
+            "OptionGroup": 3,
+            "ComboBox": 2,
+            "TextBox": 0
+          },
+          "label": "Inducted uses a Check Box",
+          "hint": "Inducted is a Yes/No field, so a Check Box is the clearest control."
+        },
+        {
+          "id": "firstname-control",
+          "type": "controlType",
+          "field": "FirstName",
+          "points": 2,
+          "accepted": {
+            "TextBox": 2
+          },
+          "label": "FirstName uses a Text Box"
+        },
+        {
+          "id": "surname-control",
+          "type": "controlType",
+          "field": "Surname",
+          "points": 2,
+          "accepted": {
+            "TextBox": 2
+          },
+          "label": "Surname uses a Text Box"
+        },
+        {
+          "id": "dob-control",
+          "type": "controlType",
+          "field": "DateOfBirth",
+          "points": 2,
+          "accepted": {
+            "TextBox": 2
+          },
+          "label": "DateOfBirth uses a Text Box"
+        },
+        {
+          "id": "mobile-control",
+          "type": "controlType",
+          "field": "Mobile",
+          "points": 2,
+          "accepted": {
+            "TextBox": 2
+          },
+          "label": "Mobile uses a Text Box"
+        }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
+      ],
+      "tips": [
+        {
+          "title": "Add Existing Fields",
+          "text": "Drag a field onto the form, or double-click it. Access adds a Text Box, or a Check Box for a Yes/No field."
+        },
+        {
+          "title": "Directed input",
+          "text": "A Combo Box, Option Group or Check Box lets people pick instead of type, so they can't enter something the table can't use."
+        },
+        {
+          "title": "The Combo Box Wizard",
+          "text": "Choose Combo Box on the ribbon and click on the form. The wizard asks where the list comes from and which field stores the choice. Hide the key column so people see names, not numbers."
+        }
+      ]
+    },
+    {
+      "id": "level2",
+      "number": 2,
+      "title": "Check it in the macro",
+      "formStyle": "input",
+      "formName": "frmAddSession",
+      "recordSource": "tblSession",
+      "concept": "Validation in the submit macro, defaults",
+      "brief": "Sessions are being logged with five hours, no member, or dates next week. Make frmAddSession check each session before it is saved.",
+      "goal": "Set Default Value =Date() for SessionDate, set SessionID to Enabled No and Locked Yes, then build the checks in cmdSubmit's On Click macro. The Else branch is already there.",
+      "fields": [
+        "SessionID",
+        "MemberID",
+        "SessionDate",
+        "Hours",
+        "ShoesHired",
+        "Paid"
+      ],
+      "fieldHints": {
+        "SessionDate": "Set the Default Value of SessionDate to =Date() so today's date is filled in for the temp."
+      },
+      "messageOptions": [
+        {
+          "id": "member-fix",
+          "text": "Choose the member from the Member list before you submit.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "member-vague",
+          "text": "Error!",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "date-fix",
+          "text": "Enter a session date of today or earlier, as dd/mm/yyyy.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "date-vague",
+          "text": "The date is wrong.",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "hours-fix",
+          "text": "Enter Hours as a whole number from 1 to 4.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "hours-vague",
+          "text": "Invalid entry.",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "session-saved",
+          "text": "Session saved.",
+          "use": "success",
+          "explainsFix": false
+        }
+      ],
+      "startingDesign": {
+        "name": "frmAddSession",
+        "recordSource": "tblSession",
+        "caption": "Log a climbing session",
+        "dataEntry": true,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Log a climbing session",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblSessionID",
+            "controlType": "Label",
+            "caption": "Session ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionID"
+          },
+          {
+            "name": "SessionID",
+            "controlType": "TextBox",
+            "controlSource": "SessionID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "ComboBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "",
+            "rowSource": "tblMember",
+            "boundField": "MemberID",
+            "displayField": "Surname",
+            "limitToList": true
+          },
+          {
+            "name": "lblSessionDate",
+            "controlType": "Label",
+            "caption": "Session date",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionDate"
+          },
+          {
+            "name": "SessionDate",
+            "controlType": "TextBox",
+            "controlSource": "SessionDate",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblHours",
+            "controlType": "Label",
+            "caption": "Hours",
+            "section": "Detail",
+            "left": 24,
+            "top": 136,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Hours"
+          },
+          {
+            "name": "Hours",
+            "controlType": "TextBox",
+            "controlSource": "Hours",
+            "section": "Detail",
+            "left": 184,
+            "top": 136,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblShoesHired",
+            "controlType": "Label",
+            "caption": "Shoes hired",
+            "section": "Detail",
+            "left": 24,
+            "top": 176,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "ShoesHired"
+          },
+          {
+            "name": "ShoesHired",
+            "controlType": "CheckBox",
+            "controlSource": "ShoesHired",
+            "section": "Detail",
+            "left": 184,
+            "top": 176,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblPaid",
+            "controlType": "Label",
+            "caption": "Paid",
+            "section": "Detail",
+            "left": 24,
+            "top": 216,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Paid"
+          },
+          {
+            "name": "Paid",
+            "controlType": "CheckBox",
+            "controlSource": "Paid",
+            "section": "Detail",
+            "left": 184,
+            "top": 216,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "cmdSubmit",
+            "controlType": "CommandButton",
+            "caption": "Submit",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": [
+                {
+                  "type": "If",
+                  "branches": [],
+                  "elseActions": [
+                    {
+                      "type": "SaveRecord"
+                    },
+                    {
+                      "type": "MessageBox",
+                      "message": "Session saved.",
+                      "messageId": "session-saved",
+                      "messageType": "Information"
+                    },
+                    {
+                      "type": "GoToRecord",
+                      "record": "New"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmAddSession",
+        "recordSource": "tblSession",
+        "caption": "Log a climbing session",
+        "dataEntry": true,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Log a climbing session",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblSessionID",
+            "controlType": "Label",
+            "caption": "Session ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionID"
+          },
+          {
+            "name": "SessionID",
+            "controlType": "TextBox",
+            "controlSource": "SessionID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": false,
+            "enabled": false,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "ComboBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "",
+            "rowSource": "tblMember",
+            "boundField": "MemberID",
+            "displayField": "Surname",
+            "limitToList": true
+          },
+          {
+            "name": "lblSessionDate",
+            "controlType": "Label",
+            "caption": "Session date",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionDate"
+          },
+          {
+            "name": "SessionDate",
+            "controlType": "TextBox",
+            "controlSource": "SessionDate",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "=Date()"
+          },
+          {
+            "name": "lblHours",
+            "controlType": "Label",
+            "caption": "Hours",
+            "section": "Detail",
+            "left": 24,
+            "top": 136,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Hours"
+          },
+          {
+            "name": "Hours",
+            "controlType": "TextBox",
+            "controlSource": "Hours",
+            "section": "Detail",
+            "left": 184,
+            "top": 136,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblShoesHired",
+            "controlType": "Label",
+            "caption": "Shoes hired",
+            "section": "Detail",
+            "left": 24,
+            "top": 176,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "ShoesHired"
+          },
+          {
+            "name": "ShoesHired",
+            "controlType": "CheckBox",
+            "controlSource": "ShoesHired",
+            "section": "Detail",
+            "left": 184,
+            "top": 176,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblPaid",
+            "controlType": "Label",
+            "caption": "Paid",
+            "section": "Detail",
+            "left": 24,
+            "top": 216,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Paid"
+          },
+          {
+            "name": "Paid",
+            "controlType": "CheckBox",
+            "controlSource": "Paid",
+            "section": "Detail",
+            "left": 184,
+            "top": 216,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "cmdSubmit",
+            "controlType": "CommandButton",
+            "caption": "Submit",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": [
+                {
+                  "type": "If",
+                  "branches": [
+                    {
+                      "condition": "IsNull([MemberID])",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Choose the member from the Member list before you submit.",
+                          "messageId": "member-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "MemberID"
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "IsNull([SessionDate]) Or [SessionDate]>Date()",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Enter a session date of today or earlier, as dd/mm/yyyy.",
+                          "messageId": "date-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "SessionDate"
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "IsNull([Hours]) Or [Hours]<1 Or [Hours]>4",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Enter Hours as a whole number from 1 to 4.",
+                          "messageId": "hours-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "Hours"
+                        }
+                      ]
+                    }
+                  ],
+                  "elseActions": [
+                    {
+                      "type": "SaveRecord"
+                    },
+                    {
+                      "type": "MessageBox",
+                      "message": "Session saved.",
+                      "messageId": "session-saved",
+                      "messageType": "Information"
+                    },
+                    {
+                      "type": "GoToRecord",
+                      "record": "New"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "queue": {
+        "size": 12,
+        "pool": [
+          {
+            "id": "L2-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, member 7. Two hours on the wall today, and I'll hire shoes. Paying now.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "7",
+                "choice": 7
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "yes",
+                "choice": true
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 7,
+                "SessionDate": "$today",
+                "Hours": 2,
+                "ShoesHired": true,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a normal session for today",
+            "explanation": "A normal session for today. With SessionDate's Default Value set to =Date() the temp doesn't need to type the date."
+          },
+          {
+            "id": "L2-02",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm member 12. I climbed yesterday but forgot to sign in. Three hours, paid at the time.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "12",
+                "choice": 12
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today-1"
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 12,
+                "SessionDate": "$today-1",
+                "Hours": 3,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session from yesterday",
+            "explanation": "Yesterday is in the past, so this session is fine."
+          },
+          {
+            "id": "L2-03",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 3 here. Four hours today, I'm training for a competition!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "3",
+                "choice": 3
+              },
+              {
+                "field": "Hours",
+                "typed": "4"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 3,
+                "SessionDate": "$today",
+                "Hours": 4,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected Hours = 4",
+            "explanation": "Hours = 4 is allowed (1 to 4). If this was rejected, check you used >4, not >=4."
+          },
+          {
+            "id": "L2-04",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 18. Just a quick hour today.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "18",
+                "choice": 18
+              },
+              {
+                "field": "Hours",
+                "typed": "1"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 18,
+                "SessionDate": "$today",
+                "Hours": 1,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected Hours = 1",
+            "explanation": "Hours = 1 is allowed (1 to 4). If this was rejected, check you used <1, not <=1."
+          },
+          {
+            "id": "L2-05",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 9. Five hours today please, it's my day off!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "9",
+                "choice": 9
+              },
+              {
+                "field": "Hours",
+                "typed": "5"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 5 through",
+            "explanation": "Hours = 5 is more than 4, so the macro should stop it with [Hours]>4."
+          },
+          {
+            "id": "L2-06",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 21. I'll have zero hours, I'm just watching my friend.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "21",
+                "choice": 21
+              },
+              {
+                "field": "Hours",
+                "typed": "0"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 0 through",
+            "explanation": "Hours = 0 is less than 1, so the macro should stop it with [Hours]<1."
+          },
+          {
+            "id": "L2-07",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Member 5. Not sure how long I'll climb yet, put me down and I'll tell you later.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "5",
+                "choice": 5
+              },
+              {
+                "field": "Hours",
+                "typed": ""
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no Hours through",
+            "explanation": "Hours is empty, so the macro should stop it with IsNull([Hours])."
+          },
+          {
+            "id": "L2-08",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 14. Two hours, please.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "14",
+                "choice": 14
+              },
+              {
+                "field": "Hours",
+                "typed": "two"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session through after Hours was typed as \"two\"",
+            "explanation": "The temp typed \"two\". Access refused it, so Hours was left empty, and IsNull([Hours]) should stop it."
+          },
+          {
+            "id": "L2-09",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Hi, I'm not a member yet but can I climb for two hours?",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "",
+                "choice": null
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no member through",
+            "explanation": "There's no member, so the macro should stop it with IsNull([MemberID])."
+          },
+          {
+            "id": "L2-10",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 11. Can I book two hours for tomorrow?",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "11",
+                "choice": 11
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today+1"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session dated tomorrow through",
+            "explanation": "Tomorrow is after today, so [SessionDate]>Date() should stop it. Sessions are logged after they happen."
+          },
+          {
+            "id": "L2-11",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 16. Put me down for next Saturday, three hours.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "16",
+                "choice": 16
+              },
+              {
+                "field": "SessionDate",
+                "typed": "next Saturday"
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no date through",
+            "explanation": "\"next Saturday\" isn't a date Access understands, so SessionDate was left empty. IsNull([SessionDate]) should stop it."
+          },
+          {
+            "id": "L2-12",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 2. Two hours today. Write today's date in, please.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "2",
+                "choice": 2
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 2,
+                "SessionDate": "$today",
+                "Hours": 2,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session dated today",
+            "explanation": "Today is allowed. If this was rejected, check you used >Date(), not >=Date()."
+          },
+          {
+            "id": "L2-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Member 23. I was here on 15 November and the system was down. Two hours, shoes hired.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "23",
+                "choice": 23
+              },
+              {
+                "field": "SessionDate",
+                "typed": "15/11/2026"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "yes",
+                "choice": true
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 23,
+                "SessionDate": "2026-11-15",
+                "Hours": 2,
+                "ShoesHired": true,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session from earlier in the month",
+            "explanation": "A past date is fine."
+          },
+          {
+            "id": "L2-14",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Member 8. Three hours, my own shoes. I'll pay at the end.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "8",
+                "choice": 8
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "no",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 8,
+                "SessionDate": "$today",
+                "Hours": 3,
+                "ShoesHired": false,
+                "Paid": false
+              }
+            },
+            "mistakeLabel": "rejected a normal three-hour session",
+            "explanation": "A normal session: three hours today."
+          },
+          {
+            "id": "L2-15",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 19. Minus one hours? Ha, I mean I'm leaving early. Put -1.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "19",
+                "choice": 19
+              },
+              {
+                "field": "Hours",
+                "typed": "-1"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = -1 through",
+            "explanation": "Hours = -1 is less than 1, so the macro should stop it."
+          },
+          {
+            "id": "L2-16",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 4. Ten hours please, all day!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "4",
+                "choice": 4
+              },
+              {
+                "field": "Hours",
+                "typed": "10"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 10 through",
+            "explanation": "Hours = 10 is more than 4, so the macro should stop it."
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "date-default",
+          "type": "controlProperty",
+          "field": "SessionDate",
+          "property": "defaultValue",
+          "equals": "=Date()",
+          "points": 6,
+          "label": "SessionDate defaults to today",
+          "hint": "Set SessionDate's Default Value to =Date() (Property Sheet, Data tab)."
+        },
+        {
+          "id": "id-enabled",
+          "type": "controlProperty",
+          "field": "SessionID",
+          "property": "enabled",
+          "equals": false,
+          "points": 3,
+          "label": "SessionID is not enabled",
+          "hint": "SessionID is filled in by Access. Set Enabled to No so nobody can click into it."
+        },
+        {
+          "id": "id-locked",
+          "type": "controlProperty",
+          "field": "SessionID",
+          "property": "locked",
+          "equals": true,
+          "points": 3,
+          "label": "SessionID is locked",
+          "hint": "Set SessionID's Locked property to Yes as well."
+        },
+        {
+          "id": "messages",
+          "type": "messagesExplainFix",
+          "points": 8,
+          "label": "Error messages say how to fix the problem"
+        },
+        {
+          "id": "goto",
+          "type": "goToMatchesCondition",
+          "points": 6,
+          "label": "Each check moves to the right control"
+        },
+        {
+          "id": "tab-order",
+          "type": "tabOrder",
+          "order": [
+            "MemberID",
+            "SessionDate",
+            "Hours",
+            "ShoesHired",
+            "Paid",
+            "cmdSubmit"
+          ],
+          "points": 4,
+          "label": "Tab Order runs top to bottom"
+        }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "defaultValue",
+        "enabled",
+        "locked",
+        "tabStop",
+        "tabIndex",
+        "onClick",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
+      ],
+      "tips": [
+        {
+          "title": "Default Value (Property Sheet, Data tab)",
+          "text": "=Date() fills in today's date on every new record, so nobody has to type it."
+        },
+        {
+          "title": "Enabled and Locked (Data tab)",
+          "text": "Enabled = No stops anyone clicking into a control. Locked = Yes stops its value changing. Use both for an ID that Access fills in."
+        },
+        {
+          "title": "The Macro Builder",
+          "text": "Select cmdSubmit and, on the Event tab, click … next to On Click. The Else part is there already. Type the first check in the If box, then use Add Else If for each other check."
+        },
+        {
+          "title": "Conditions",
+          "text": "IsNull([MemberID]) is true when MemberID is empty. Join checks with Or, as in IsNull([Hours]) Or [Hours]<1 Or [Hours]>4. Date() is today."
+        },
+        {
+          "title": "Inside each check",
+          "text": "Add a MessageBox that tells the user how to fix the problem, then GoToControl with the name of the control to move to."
+        },
+        {
+          "title": "Tab Order",
+          "text": "The Tab Order button on the ribbon sets the order the cursor moves through the controls. Auto Order goes top to bottom."
+        }
+      ]
+    },
+    {
+      "id": "level3",
+      "number": 3,
+      "title": "Name it, save it, clear it",
+      "formStyle": "input",
+      "formName": "frmAddSession",
+      "recordSource": "tblSession",
+      "concept": "Naming, Data Entry, completing the macro",
+      "brief": "Someone made a new session form with the Form Wizard and left it. The controls are called Text4 and Text6, and it opens on an old session. Finish it properly.",
+      "goal": "Rename the controls after their fields, name the button cmdSubmit, set Data Entry to Yes, rebuild the checks and finish the Else branch: SaveRecord, a success MessageBox, GoToRecord New.",
+      "fields": [
+        "SessionID",
+        "MemberID",
+        "SessionDate",
+        "Hours",
+        "ShoesHired",
+        "Paid"
+      ],
+      "fieldHints": {
+        "SessionDate": "Set the Default Value of SessionDate to =Date() so today's date is filled in for the temp."
+      },
+      "messageOptions": [
+        {
+          "id": "member-fix",
+          "text": "Choose the member from the Member list before you submit.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "member-vague",
+          "text": "Error!",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "date-fix",
+          "text": "Enter a session date of today or earlier, as dd/mm/yyyy.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "date-vague",
+          "text": "The date is wrong.",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "hours-fix",
+          "text": "Enter Hours as a whole number from 1 to 4.",
+          "use": "error",
+          "explainsFix": true
+        },
+        {
+          "id": "hours-vague",
+          "text": "Invalid entry.",
+          "use": "error",
+          "explainsFix": false
+        },
+        {
+          "id": "session-saved",
+          "text": "Session saved.",
+          "use": "success",
+          "explainsFix": false
+        }
+      ],
+      "startingDesign": {
+        "name": "frmAddSession",
+        "recordSource": "tblSession",
+        "caption": "Log a climbing session",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Log a climbing session",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblSessionID",
+            "controlType": "Label",
+            "caption": "Session ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Text0"
+          },
+          {
+            "name": "Text0",
+            "controlType": "TextBox",
+            "controlSource": "SessionID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Combo2"
+          },
+          {
+            "name": "Combo2",
+            "controlType": "ComboBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "",
+            "rowSource": "tblMember",
+            "boundField": "MemberID",
+            "displayField": "Surname",
+            "limitToList": true
+          },
+          {
+            "name": "lblSessionDate",
+            "controlType": "Label",
+            "caption": "Session date",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Text4"
+          },
+          {
+            "name": "Text4",
+            "controlType": "TextBox",
+            "controlSource": "SessionDate",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblHours",
+            "controlType": "Label",
+            "caption": "Hours",
+            "section": "Detail",
+            "left": 24,
+            "top": 136,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Text6"
+          },
+          {
+            "name": "Text6",
+            "controlType": "TextBox",
+            "controlSource": "Hours",
+            "section": "Detail",
+            "left": 184,
+            "top": 136,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblShoesHired",
+            "controlType": "Label",
+            "caption": "Shoes hired",
+            "section": "Detail",
+            "left": 24,
+            "top": 176,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Check8"
+          },
+          {
+            "name": "Check8",
+            "controlType": "CheckBox",
+            "controlSource": "ShoesHired",
+            "section": "Detail",
+            "left": 184,
+            "top": 176,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblPaid",
+            "controlType": "Label",
+            "caption": "Paid",
+            "section": "Detail",
+            "left": 24,
+            "top": 216,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Check10"
+          },
+          {
+            "name": "Check10",
+            "controlType": "CheckBox",
+            "controlSource": "Paid",
+            "section": "Detail",
+            "left": 184,
+            "top": 216,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "Command12",
+            "controlType": "CommandButton",
+            "caption": "Submit",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": []
+            }
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmAddSession",
+        "recordSource": "tblSession",
+        "caption": "Log a climbing session",
+        "dataEntry": true,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Log a climbing session",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblSessionID",
+            "controlType": "Label",
+            "caption": "Session ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionID"
+          },
+          {
+            "name": "SessionID",
+            "controlType": "TextBox",
+            "controlSource": "SessionID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": false,
+            "enabled": false,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "ComboBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "",
+            "rowSource": "tblMember",
+            "boundField": "MemberID",
+            "displayField": "Surname",
+            "limitToList": true
+          },
+          {
+            "name": "lblSessionDate",
+            "controlType": "Label",
+            "caption": "Session date",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "SessionDate"
+          },
+          {
+            "name": "SessionDate",
+            "controlType": "TextBox",
+            "controlSource": "SessionDate",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": "=Date()"
+          },
+          {
+            "name": "lblHours",
+            "controlType": "Label",
+            "caption": "Hours",
+            "section": "Detail",
+            "left": 24,
+            "top": 136,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Hours"
+          },
+          {
+            "name": "Hours",
+            "controlType": "TextBox",
+            "controlSource": "Hours",
+            "section": "Detail",
+            "left": 184,
+            "top": 136,
+            "width": 220,
+            "height": 24,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblShoesHired",
+            "controlType": "Label",
+            "caption": "Shoes hired",
+            "section": "Detail",
+            "left": 24,
+            "top": 176,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "ShoesHired"
+          },
+          {
+            "name": "ShoesHired",
+            "controlType": "CheckBox",
+            "controlSource": "ShoesHired",
+            "section": "Detail",
+            "left": 184,
+            "top": 176,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblPaid",
+            "controlType": "Label",
+            "caption": "Paid",
+            "section": "Detail",
+            "left": 24,
+            "top": 216,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Paid"
+          },
+          {
+            "name": "Paid",
+            "controlType": "CheckBox",
+            "controlSource": "Paid",
+            "section": "Detail",
+            "left": 184,
+            "top": 216,
+            "width": 24,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": false,
+            "defaultValue": ""
+          },
+          {
+            "name": "cmdSubmit",
+            "controlType": "CommandButton",
+            "caption": "Submit",
+            "section": "Form Footer",
+            "left": 184,
+            "top": 8,
+            "width": 120,
+            "height": 32,
+            "tabIndex": 6,
+            "tabStop": true,
+            "enabled": true,
+            "onClick": {
+              "actions": [
+                {
+                  "type": "If",
+                  "branches": [
+                    {
+                      "condition": "IsNull([MemberID])",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Choose the member from the Member list before you submit.",
+                          "messageId": "member-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "MemberID"
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "IsNull([SessionDate]) Or [SessionDate]>Date()",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Enter a session date of today or earlier, as dd/mm/yyyy.",
+                          "messageId": "date-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "SessionDate"
+                        }
+                      ]
+                    },
+                    {
+                      "condition": "IsNull([Hours]) Or [Hours]<1 Or [Hours]>4",
+                      "actions": [
+                        {
+                          "type": "MessageBox",
+                          "message": "Enter Hours as a whole number from 1 to 4.",
+                          "messageId": "hours-fix",
+                          "messageType": "Warning!"
+                        },
+                        {
+                          "type": "GoToControl",
+                          "controlName": "Hours"
+                        }
+                      ]
+                    }
+                  ],
+                  "elseActions": [
+                    {
+                      "type": "SaveRecord"
+                    },
+                    {
+                      "type": "MessageBox",
+                      "message": "Session saved.",
+                      "messageId": "session-saved",
+                      "messageType": "Information"
+                    },
+                    {
+                      "type": "GoToRecord",
+                      "record": "New"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "queue": {
+        "size": 13,
+        "pool": [
+          {
+            "id": "L3-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, member 7. Two hours on the wall today, and I'll hire shoes. Paying now.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "7",
+                "choice": 7
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "yes",
+                "choice": true
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 7,
+                "SessionDate": "$today",
+                "Hours": 2,
+                "ShoesHired": true,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a normal session for today",
+            "explanation": "A normal session for today. With SessionDate's Default Value set to =Date() the temp doesn't need to type the date."
+          },
+          {
+            "id": "L3-02",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm member 12. I climbed yesterday but forgot to sign in. Three hours, paid at the time.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "12",
+                "choice": 12
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today-1"
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 12,
+                "SessionDate": "$today-1",
+                "Hours": 3,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session from yesterday",
+            "explanation": "Yesterday is in the past, so this session is fine."
+          },
+          {
+            "id": "L3-03",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 3 here. Four hours today, I'm training for a competition!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "3",
+                "choice": 3
+              },
+              {
+                "field": "Hours",
+                "typed": "4"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 3,
+                "SessionDate": "$today",
+                "Hours": 4,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected Hours = 4",
+            "explanation": "Hours = 4 is allowed (1 to 4). If this was rejected, check you used >4, not >=4."
+          },
+          {
+            "id": "L3-04",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 18. Just a quick hour today.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "18",
+                "choice": 18
+              },
+              {
+                "field": "Hours",
+                "typed": "1"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 18,
+                "SessionDate": "$today",
+                "Hours": 1,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected Hours = 1",
+            "explanation": "Hours = 1 is allowed (1 to 4). If this was rejected, check you used <1, not <=1."
+          },
+          {
+            "id": "L3-05",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 9. Five hours today please, it's my day off!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "9",
+                "choice": 9
+              },
+              {
+                "field": "Hours",
+                "typed": "5"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 5 through",
+            "explanation": "Hours = 5 is more than 4, so the macro should stop it with [Hours]>4."
+          },
+          {
+            "id": "L3-06",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 21. I'll have zero hours, I'm just watching my friend.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "21",
+                "choice": 21
+              },
+              {
+                "field": "Hours",
+                "typed": "0"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 0 through",
+            "explanation": "Hours = 0 is less than 1, so the macro should stop it with [Hours]<1."
+          },
+          {
+            "id": "L3-07",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Member 5. Not sure how long I'll climb yet, put me down and I'll tell you later.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "5",
+                "choice": 5
+              },
+              {
+                "field": "Hours",
+                "typed": ""
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no Hours through",
+            "explanation": "Hours is empty, so the macro should stop it with IsNull([Hours])."
+          },
+          {
+            "id": "L3-08",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 14. Two hours, please.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "14",
+                "choice": 14
+              },
+              {
+                "field": "Hours",
+                "typed": "two"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session through after Hours was typed as \"two\"",
+            "explanation": "The temp typed \"two\". Access refused it, so Hours was left empty, and IsNull([Hours]) should stop it."
+          },
+          {
+            "id": "L3-09",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Hi, I'm not a member yet but can I climb for two hours?",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "",
+                "choice": null
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no member through",
+            "explanation": "There's no member, so the macro should stop it with IsNull([MemberID])."
+          },
+          {
+            "id": "L3-10",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 11. Can I book two hours for tomorrow?",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "11",
+                "choice": 11
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today+1"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session dated tomorrow through",
+            "explanation": "Tomorrow is after today, so [SessionDate]>Date() should stop it. Sessions are logged after they happen."
+          },
+          {
+            "id": "L3-11",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 16. Put me down for next Saturday, three hours.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "16",
+                "choice": 16
+              },
+              {
+                "field": "SessionDate",
+                "typed": "next Saturday"
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let a session with no date through",
+            "explanation": "\"next Saturday\" isn't a date Access understands, so SessionDate was left empty. IsNull([SessionDate]) should stop it."
+          },
+          {
+            "id": "L3-12",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Member 2. Two hours today. Write today's date in, please.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "2",
+                "choice": 2
+              },
+              {
+                "field": "SessionDate",
+                "typed": "$today"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 2,
+                "SessionDate": "$today",
+                "Hours": 2,
+                "ShoesHired": false,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session dated today",
+            "explanation": "Today is allowed. If this was rejected, check you used >Date(), not >=Date()."
+          },
+          {
+            "id": "L3-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Member 23. I was here on 15 November and the system was down. Two hours, shoes hired.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "23",
+                "choice": 23
+              },
+              {
+                "field": "SessionDate",
+                "typed": "15/11/2026"
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "yes",
+                "choice": true
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 23,
+                "SessionDate": "2026-11-15",
+                "Hours": 2,
+                "ShoesHired": true,
+                "Paid": true
+              }
+            },
+            "mistakeLabel": "rejected a session from earlier in the month",
+            "explanation": "A past date is fine."
+          },
+          {
+            "id": "L3-14",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Member 8. Three hours, my own shoes. I'll pay at the end.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "8",
+                "choice": 8
+              },
+              {
+                "field": "Hours",
+                "typed": "3"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "no",
+                "choice": false
+              }
+            ],
+            "expected": {
+              "result": "save",
+              "record": {
+                "MemberID": 8,
+                "SessionDate": "$today",
+                "Hours": 3,
+                "ShoesHired": false,
+                "Paid": false
+              }
+            },
+            "mistakeLabel": "rejected a normal three-hour session",
+            "explanation": "A normal session: three hours today."
+          },
+          {
+            "id": "L3-15",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 19. Minus one hours? Ha, I mean I'm leaving early. Put -1.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "19",
+                "choice": 19
+              },
+              {
+                "field": "Hours",
+                "typed": "-1"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = -1 through",
+            "explanation": "Hours = -1 is less than 1, so the macro should stop it."
+          },
+          {
+            "id": "L3-16",
+            "tag": "erroneous",
+            "required": false,
+            "customerSays": "Member 4. Ten hours please, all day!",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "4",
+                "choice": 4
+              },
+              {
+                "field": "Hours",
+                "typed": "10"
+              },
+              {
+                "field": "ShoesHired",
+                "typed": "no",
+                "choice": false
+              },
+              {
+                "field": "Paid",
+                "typed": "yes",
+                "choice": true
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "mistakeLabel": "let Hours = 10 through",
+            "explanation": "Hours = 10 is more than 4, so the macro should stop it."
+          },
+          {
+            "id": "L3-17",
+            "tag": "erroneous",
+            "required": true,
+            "customerSays": "Member 15. Two hours on the... oh, my lift's here! Sorry, I've got to go.",
+            "entries": [
+              {
+                "field": "MemberID",
+                "typed": "15",
+                "choice": 15
+              },
+              {
+                "field": "Hours",
+                "typed": "2"
+              }
+            ],
+            "expected": {
+              "result": "reject"
+            },
+            "event": "walkOff",
+            "scored": false,
+            "mistakeLabel": null,
+            "explanation": "The customer walked off part-way and the temp closed the form. Because the form is bound, Access saved the half-finished record even though the submit macro never ran. This is the bound-form limitation: test for it and mention it in your evaluation."
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "names",
+          "type": "controlsNamedAfterFields",
+          "fields": [
+            "SessionID",
+            "MemberID",
+            "SessionDate",
+            "Hours",
+            "ShoesHired",
+            "Paid"
+          ],
+          "points": 8,
+          "label": "Controls are named after their fields"
+        },
+        {
+          "id": "button-name",
+          "type": "buttonName",
+          "expected": "cmdSubmit",
+          "points": 4,
+          "label": "The submit button is named cmdSubmit"
+        },
+        {
+          "id": "data-entry",
+          "type": "formProperty",
+          "property": "dataEntry",
+          "equals": true,
+          "points": 4,
+          "label": "Data Entry is set to Yes",
+          "hint": "Set the form's Data Entry property to Yes so it opens on a new, blank record."
+        },
+        {
+          "id": "else",
+          "type": "elseCompletesSave",
+          "points": 8,
+          "label": "The Else branch saves, confirms and clears"
+        },
+        {
+          "id": "messages",
+          "type": "messagesExplainFix",
+          "points": 3,
+          "label": "Error messages say how to fix the problem"
+        },
+        {
+          "id": "goto",
+          "type": "goToMatchesCondition",
+          "points": 3,
+          "label": "Each check moves to the right control"
+        }
+      ],
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "rowSource",
+        "defaultValue",
+        "enabled",
+        "locked",
+        "tabStop",
+        "tabIndex",
+        "onClick",
+        "dataEntry",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "ComboBox",
+        "OptionGroup",
+        "CheckBox",
+        "CommandButton",
+        "Label"
+      ],
+      "tips": [
+        {
+          "title": "Name (Property Sheet, Other tab)",
+          "text": "Name each control after its field, and the button cmdSubmit. Macros find controls by Name, so [Hours] fails if the control is still called Text6."
+        },
+        {
+          "title": "Data Entry (Form, Data tab)",
+          "text": "Click an empty part of the form (or choose Form in the Property Sheet). Data Entry = Yes opens the form on a new, blank record instead of an old one."
+        },
+        {
+          "title": "Finishing the Else",
+          "text": "SaveRecord, then a MessageBox to confirm the save, then GoToRecord with Record set to New so the form clears for the next record."
+        }
+      ]
+    },
+    {
+      "id": "level4",
+      "number": 4,
+      "title": "Link it",
+      "formStyle": "formB",
+      "formName": "frmMemberSessions",
+      "recordSource": "tblMember",
+      "concept": "Subforms",
+      "brief": "Members keep asking the front desk about their own sessions, and the temp has to scroll through every session in the database to answer. Put each member's sessions on their record.",
+      "goal": "Add a Subform/Subreport control called subSessions that shows tblSession, then set Link Master Fields and Link Child Fields so it shows only the member's own sessions. This form has no validation and no save button.",
+      "fields": [
+        "MemberID",
+        "FirstName",
+        "Surname"
+      ],
+      "tips": [
+        {
+          "title": "The SubForm Wizard",
+          "text": "Choose Subform/Subreport on the ribbon and click on the form. Pick tblSession as the table it shows, and name the subform subSessions."
+        },
+        {
+          "title": "Link Master Fields and Link Child Fields (Data tab)",
+          "text": "Link Master Fields is the field on the main form (MemberID in tblMember). Link Child Fields is the matching field in the subform (MemberID in tblSession). With both set, the subform only shows that member's sessions."
+        },
+        {
+          "title": "Checking it in Form View",
+          "text": "Use the record buttons at the bottom of Form View to step through members. The subform should change with each member."
+        },
+        {
+          "title": "Form B style forms",
+          "text": "This form shows information and answers questions. It has no validation and nothing to save."
+        }
+      ],
+      "startingDesign": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          }
+        ]
+      },
+      "editableProperties": [
+        "name",
+        "caption",
+        "sourceObject",
+        "linkMasterFields",
+        "linkChildFields",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "Label",
+        "Subform"
+      ],
+      "questions": {
+        "size": 10,
+        "childTable": "tblSession",
+        "keyField": "MemberID",
+        "answerSource": "subform",
+        "asks": {
+          "sessionCount": {
+            "aggregate": "count",
+            "noun": "number of sessions"
+          },
+          "totalHours": {
+            "aggregate": "sum",
+            "field": "Hours",
+            "noun": "total hours"
+          },
+          "lastSessionDate": {
+            "aggregate": "max",
+            "field": "SessionDate",
+            "noun": "date of their last session"
+          }
+        },
+        "wrongAnswerHint": "If the subform shows sessions that aren't this member's, check Link Master Fields and Link Child Fields.",
+        "pool": [
+          {
+            "id": "L4-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, I'm Chloe Nguyen, member 3. How many sessions have I had here?",
+            "key": 3,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Chloe Nguyen the wrong number of sessions"
+          },
+          {
+            "id": "L4-02",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Ellie Brennan here, member 5. How many hours have I climbed in total?",
+            "key": 5,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Ellie Brennan the wrong total hours"
+          },
+          {
+            "id": "L4-03",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "I'm Grace Adeyemi, member 7. When was my last session?",
+            "key": 7,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Grace Adeyemi the wrong date of their last session"
+          },
+          {
+            "id": "L4-04",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Hi, I'm Finn Calder, member 6. How many sessions have I had here?",
+            "key": 6,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Finn Calder the wrong number of sessions"
+          },
+          {
+            "id": "L4-05",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Hi, I'm Rosa Delgado, member 17. How many sessions have I had here?",
+            "key": 17,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Rosa Delgado the wrong number of sessions"
+          },
+          {
+            "id": "L4-06",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Amara Okafor here, member 1. How many hours have I climbed in total?",
+            "key": 1,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Amara Okafor the wrong total hours"
+          },
+          {
+            "id": "L4-07",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Leo Fairbairn, member 12. How many sessions have I had here?",
+            "key": 12,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Leo Fairbairn the wrong number of sessions"
+          },
+          {
+            "id": "L4-08",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm Pip Ashworth, member 16. When was my last session?",
+            "key": 16,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Pip Ashworth the wrong date of their last session"
+          },
+          {
+            "id": "L4-09",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Vince Holloway here, member 21. How many hours have I climbed in total?",
+            "key": 21,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Vince Holloway the wrong total hours"
+          },
+          {
+            "id": "L4-10",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "I'm Isla McCrae, member 9. When was my last session?",
+            "key": 9,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Isla McCrae the wrong date of their last session"
+          },
+          {
+            "id": "L4-11",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Noah Pemberton, member 14. How many sessions have I had here?",
+            "key": 14,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Noah Pemberton the wrong number of sessions"
+          },
+          {
+            "id": "L4-12",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Yusuf Bello here, member 23. How many hours have I climbed in total?",
+            "key": 23,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Yusuf Bello the wrong total hours"
+          },
+          {
+            "id": "L4-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Ben Hartley, member 2. How many sessions have I had here?",
+            "key": 2,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Ben Hartley the wrong number of sessions"
+          },
+          {
+            "id": "L4-14",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "I'm Tara Venn, member 19. When was my last session?",
+            "key": 19,
+            "ask": "lastSessionDate",
+            "mistakeLabel": "gave Tara Venn the wrong date of their last session"
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "subform-source",
+          "type": "subform",
+          "aspect": "source",
+          "expected": "tblSession",
+          "points": 8,
+          "label": "The subform shows tblSession"
+        },
+        {
+          "id": "subform-name",
+          "type": "subform",
+          "aspect": "name",
+          "expected": "subSessions",
+          "points": 4,
+          "label": "The subform control is named subSessions"
+        },
+        {
+          "id": "link-master",
+          "type": "subform",
+          "aspect": "linkMaster",
+          "expected": "MemberID",
+          "points": 9,
+          "label": "Link Master Fields is MemberID"
+        },
+        {
+          "id": "link-child",
+          "type": "subform",
+          "aspect": "linkChild",
+          "expected": "MemberID",
+          "points": 9,
+          "label": "Link Child Fields is MemberID"
+        }
+      ]
+    },
+    {
+      "id": "level5",
+      "number": 5,
+      "title": "Totals on the main form",
+      "formStyle": "formB",
+      "formName": "frmMemberSessions",
+      "recordSource": "tblMember",
+      "concept": "Calculated controls, D functions",
+      "brief": "Members want their totals at a glance: how many sessions they've had and how many hours they've climbed. Counting rows in the subform takes the temp too long.",
+      "goal": "Give txtSessionCount and txtTotalHours a Control Source that works out the totals for the member on screen: DCount for the number of sessions and DSum for the total hours. Click … next to Control Source to build each one.",
+      "fields": [
+        "MemberID",
+        "FirstName",
+        "Surname"
+      ],
+      "expressionBuilder": true,
+      "tips": [
+        {
+          "title": "Calculated controls",
+          "text": "A Control Source that starts with = is worked out each time, not stored. Select the text box, then click … next to Control Source (Data tab) to build it."
+        },
+        {
+          "title": "DCount and DSum",
+          "text": "DCount counts records and DSum adds up a field. Each needs the field (in quotes, or \"*\" to count records), the table (in quotes) and the criteria."
+        },
+        {
+          "title": "Criteria from the form",
+          "text": "The criteria picks this member's records. It joins the form's value on with &, as in \"MemberID=\" & [MemberID]. Without the &, every record is counted."
+        }
+      ],
+      "startingDesign": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          },
+          {
+            "name": "lblSessionCount",
+            "controlType": "Label",
+            "caption": "Sessions booked",
+            "section": "Detail",
+            "left": 420,
+            "top": 16,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtSessionCount"
+          },
+          {
+            "name": "txtSessionCount",
+            "controlType": "TextBox",
+            "controlSource": "",
+            "section": "Detail",
+            "left": 560,
+            "top": 16,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblTotalHours",
+            "controlType": "Label",
+            "caption": "Total hours",
+            "section": "Detail",
+            "left": 420,
+            "top": 56,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtTotalHours"
+          },
+          {
+            "name": "txtTotalHours",
+            "controlType": "TextBox",
+            "controlSource": "",
+            "section": "Detail",
+            "left": 560,
+            "top": 56,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "modelAnswer": {
+        "name": "frmMemberSessions",
+        "recordSource": "tblMember",
+        "caption": "Member sessions",
+        "dataEntry": false,
+        "controls": [
+          {
+            "name": "lblTitle",
+            "controlType": "Label",
+            "caption": "Member sessions",
+            "section": "Form Header",
+            "left": 24,
+            "top": 12,
+            "width": 360,
+            "height": 24
+          },
+          {
+            "name": "lblMemberID",
+            "controlType": "Label",
+            "caption": "Member ID",
+            "section": "Detail",
+            "left": 24,
+            "top": 16,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "MemberID"
+          },
+          {
+            "name": "MemberID",
+            "controlType": "TextBox",
+            "controlSource": "MemberID",
+            "section": "Detail",
+            "left": 184,
+            "top": 16,
+            "width": 80,
+            "height": 24,
+            "tabIndex": 0,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblFirstName",
+            "controlType": "Label",
+            "caption": "First name",
+            "section": "Detail",
+            "left": 24,
+            "top": 56,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "FirstName"
+          },
+          {
+            "name": "FirstName",
+            "controlType": "TextBox",
+            "controlSource": "FirstName",
+            "section": "Detail",
+            "left": 184,
+            "top": 56,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 1,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblSurname",
+            "controlType": "Label",
+            "caption": "Surname",
+            "section": "Detail",
+            "left": 24,
+            "top": 96,
+            "width": 150,
+            "height": 24,
+            "attachedTo": "Surname"
+          },
+          {
+            "name": "Surname",
+            "controlType": "TextBox",
+            "controlSource": "Surname",
+            "section": "Detail",
+            "left": 184,
+            "top": 96,
+            "width": 200,
+            "height": 24,
+            "tabIndex": 2,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "subSessions",
+            "controlType": "Subform",
+            "section": "Detail",
+            "left": 24,
+            "top": 144,
+            "width": 660,
+            "height": 220,
+            "tabIndex": 3,
+            "tabStop": true,
+            "enabled": true,
+            "sourceObject": "tblSession",
+            "linkMasterFields": "MemberID",
+            "linkChildFields": "MemberID"
+          },
+          {
+            "name": "lblSessionCount",
+            "controlType": "Label",
+            "caption": "Sessions booked",
+            "section": "Detail",
+            "left": 420,
+            "top": 16,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtSessionCount"
+          },
+          {
+            "name": "txtSessionCount",
+            "controlType": "TextBox",
+            "controlSource": "=DCount(\"*\",\"tblSession\",\"MemberID=\" & [MemberID])",
+            "section": "Detail",
+            "left": 560,
+            "top": 16,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 4,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          },
+          {
+            "name": "lblTotalHours",
+            "controlType": "Label",
+            "caption": "Total hours",
+            "section": "Detail",
+            "left": 420,
+            "top": 56,
+            "width": 130,
+            "height": 24,
+            "attachedTo": "txtTotalHours"
+          },
+          {
+            "name": "txtTotalHours",
+            "controlType": "TextBox",
+            "controlSource": "=DSum(\"Hours\",\"tblSession\",\"MemberID=\" & [MemberID])",
+            "section": "Detail",
+            "left": 560,
+            "top": 56,
+            "width": 100,
+            "height": 24,
+            "tabIndex": 5,
+            "tabStop": true,
+            "enabled": true,
+            "locked": true,
+            "defaultValue": ""
+          }
+        ]
+      },
+      "editableProperties": [
+        "name",
+        "caption",
+        "controlSource",
+        "linkMasterFields",
+        "linkChildFields",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "tools": [
+        "TextBox",
+        "Label"
+      ],
+      "questions": {
+        "size": 10,
+        "childTable": "tblSession",
+        "keyField": "MemberID",
+        "answerSource": "controls",
+        "answerControls": {
+          "sessionCount": "txtSessionCount",
+          "totalHours": "txtTotalHours"
+        },
+        "asks": {
+          "sessionCount": {
+            "aggregate": "count",
+            "noun": "number of sessions"
+          },
+          "totalHours": {
+            "aggregate": "sum",
+            "field": "Hours",
+            "noun": "total hours"
+          }
+        },
+        "wrongAnswerHint": "Check the function, the field, the table and the criteria in the Control Source.",
+        "pool": [
+          {
+            "id": "L5-01",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Hi, I'm Chloe Nguyen, member 3. How many sessions have I had here?",
+            "key": 3,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Chloe Nguyen the wrong number of sessions"
+          },
+          {
+            "id": "L5-02",
+            "tag": "normal",
+            "required": true,
+            "customerSays": "Ellie Brennan here, member 5. How many hours have I climbed in total?",
+            "key": 5,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Ellie Brennan the wrong total hours"
+          },
+          {
+            "id": "L5-03",
+            "tag": "extreme",
+            "required": true,
+            "customerSays": "Hi, I'm Finn Calder, member 6. How many sessions have I had here?",
+            "key": 6,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Finn Calder the wrong number of sessions"
+          },
+          {
+            "id": "L5-04",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Finn Calder here, member 6. How many hours have I climbed in total?",
+            "key": 6,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Finn Calder the wrong total hours"
+          },
+          {
+            "id": "L5-05",
+            "tag": "extreme",
+            "required": false,
+            "customerSays": "Rosa Delgado here, member 17. How many hours have I climbed in total?",
+            "key": 17,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Rosa Delgado the wrong total hours"
+          },
+          {
+            "id": "L5-06",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Amara Okafor, member 1. How many sessions have I had here?",
+            "key": 1,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Amara Okafor the wrong number of sessions"
+          },
+          {
+            "id": "L5-07",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Leo Fairbairn here, member 12. How many hours have I climbed in total?",
+            "key": 12,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Leo Fairbairn the wrong total hours"
+          },
+          {
+            "id": "L5-08",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Pip Ashworth, member 16. How many sessions have I had here?",
+            "key": 16,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Pip Ashworth the wrong number of sessions"
+          },
+          {
+            "id": "L5-09",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Vince Holloway here, member 21. How many hours have I climbed in total?",
+            "key": 21,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Vince Holloway the wrong total hours"
+          },
+          {
+            "id": "L5-10",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Isla McCrae, member 9. How many sessions have I had here?",
+            "key": 9,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Isla McCrae the wrong number of sessions"
+          },
+          {
+            "id": "L5-11",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Noah Pemberton here, member 14. How many hours have I climbed in total?",
+            "key": 14,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Noah Pemberton the wrong total hours"
+          },
+          {
+            "id": "L5-12",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Hi, I'm Yusuf Bello, member 23. How many sessions have I had here?",
+            "key": 23,
+            "ask": "sessionCount",
+            "mistakeLabel": "gave Yusuf Bello the wrong number of sessions"
+          },
+          {
+            "id": "L5-13",
+            "tag": "normal",
+            "required": false,
+            "customerSays": "Callum Ferris here, member 25. How many hours have I climbed in total?",
+            "key": 25,
+            "ask": "totalHours",
+            "mistakeLabel": "gave Callum Ferris the wrong total hours"
+          }
+        ]
+      },
+      "designChecks": [
+        {
+          "id": "count-fn",
+          "type": "calculatedControl",
+          "control": "txtSessionCount",
+          "fn": "DCount",
+          "domain": "tblSession",
+          "joins": "MemberID",
+          "points": 15,
+          "label": "txtSessionCount counts this member's sessions with DCount"
+        },
+        {
+          "id": "hours-fn",
+          "type": "calculatedControl",
+          "control": "txtTotalHours",
+          "fn": "DSum",
+          "field": "Hours",
+          "domain": "tblSession",
+          "joins": "MemberID",
+          "points": 15,
+          "label": "txtTotalHours adds up this member's hours with DSum"
+        }
+      ]
+    }
+  ]
+}

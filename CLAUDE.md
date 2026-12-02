@@ -36,13 +36,15 @@ The teacher who owns this repo teaches the unit and will run the game in lessons
 - Never use `eval` (or `new Function`) for the Access expression interpreter.
 - Flask debug mode must never be on in production.
 
-## Useful commands (create these as you build)
+## Useful commands
 
 ```
 python -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt      # requirements.txt is what the server needs
+python -m playwright install chromium
 python manage.py init-db
-flask --app app run --debug      # local only
+flask --app app run --debug              # local only
 pytest
-docker compose up -d --build
+python manage.py check-packs
+docker compose up -d --build             # on the server; see README.md
 ```

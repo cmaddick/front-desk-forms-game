@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Front Desk</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+  <header class="app-bar">
+    <a href="/" id="home-link" class="app-name">Front Desk</a>
+    <span id="crumbs" class="crumbs"></span>
+    <span class="spacer"></span>
+    <span id="player-info" class="player-info"></span>
+    <button type="button" id="leaderboard-button" class="app-bar-button" hidden>Leaderboard</button>
+  </header>
+  <main id="app" data-pack="{{ pack_id }}">
+    <p class="loading">Loading the game…</p>
+  </main>
+</body>
+</html>

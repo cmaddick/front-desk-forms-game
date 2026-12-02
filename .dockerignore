@@ -1,0 +1,21 @@
+# Only the app, the scenarios and the helper scripts go into the image.
+.git
+.gitattributes
+.claude
+.venv
+data
+tests
+docs
+deploy
+test-results
+playwright-report
+.pytest_cache
+**/__pycache__
+*.pyc
+*.env
+*.env.example
+docker-compose.yml
+Dockerfile
+README.md
+SPEC.md
+CLAUDE.md

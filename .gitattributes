@@ -1,0 +1,2 @@
+# Keep line endings as LF in the repo so the app builds the same on the Linux server.
+* text=auto eol=lf
