@@ -6,7 +6,7 @@
 > 1. Validation is done **only** in the submit button macro of the input form (Form A). Control Validation Rule, Validation Text and Input Mask are not used anywhere, and Form B style forms (Levels 4, 5 and Bonus) have no validation at all, as in the exam. Levels 2 and 3 were reworked to match.
 > 2. The backend is **Python with Flask**, because the teacher knows it and may help debug. All server code, tooling and tests stay in Python. Only the code that runs in the students' browsers is JavaScript, because browsers need it.
 >
-> This copy lives in the build repo. The master copy is in the teacher's Claude Project; if the two ever differ, ask the teacher which is current.
+> **This file is the master copy of the spec** (decided 2 December 2026). Make all spec changes here. The teacher's Claude Project only holds a pointer to this repo.
 
 ## 0. How to use this spec (for the building agent)
 
