@@ -11,9 +11,9 @@ The engine is the JavaScript in `app/static/js/engine/`. It runs in the students
 | `form.js` | `BoundForm`: a bound form in Form View (Default Value, Enabled, Locked, Data Entry, saving) |
 | `subform.js` | Link Master Fields / Link Child Fields filtering |
 | `queue.js` | Picks and orders a level's customer requests (seeded random) |
-| `shift.js` | The temp enters each request into the student's form |
+| `shift.js` | The temp enters each request into the student's form. `shiftSteps()` is a generator the game animates one step at a time; `runShift()` runs it straight through |
 | `scoring.js` | Judges the shift (70 points) and runs the design checks (30 points) |
-| `levels.js` | `playInputLevel()`: queue, shift and score in one call |
+| `levels.js` | `playInputLevel()`: queue, shift and score in one call. `scoreInputLevel()` scores a shift that has already run |
 
 ## Values
 
@@ -43,7 +43,9 @@ Null is `null`, text is a string, numbers are numbers, Yes/No is a boolean, and 
 - An Option Group has `options: [{ "label": "Adult", "value": 1 }]`.
 - A Subform control has `sourceObject`, `linkMasterFields` and `linkChildFields`.
 - `boundField` and `displayField` are this game's simplified version of Access's Bound Column and Column Widths. The UI can show them with the Access names.
+- A Label can have `attachedTo` (a control name). It moves with that control and is deleted with it, as in Access.
 - No control has Validation Rule, Validation Text or Input Mask. The schema rejects them (SPEC.md 3.4).
+- Each level lists `editableProperties` (what the Property Sheet lets the student change; the rest is greyed out) and `tools` (which ribbon Controls are usable).
 
 ## Macro
 

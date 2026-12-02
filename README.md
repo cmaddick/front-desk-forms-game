@@ -2,7 +2,7 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts (directed input, validation in the submit macro, naming, subforms and totals) for BTEC Level 3 IT Unit 2. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** milestone 1 (the engine) is done. There's no playable UI yet; that comes in milestone 2.
+**Status:** milestone 2 is done: Level 1 is playable in the browser, offline (no leaderboard yet). Levels 2 and 3 need the Macro Builder (milestone 5).
 
 - `SPEC.md` — the full build specification
 - `CLAUDE.md` — standing instructions for Claude Code sessions working on this repo
@@ -12,10 +12,23 @@ A self-hosted web game that teaches Microsoft Access form concepts (directed inp
 ## What's here so far
 
 - `app/static/js/engine/` — the game engine (JavaScript, runs in the browser): expression interpreter, macro runner, D functions, the simulated bound form, the temp's shift and scoring
+- `app/static/js/ui/` — the game screens: Design View, Property Sheet, wizards, Form View, the shift and the debrief
+- `app/static/js/main.js`, `app/templates/game.html`, `app/static/css/game.css` — the game page
+- `app/__init__.py`, `app/routes_game.py` — a small Flask app that serves the page, the scenario pack and `/healthz`
 - `app/scenarios.py` — loads scenario packs and checks them against the schema
 - `scenarios/cliffside.json` — the default Cliffside Climbing Wall scenario, with Levels 1–3
 - `scenarios/schema.json` — the JSON schema every scenario pack must pass
 - `tests/` — pytest tests, including the engine running in headless Chromium
+
+## Playing it locally
+
+After the setup below, run:
+
+```
+flask --app app run --debug
+```
+
+and open `http://127.0.0.1:5000`. `--debug` is for your own computer only, never the server. Your form is kept in the browser tab's session storage, so a refresh doesn't lose it.
 
 ## Running the tests
 
