@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "front-desk/scenario-pack",
+  "title": "Front Desk scenario pack",
+  "description": "A scenario for the Front Desk forms game: the business, its tables and sample data, and the levels. Controls deliberately have no Validation Rule, Validation Text or Input Mask properties (SPEC.md 3.4).",
+  "type": "object",
+  "required": ["id", "schemaVersion", "business", "tables", "relationships", "levels"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "schemaVersion": { "const": 1 },
+    "business": {
+      "type": "object",
+      "required": ["name", "brief"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "brief": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tables": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/table" } },
+    "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } },
+    "levels": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/level" } }
+  },
+  "$defs": {
+    "accessName": {
+      "description": "CamelCase, no spaces or underscores (SPEC.md 3.3).",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$"
+    },
+    "tableName": { "type": "string", "pattern": "^tbl[A-Z][A-Za-z0-9]*$" },
+    "formName": { "type": "string", "pattern": "^frm[A-Z][A-Za-z0-9]*$" },
+
+    "field": {
+      "type": "object",
+      "required": ["name", "dataType"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/accessName" },
+        "dataType": { "enum": ["Short Text", "Long Text", "Number", "Currency", "Date/Time", "Yes/No", "AutoNumber"] },
+        "fieldSize": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1, "maximum": 255 },
+            { "enum": ["Byte", "Integer", "Long Integer", "Single", "Double", "Decimal"] }
+          ]
+        },
+        "primaryKey": { "type": "boolean" },
+        "defaultValue": { "type": ["string", "number", "boolean"] },
+        "description": { "type": "string" },
+        "lookup": {
+          "type": "object",
+          "required": ["table", "valueField", "displayField"],
+          "additionalProperties": false,
+          "properties": {
+            "table": { "$ref": "#/$defs/tableName" },
+            "valueField": { "$ref": "#/$defs/accessName" },
+            "displayField": { "$ref": "#/$defs/accessName" }
+          }
+        }
+      }
+    },
+
+    "table": {
+      "type": "object",
+      "required": ["name", "fields", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/tableName" },
+        "description": { "type": "string" },
+        "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/field" } },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          }
+        }
+      }
+    },
+
+    "relationship": {
+      "type": "object",
+      "required": ["one", "many"],
+      "additionalProperties": false,
+      "properties": {
+        "one": { "$ref": "#/$defs/tableField" },
+        "many": { "$ref": "#/$defs/tableField" },
+        "enforceIntegrity": { "type": "boolean" }
+      }
+    },
+    "tableField": {
+      "type": "object",
+      "required": ["table", "field"],
+      "additionalProperties": false,
+      "properties": {
+        "table": { "$ref": "#/$defs/tableName" },
+        "field": { "$ref": "#/$defs/accessName" }
+      }
+    },
+
+    "level": {
+      "type": "object",
+      "required": ["id", "number", "title", "formStyle", "formName", "recordSource", "concept", "brief", "goal", "fields", "startingDesign", "modelAnswer", "designChecks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "number": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "formStyle": {
+          "description": "input = Form A style (bound, Data Entry, validation in cmdSubmit's macro). formB = no validation and no save routine.",
+          "enum": ["input", "formB"]
+        },
+        "formName": { "$ref": "#/$defs/formName" },
+        "recordSource": { "$ref": "#/$defs/tableName" },
+        "concept": { "type": "string" },
+        "brief": { "type": "string" },
+        "goal": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/accessName" } },
+        "fieldHints": { "type": "object", "additionalProperties": { "type": "string" } },
+        "messageOptions": { "type": "array", "items": { "$ref": "#/$defs/messageOption" } },
+        "startingDesign": { "$ref": "#/$defs/design" },
+        "modelAnswer": { "$ref": "#/$defs/design" },
+        "queue": { "$ref": "#/$defs/queue" },
+        "designChecks": { "type": "array", "items": { "$ref": "#/$defs/designCheck" } }
+      },
+      "if": { "properties": { "formStyle": { "const": "input" } } },
+      "then": { "required": ["queue"] }
+    },
+
+    "messageOption": {
+      "type": "object",
+      "required": ["id", "text", "use", "explainsFix"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "text": { "type": "string", "minLength": 1 },
+        "use": { "enum": ["error", "success"] },
+        "explainsFix": { "type": "boolean" }
+      }
+    },
+
+    "design": {
+      "type": "object",
+      "required": ["name", "recordSource", "dataEntry", "controls"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/formName" },
+        "recordSource": { "$ref": "#/$defs/tableName" },
+        "caption": { "type": "string" },
+        "dataEntry": { "type": "boolean" },
+        "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } }
+      }
+    },
+
+    "control": {
+      "description": "Only the properties the game uses. There is deliberately no validationRule, validationText or inputMask.",
+      "type": "object",
+      "required": ["name", "controlType", "section"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+        "controlType": { "enum": ["TextBox", "ComboBox", "OptionGroup", "CheckBox", "CommandButton", "Label", "Subform"] },
+        "section": { "enum": ["Form Header", "Detail", "Form Footer"] },
+        "left": { "type": "number" },
+        "top": { "type": "number" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "caption": { "type": "string" },
+        "controlSource": { "type": "string" },
+        "defaultValue": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "tabStop": { "type": "boolean" },
+        "tabIndex": { "type": "integer", "minimum": 0 },
+        "rowSource": { "type": "string" },
+        "boundField": { "type": "string" },
+        "displayField": { "type": "string" },
+        "limitToList": { "type": "boolean" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": ["number", "boolean", "string"] }
+            }
+          }
+        },
+        "sourceObject": { "type": "string" },
+        "linkMasterFields": { "type": "string" },
+        "linkChildFields": { "type": "string" },
+        "onClick": { "$ref": "#/$defs/macro" }
+      }
+    },
+
+    "macro": {
+      "type": "object",
+      "required": ["actions"],
+      "additionalProperties": false,
+      "properties": {
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["type"],
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "If" },
+            "branches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["condition", "actions"],
+                "additionalProperties": false,
+                "properties": {
+                  "condition": { "type": "string" },
+                  "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+                }
+              }
+            },
+            "elseActions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+          },
+          "required": ["branches"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "MessageBox" },
+            "message": { "type": "string" },
+            "messageId": { "type": "string" },
+            "messageType": { "enum": ["None", "Critical", "Warning?", "Warning!", "Information"] },
+            "title": { "type": "string" }
+          },
+          "required": ["message"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "GoToControl" },
+            "controlName": { "type": "string" }
+          },
+          "required": ["controlName"],
+          "additionalProperties": false
+        },
+        {
+          "properties": { "type": { "const": "SaveRecord" } },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "GoToRecord" },
+            "record": { "enum": ["New", "Next", "Previous", "First", "Last"] }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+
+    "queue": {
+      "type": "object",
+      "required": ["size", "pool"],
+      "additionalProperties": false,
+      "properties": {
+        "size": { "type": "integer", "minimum": 10, "maximum": 15 },
+        "pool": { "type": "array", "minItems": 10, "items": { "$ref": "#/$defs/queueItem" } }
+      }
+    },
+    "queueItem": {
+      "type": "object",
+      "required": ["id", "tag", "customerSays", "entries", "expected"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+        "tag": { "enum": ["normal", "erroneous", "extreme"] },
+        "required": { "type": "boolean" },
+        "customerSays": { "type": "string", "minLength": 1 },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "typed"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "$ref": "#/$defs/accessName" },
+              "typed": { "type": "string", "description": "What the temp types into a Text Box. \"$today\", \"$today+1\" and \"$today-1\" become dates." },
+              "choice": { "type": ["number", "boolean", "string", "null"], "description": "What the temp picks from a list or ticks. null means the customer gave nothing usable." }
+            }
+          }
+        },
+        "expected": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["result", "record"],
+              "additionalProperties": false,
+              "properties": {
+                "result": { "const": "save" },
+                "record": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "null"] } }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["result"],
+              "additionalProperties": false,
+              "properties": { "result": { "const": "reject" } }
+            }
+          ]
+        },
+        "event": { "enum": ["walkOff"] },
+        "scored": { "type": "boolean" },
+        "mistakeLabel": { "type": ["string", "null"] },
+        "explanation": { "type": ["string", "null"] }
+      }
+    },
+
+    "designCheck": {
+      "type": "object",
+      "required": ["id", "type", "points", "label"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "type": { "enum": ["controlType", "comboShowsAndStores", "controlProperty", "formProperty", "controlsNamedAfterFields", "buttonName", "messagesExplainFix", "goToMatchesCondition", "elseCompletesSave", "tabOrder"] },
+        "points": { "type": "number", "exclusiveMinimum": 0 },
+        "label": { "type": "string" },
+        "hint": { "type": "string" },
+        "passText": { "type": "string" },
+        "field": { "$ref": "#/$defs/accessName" },
+        "control": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/accessName" } },
+        "accepted": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "rowSource": { "type": "string" },
+        "boundField": { "type": "string" },
+        "displayField": { "type": "string" },
+        "property": { "enum": ["defaultValue", "enabled", "locked", "tabStop", "dataEntry"] },
+        "equals": { "type": ["string", "boolean"] },
+        "expected": { "type": "string" },
+        "order": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
