@@ -2,6 +2,7 @@
 // Tests call these helpers through page.evaluate().
 
 import * as engine from '../../app/static/js/engine/index.js';
+import * as designModel from '../../app/static/js/ui/designModel.js';
 
 /** Turn engine values into plain JSON for Python: dates become "dd/mm/yyyy". */
 function plain(value) {
@@ -43,6 +44,7 @@ const response = await fetch('../../scenarios/cliffside.json');
 const pack = await response.json();
 
 window.engine = engine;
+window.designModel = designModel;
 window.pack = pack;
 window.plain = plain;
 window.revive = revive;
