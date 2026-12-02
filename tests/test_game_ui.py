@@ -1,30 +1,19 @@
 """Browser tests for Level 1 (milestone 2): build the form in Design View, run the
 shift and read the debrief, all through the real page in headless Chromium."""
 
-import threading
-
 import pytest
 from playwright.sync_api import expect
-from werkzeug.serving import make_server
-
-from app import create_app
-
-
-@pytest.fixture(scope="module")
-def live_server():
-    """Run the Flask app on a free local port."""
-    server = make_server("127.0.0.1", 0, create_app({"TESTING": True}), threaded=True)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_port}"
-    server.shutdown()
 
 
 @pytest.fixture
 def game(browser, live_server):
-    """A fresh page on the game (empty session storage), with the shift set to Instant."""
+    """A fresh page on the game in practice mode (no room), with the shift set to Instant."""
     context = browser.new_context(viewport={"width": 1366, "height": 768})
-    context.add_init_script("sessionStorage.setItem('frontdesk:speed', '\"instant\"');")
+    context.add_init_script(
+        "if (!sessionStorage.getItem('frontdesk:player')) {"
+        " sessionStorage.setItem('frontdesk:player', JSON.stringify({ practice: true }));"
+        " sessionStorage.setItem('frontdesk:speed', '\"instant\"'); }"
+    )
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -63,6 +52,7 @@ def test_welcome_lists_levels(game):
     assert game.get_by_text("Cliffside Climbing Wall is an indoor climbing centre").is_visible()
     assert game.get_by_role("button", name="Play").count() == 1  # only Level 1 so far
     assert game.get_by_text("Coming soon").count() == 2
+    assert game.get_by_text("You're practising").is_visible()
 
 
 def test_starting_form_lets_bad_data_in(game):

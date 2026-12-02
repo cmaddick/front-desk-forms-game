@@ -42,6 +42,57 @@ def static_server():
 
 
 @pytest.fixture(scope="session")
+def live_app(tmp_path_factory):
+    """The Flask app with its own empty database, for the browser tests."""
+    from app import create_app
+
+    data_dir = tmp_path_factory.mktemp("data")
+    # Browser tests play a level in a second or two, so the "too fast" check is off here.
+    return create_app({"TESTING": True, "DATABASE": str(data_dir / "frontdesk.sqlite3"), "MIN_LEVEL_TIME_MS": 0})
+
+
+@pytest.fixture
+def make_room(live_app):
+    """Create a room in the live app's database. Returns a function: make_room(levels, mode) -> code."""
+    from app import db as database
+
+    def make(levels=("level1",), mode="best"):
+        connection = database.connect(live_app.config["DATABASE"])
+        try:
+            return database.create_room(connection, list(levels), mode)
+        finally:
+            connection.close()
+
+    return make
+
+
+@pytest.fixture
+def set_room_status(live_app):
+    from app import db as database
+
+    def set_status(code, status):
+        connection = database.connect(live_app.config["DATABASE"])
+        try:
+            database.set_room_status(connection, code, status)
+        finally:
+            connection.close()
+
+    return set_status
+
+
+@pytest.fixture(scope="session")
+def live_server(live_app):
+    """Run the app on a free local port (threaded, so live board streams work)."""
+    from werkzeug.serving import make_server
+
+    server = make_server("127.0.0.1", 0, live_app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture(scope="session")
 def browser():
     """One headless Chromium for the whole run."""
     from playwright.sync_api import sync_playwright

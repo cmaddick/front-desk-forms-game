@@ -6,8 +6,8 @@ from app import create_app
 
 
 @pytest.fixture
-def client():
-    return create_app({"TESTING": True}).test_client()
+def client(tmp_path):
+    return create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.sqlite3")}).test_client()
 
 
 def test_game_page(client):
@@ -41,5 +41,15 @@ def test_health_check(client):
     assert client.get("/healthz").get_json() == {"status": "ok"}
 
 
-def test_debug_mode_is_off_by_default():
-    assert create_app().debug is False
+def test_debug_mode_is_off_by_default(tmp_path):
+    assert create_app({"DATABASE": str(tmp_path / "test.sqlite3")}).debug is False
+
+
+def test_database_uses_wal_mode(tmp_path):
+    from app import db as database
+
+    path = tmp_path / "test.sqlite3"
+    create_app({"DATABASE": str(path)})
+    connection = database.connect(str(path))
+    assert connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    connection.close()
