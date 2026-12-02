@@ -46,9 +46,25 @@ def live_app(tmp_path_factory):
     """The Flask app with its own empty database, for the browser tests."""
     from app import create_app
 
+    from werkzeug.security import generate_password_hash
+
     data_dir = tmp_path_factory.mktemp("data")
-    # Browser tests play a level in a second or two, so the "too fast" check is off here.
-    return create_app({"TESTING": True, "DATABASE": str(data_dir / "frontdesk.sqlite3"), "MIN_LEVEL_TIME_MS": 0})
+    return create_app({
+        "TESTING": True,
+        "DATABASE": str(data_dir / "frontdesk.sqlite3"),
+        "MIN_LEVEL_TIME_MS": 0,  # browser tests play a level in a second or two
+        "ADMIN_PASSWORD_HASH": generate_password_hash(ADMIN_TEST_PASSWORD),
+        # The real cookie settings (Secure, HttpOnly, SameSite=Strict) stay on:
+        # Chromium accepts Secure cookies from http://127.0.0.1.
+    })
+
+
+ADMIN_TEST_PASSWORD = "test password for the dashboard"
+
+
+@pytest.fixture
+def admin_password():
+    return ADMIN_TEST_PASSWORD
 
 
 @pytest.fixture

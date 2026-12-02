@@ -132,6 +132,19 @@ def test_rooms_close_after_24_hours(client, db):
     assert board(client, code)["room"]["status"] == "closed"
 
 
+def test_who_am_i_follows_renames_and_removal(client, db):
+    code = make_room(db)
+    token = join(client, code, "Calm Otter").get_json()["token"]
+    assert client.post("/api/me", json={"token": token}).get_json() == {"nickname": "Calm Otter", "removed": False, "roomCode": code}
+    with db:
+        db.execute("UPDATE players SET nickname = 'Wise Owl'")
+    assert client.post("/api/me", json={"token": token}).get_json()["nickname"] == "Wise Owl"
+    with db:
+        db.execute("UPDATE players SET removed = 1")
+    assert client.post("/api/me", json={"token": token}).get_json()["removed"] is True
+    assert client.post("/api/me", json={"token": "nope"}).status_code == 403
+
+
 # ------------------------------------------------------------------ scores
 
 def test_submit_score_and_attempt_numbers(client, db):
