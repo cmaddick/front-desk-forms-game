@@ -65,9 +65,19 @@ def test_controls_cannot_have_validation_properties(pack, property_name):
 
 def test_form_b_levels_cannot_have_validation(pack):
     broken = copy.deepcopy(pack)
-    broken["levels"][1]["formStyle"] = "formB"
+    level4 = next(level for level in broken["levels"] if level["id"] == "level4")
+    level4["modelAnswer"]["controls"].append({
+        "name": "cmdCheck", "controlType": "CommandButton", "section": "Form Footer",
+        "onClick": {"actions": [{"type": "If", "branches": [{"condition": "IsNull([MemberID])", "actions": []}]}]},
+    })
     problems = scenarios.check_pack(broken)
     assert any("Form B style forms have no validation" in message for message in problems)
+
+
+def test_form_b_levels_need_questions(pack):
+    broken = copy.deepcopy(pack)
+    del broken["levels"][3]["questions"]
+    assert any("questions" in message for message in scenarios.check_pack(broken))
 
 
 def test_names_follow_the_access_conventions(pack):
@@ -76,10 +86,17 @@ def test_names_follow_the_access_conventions(pack):
     for level in pack["levels"]:
         assert re.fullmatch(r"frm[A-Z][A-Za-z0-9]*", level["formName"])
         for control in level["modelAnswer"]["controls"]:
+            source = control.get("controlSource", "")
             if control["controlType"] == "CommandButton":
                 assert control["name"].startswith("cmd")
-            elif control["controlType"] != "Label":
-                assert control["name"] == control["controlSource"]
+            elif control["controlType"] == "Subform":
+                assert control["name"].startswith("sub")
+            elif control["controlType"] == "Label":
+                continue
+            elif source == "" or source.startswith("="):
+                assert control["name"].startswith("txt")  # calculated controls have no field to be named after
+            else:
+                assert control["name"] == source
 
 
 # ------------------------------------------------------------------ expected results, checked independently
@@ -134,7 +151,7 @@ def test_session_queue_expected_results_follow_the_rules(pack, level_index):
 
 
 def test_every_input_level_has_good_and_bad_and_edge_cases(pack):
-    for level in pack["levels"]:
+    for level in [level for level in pack["levels"] if level["formStyle"] == "input"]:
         pool = level["queue"]["pool"]
         assert 10 <= level["queue"]["size"] <= 15
         assert {item["tag"] for item in pool} == {"normal", "erroneous", "extreme"}

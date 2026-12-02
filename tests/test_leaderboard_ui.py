@@ -84,7 +84,7 @@ def test_levels_not_open_in_the_room_cannot_be_played(student, make_room):
     code = make_room(levels=("level2",))
     join_room(student, code)
     assert student.get_by_role("button", name="Play Level").count() == 1  # only level 2 is open
-    assert student.get_by_text("Not open in this room").count() == 2
+    assert student.get_by_text("Not open in this room").count() == 4
 
 
 def test_frozen_room_refuses_scores_and_shows_final_results(student, make_room, set_room_status):
