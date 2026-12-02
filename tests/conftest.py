@@ -109,14 +109,20 @@ def live_server(live_app):
 
 
 @pytest.fixture(scope="session")
-def browser():
-    """One headless Chromium for the whole run."""
+def playwright_session():
+    """Playwright, started once for the whole run (only one can run at a time)."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
-        chromium = playwright.chromium.launch()
-        yield chromium
-        chromium.close()
+        yield playwright
+
+
+@pytest.fixture(scope="session")
+def browser(playwright_session):
+    """One headless Chromium for the whole run."""
+    chromium = playwright_session.chromium.launch()
+    yield chromium
+    chromium.close()
 
 
 @pytest.fixture(scope="session")
