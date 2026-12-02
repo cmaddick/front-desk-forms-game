@@ -2,12 +2,17 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts for BTEC Level 3 IT Unit 2 (Part B, Activity 6): directed input, validation in the submit macro, naming and Data Entry, subforms, and D-function totals. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** first release, milestones 1–7 done. Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16 (the Bonus navigation level is item 7).
+**Status:** version 1.0.0, the first release (SPEC.md milestones 1–7). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
+
+**Branches:** `release` is the production version that the school server runs, and each release has a GitHub release and a tag such as `v1.0.0`. `main` is the development (nightly) branch, where new work lands first. See `docs/releasing.md` and `CHANGELOG.md`.
 
 - `SPEC.md` — the full build specification
 - `CLAUDE.md` — standing instructions for Claude Code sessions working on this repo
-- `docs/course-context.md` — background on the course, exam and teaching conventions
+- `docs/decisions.md` — decisions made while building, and what's still open
+- `docs/development.md` — notes for working on the code and running the tests
+- `docs/releasing.md` — branches, versions and how to make a release
 - `docs/engine.md` — how the game engine works and the formats it uses
+- `docs/course-context.md` — background on the course, exam and teaching conventions
 
 ## What's in the repo
 
@@ -65,11 +70,11 @@ These steps start from a clean Linux server (Ubuntu or Debian) with Docker Engin
 2. **Get the code.**
 
    ```
-   sudo git clone https://github.com/cmaddick/front-desk-forms-game.git /opt/front-desk
+   sudo git clone --branch release https://github.com/cmaddick/front-desk-forms-game.git /opt/front-desk
    cd /opt/front-desk
    ```
 
-   The repository is private, so the server needs read access: add a GitHub deploy key for the server, or use a personal access token with read-only access when git asks for a password.
+   The server follows the `release` branch, which only changes when a new version is released. The repository is private, so the server needs read access: add a GitHub deploy key for the server, or use a personal access token with read-only access when git asks for a password.
 
 3. **Settings.** Copy the example file, then make the password hash and a secret key:
 
@@ -90,7 +95,7 @@ These steps start from a clean Linux server (Ubuntu or Debian) with Docker Engin
    curl http://127.0.0.1:8085/healthz
    ```
 
-   `ps` should show the container as `healthy`, and `curl` should print `{"status":"ok"}`. The app only listens on 127.0.0.1:8085, so nothing outside the server can reach it until nginx is set up.
+   `ps` should show the container as `healthy`, and `curl` should print `{"status":"ok","version":"1.0.0"}` (with the current version). The app only listens on 127.0.0.1:8085, so nothing outside the server can reach it until nginx is set up.
 
 5. **Let's Encrypt certificate.**
 
@@ -123,14 +128,18 @@ These steps start from a clean Linux server (Ubuntu or Debian) with Docker Engin
 
 ### Updating
 
+When a new version is released, read its notes on the repository's GitHub Releases page (or in `CHANGELOG.md`) for anything the server needs first. Then:
+
 ```
 cd /opt/front-desk
+sudo deploy/backup.sh
 sudo git pull
 sudo docker compose up -d --build
 sudo docker compose ps
+curl http://127.0.0.1:8085/healthz
 ```
 
-The data volume is kept. Open leaderboards reconnect by themselves, and students' scores wait in their browsers during the few seconds of the restart.
+`healthz` shows the new version number. The data volume is kept. Open leaderboards reconnect by themselves, and students' scores wait in their browsers during the few seconds of the restart.
 
 ### Restoring from a backup
 

@@ -14,7 +14,9 @@ The engine is the JavaScript in `app/static/js/engine/`. It runs in the students
 | `shift.js` | The temp enters each request into the student's form. `shiftSteps()` is a generator the game animates one step at a time; `runShift()` runs it straight through |
 | `questions.js` | Form B levels (4 and 5): customers ask questions and the temp answers from the subform or calculated controls |
 | `scoring.js` | Judges the shift (70 points) and runs the design checks (30 points) |
-| `levels.js` | `playInputLevel()`: queue, shift and score in one call. `scoreInputLevel()` scores a shift that has already run |
+| `levels.js` | `databaseFromPack()` (pack tables to the engine's database; dates become `Date`s). `playInputLevel()` / `scoreInputLevel()` for Levels 1–3, and `playFormBLevel()` / `scoreFormBLevel()` for Levels 4–5 |
+
+The engine has no DOM code, so it can also be imported in Node for quick checks (see `docs/development.md`).
 
 ## Values
 
@@ -107,5 +109,17 @@ For each question the temp finds the record with `keyField` = `key` on the main 
 
 - Each scored request is worth 70 ÷ (number of scored requests). A right outcome earns its share. A wrong one earns nothing and loses half a share. The total is capped between 0 and 70.
 - Wrong outcomes are `letIn`, `wronglyRejected`, `savedWrong` (saved with the wrong values), `overwritten` (saved and then typed over, usually because GoToRecord New is missing) and `existingChanged` (Data Entry = No let the temp change an old record).
-- Design checks come from the pack's `designChecks` and add up to 30 points per level. Their types are listed in `scoring.js`.
-- `mistakeKeys` (such as `level2:L2-05`) are what the dashboard will count for "18 of 27 let Hours = 5 through".
+- Design checks come from the pack's `designChecks` and add up to 30 points per level. The types, all in `scoring.js`, are:
+  - `controlType`: points per control type for a field.
+  - `comboShowsAndStores`, `controlProperty`, `formProperty`, `controlsNamedAfterFields` and `buttonName`.
+  - `messagesExplainFix` and `goToMatchesCondition`: the submit macro's checks.
+  - `elseCompletesSave`: SaveRecord, then a MessageBox, then GoToRecord New.
+  - `tabOrder`.
+  - `subform`: aspect `source`, `name`, `linkMaster` or `linkChild`.
+  - `calculatedControl`: function, field, domain, and criteria joined with `&`.
+- `mistakeKeys` (such as `level2:L2-05`, `level1:design:type-control` or `level3:existingChanged`) are what the dashboard counts for "18 of 27 let Hours = 5 through". It words them using each queue item's `mistakeLabel` and each design check's `label`.
+
+## Adding a design check or level
+
+- **A new design check type:** add a function to `CHECKS` in `scoring.js`, add the type (and any new properties) to `designCheck` in `scenarios/schema.json`, and test it in `tests/test_engine_scoring.py` or `tests/test_engine_questions.py`.
+- **A new level:** add it to the pack. It needs a `queue` for an input form or `questions` for Form B, plus `startingDesign`, `modelAnswer`, `designChecks` (30 points), `editableProperties`, `tools` and `tips`. Then add its id to `PLAYABLE` in `app/static/js/main.js`. Its model answer must score 100 in the tests.

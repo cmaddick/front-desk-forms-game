@@ -326,4 +326,4 @@ def test_projector_page(client, db):
 
 
 def test_health_check_touches_the_database(client):
-    assert client.get("/healthz").get_json() == {"status": "ok"}
+    assert client.get("/healthz").get_json()["status"] == "ok"
