@@ -20,6 +20,7 @@ Notes for whoever works on this repo next, human or Claude Code. Read `CLAUDE.md
 | Templates and styles | `app/templates/`, `app/static/css/game.css` (one stylesheet, with colour tokens in `:root`) |
 | Command-line helper | `manage.py` |
 | Deployment | `Dockerfile`, `docker-compose.yml`, `gunicorn.conf.py`, `frontdesk.env.example`, `deploy/` |
+| Releases | `.github/workflows/release.yml` and `.github/scripts/release_notes.py` (see `docs/releasing.md`) |
 
 Which levels the game lets you play is the `PLAYABLE` set in `app/static/js/main.js`.
 

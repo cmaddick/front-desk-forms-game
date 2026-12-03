@@ -168,6 +168,9 @@ def test_nginx_example():
     log_format = re.search(r"log_format frontdesk_noip ([^;]+);", config).group(1)
     assert "remote_addr" not in log_format
     assert "proxy_pass http://127.0.0.1:8085;" in config
+    # "http2 on;" stops nginx older than 1.25.1 (such as Ubuntu 22.04's) from starting at all.
+    assert not re.search(r"^\s*http2\s+on\s*;", config, re.M)
+    assert "listen 443 ssl http2;" in config
 
 
 def test_backup_script():

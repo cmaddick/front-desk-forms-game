@@ -2,12 +2,13 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts for BTEC Level 3 IT Unit 2 (Part B, Activity 6): directed input, validation in the submit macro, naming and Data Entry, subforms, and D-function totals. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** version 1.0.0, the first release (SPEC.md milestones 1–7). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
+**Status:** version 1.0.1 (the first release, SPEC.md milestones 1–7, plus fixes). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
 
 **Branches:** `release` is the production version that the school server runs, and each release has a GitHub release and a tag such as `v1.0.0`. `main` is the development (nightly) branch, where new work lands first. See `docs/releasing.md` and `CHANGELOG.md`.
 
 - `SPEC.md` — the full build specification
 - `CLAUDE.md` — standing instructions for Claude Code sessions working on this repo
+- `CONTRIBUTING.md` — how to make a change, report an issue or publish a release
 - `docs/decisions.md` — decisions made while building, and what's still open
 - `docs/development.md` — notes for working on the code and running the tests
 - `docs/releasing.md` — branches, versions and how to make a release

@@ -2,6 +2,23 @@
 
 What changed in each release of Front Desk. Versions are explained in `docs/releasing.md`.
 
+## [Unreleased]
+
+## [1.0.1] - 2026-12-03
+
+### Fixed
+
+- The nginx example (`deploy/nginx-frontdesk.conf`) stopped nginx from starting on Ubuntu 22.04, whose nginx 1.18 doesn't understand `http2 on;`. It now uses `listen 443 ssl http2;`, which works on every version.
+
+### Added
+
+- Releases publish themselves: merging into the `release` branch tags the version and publishes a GitHub release, with notes from this changelog plus the issues fixed since the last release.
+- `CONTRIBUTING.md`: how to report issues, make changes and publish a release.
+
+### On the server
+
+- Nothing to do beyond the usual update. If nginx won't start with `unknown directive "http2"`, replace `listen 443 ssl;`, `listen [::]:443 ssl;` and `http2 on;` in `/etc/nginx/sites-available/frontdesk` with `listen 443 ssl http2;` and `listen [::]:443 ssl http2;`, then run `sudo nginx -t && sudo systemctl reload nginx`.
+
 ## [1.0.0] - 2026-12-02
 
 The first release: everything in SPEC.md's milestones 1–7.

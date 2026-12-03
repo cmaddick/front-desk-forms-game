@@ -10,6 +10,7 @@ Read these before changing anything:
 | `docs/decisions.md` | Decisions made while building, and why. Check it before "fixing" something that looks odd: it may be deliberate. |
 | `docs/development.md` | How to work on this repo: layout, tests, tools, and gotchas found the hard way (Windows, PowerShell, Playwright). |
 | `docs/engine.md` | The game engine and the data formats (form designs, macros, queues, questions, scoring). |
+| `CONTRIBUTING.md` | The short version of the workflow: issues, branches, pull requests, changelog, releases. |
 | `docs/releasing.md` | Branches, versions and how to make a release. |
 | `docs/course-context.md` | The course, the exam and the teacher's conventions. |
 | `README.md` | Running it, deploying it, debugging it (written for the teacher). |
@@ -22,9 +23,11 @@ The teacher who owns this repo teaches the unit and runs the game in lessons. Th
 ## Branches and releases (see docs/releasing.md)
 
 - `main` is the development (nightly) branch. New work goes on a feature branch and reaches `main` by pull request.
-- `release` is the production version: what runs on the school server. Only update it from `main` when the teacher asks for a release. Each release gets a tag (`v1.2.0`) and a GitHub release.
+- `release` is the production version: what runs on the school server. Only update it from `main` when the teacher asks for a release.
+- Merging into `release` publishes a release automatically: the **Release** GitHub Actions workflow tags it (`v1.2.0`) and writes the notes from the CHANGELOG entry and the issues fixed. So every merge into `release` must come with a version bump.
 - Never push to `release`, tag, publish a release, or merge a pull request unless the teacher asks. Don't force-push shared branches.
-- Bump the version in `app/__init__.py` (`__version__`) and add a `CHANGELOG.md` entry as part of each release.
+- Bump the version in `app/__init__.py` (`__version__`) and add a `CHANGELOG.md` entry as part of each release. While working, add notes under `## [Unreleased]` in CHANGELOG.md.
+- Put `Fixes #N` in a pull request's description when it fixes an issue, so the issue closes and shows up in the release notes.
 
 ## Rules that must never be broken
 
