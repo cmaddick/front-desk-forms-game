@@ -8,6 +8,7 @@ A self-hosted web game that teaches Microsoft Access form concepts for BTEC Leve
 
 - `SPEC.md` — the full build specification
 - `CLAUDE.md` — standing instructions for Claude Code sessions working on this repo
+- `CONTRIBUTING.md` — how to make a change, report an issue or publish a release
 - `docs/decisions.md` — decisions made while building, and what's still open
 - `docs/development.md` — notes for working on the code and running the tests
 - `docs/releasing.md` — branches, versions and how to make a release

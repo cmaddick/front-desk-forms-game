@@ -10,6 +10,7 @@ Read these before changing anything:
 | `docs/decisions.md` | Decisions made while building, and why. Check it before "fixing" something that looks odd: it may be deliberate. |
 | `docs/development.md` | How to work on this repo: layout, tests, tools, and gotchas found the hard way (Windows, PowerShell, Playwright). |
 | `docs/engine.md` | The game engine and the data formats (form designs, macros, queues, questions, scoring). |
+| `CONTRIBUTING.md` | The short version of the workflow: issues, branches, pull requests, changelog, releases. |
 | `docs/releasing.md` | Branches, versions and how to make a release. |
 | `docs/course-context.md` | The course, the exam and the teacher's conventions. |
 | `README.md` | Running it, deploying it, debugging it (written for the teacher). |
