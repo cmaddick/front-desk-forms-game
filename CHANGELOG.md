@@ -7,6 +7,7 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 ### Added
 
 - `@claude` in an issue or pull request asks Claude for help, and it replies as `claude[bot]` (see `CONTRIBUTING.md`).
+- **Dark mode and high contrast** (#8): a Theme list in the app bar of the game, the projector's leaderboard and the teacher dashboard, with Light (the default), Dark, High contrast and Match my computer. The choice is remembered on that computer and other open tabs follow it.
 
 ## [1.0.1] - 2026-12-03
 

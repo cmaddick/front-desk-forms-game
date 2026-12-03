@@ -25,6 +25,10 @@ Notes for whoever works on this repo next, human or Claude Code. Read `CLAUDE.md
 
 Which levels the game lets you play is the `PLAYABLE` set in `app/static/js/main.js`.
 
+## Colours and themes
+
+`game.css` has three themes: Light (`:root`), Dark and High contrast (`[data-theme="dark"]` and `[data-theme="contrast"]`). `app/static/js/theme.js` sets `data-theme`. **Never write a fixed colour in a rule:** use a token, or add a new one to `:root` and give it a value in both other themes. Check new text colours for 4.5:1 contrast in every theme. To see a theme quickly, pick it in the Theme list in the app bar; it's kept in `localStorage` as `frontdesk:theme`.
+
 ## Tests
 
 - `pytest` runs everything: about 370 tests, which take 4–16 minutes (the Edge tests and the load test are the slow ones). For quick work, run one file: `pytest tests/test_engine_scoring.py -q`.

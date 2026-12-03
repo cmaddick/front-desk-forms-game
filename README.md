@@ -220,6 +220,10 @@ At `/admin`, after logging in with the admin password:
 
 The login lasts 8 hours. The cookie is HttpOnly, SameSite=Strict and Secure, and login attempts are limited to 5 a minute and 30 an hour.
 
+## Themes
+
+The app bar's **Theme** list has Light (the default), Dark, High contrast and Match my computer. The choice is remembered by that browser, and the board and the dashboard use it too. A dark board can look washed out on some projectors: if so, choose Light on the board.
+
 ## How the leaderboard works
 
 - Each room has an Overall tab and a tab per open level. Higher scores rank first, and time only breaks ties.

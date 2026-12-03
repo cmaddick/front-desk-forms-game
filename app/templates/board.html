@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leaderboard {{ room_code }} – Front Desk</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
   <script type="module" src="{{ url_for('static', filename='js/boardPage.js') }}"></script>
 </head>
@@ -13,6 +14,14 @@
     <span class="app-name">Front Desk</span>
     <span class="crumbs">Join at <strong id="join-address"></strong> with code <strong>{{ room_code }}</strong></span>
     <span class="spacer"></span>
+    <label class="theme-picker">Theme
+      <select id="theme-select">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="contrast">High contrast</option>
+        <option value="system">Match my computer</option>
+      </select>
+    </label>
     <button type="button" id="fullscreen" class="app-bar-button">Full screen</button>
   </header>
   <main id="board" data-room="{{ room_code }}">

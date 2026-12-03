@@ -53,6 +53,117 @@
   color-scheme: light;
 }
 
+/* Themes (docs/decisions.md, "Dark mode and high contrast"). theme.js sets
+   data-theme on <html> from the Theme list in the app bar. Light (above) is the
+   default. Every colour in this file comes from a token, so a theme only has to
+   change the tokens. Text pairs are checked for WCAG AA (4.5:1). */
+
+[data-theme="dark"] {
+  --access: #b23f42;          /* white text on it: 5.6:1 */
+  --access-dark: #8e2f32;
+  --access-ink: #f2a7a9;      /* 8.4:1 on --paper */
+  --access-tint: #43282a;
+  --ink: #e8e6e3;             /* 12.9:1 on --paper */
+  --ink-soft: #b8b5b1;        /* 7.6:1 on --paper */
+  --line: #5c5a58;
+  --line-soft: #403e3c;
+  --paper: #252423;
+  --ribbon: #2f2e2d;
+  --canvas: #1b1a19;
+  --section-bar: #3d3c3b;
+  --focus: #6ea8ff;
+  --good: #72cf8f;            /* 8.6:1 on --paper */
+  --good-tint: #1f3527;
+  --bad: #ff8f85;             /* 6.9:1 on --paper */
+  --bad-tint: #452321;
+  --note: #f2b65e;            /* 8.4:1 on --paper */
+  --note-tint: #3d2e15;
+  --grid-dot: #484644;
+
+  --on-accent: #ffffff;
+  --on-status: #1b1a19;       /* the status colours are light here, so the marks use dark text */
+  --bar-line: rgba(255, 255, 255, 0.7);
+  --bar-hover: rgba(255, 255, 255, 0.15);
+  --info: #86b5ff;
+  --warning: #f2a250;
+  --link: #93bcff;            /* 7.6:1 on --paper */
+  --customer-tint: #263a57;
+  --control-border: #8f8d8b;
+  --control-mark: #a8a6a4;
+  --selected: #f0a040;
+  --hover: #3b3a39;
+  --form-band: #2c2b2a;
+  --macro-block: #2a2928;
+  --greyed: #2b2a29;
+  --disabled-ink: #9d9a97;    /* 5.2:1 on --greyed */
+  --disabled-bg: #2f2e2d;
+  --arrive: #5c4c12;
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --dialog-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+[data-theme="contrast"] {
+  --access: #ffff00;          /* yellow accents with black text on them */
+  --access-dark: #e0e000;
+  --access-ink: #ffff00;
+  --access-tint: #2e2e00;
+  --ink: #ffffff;
+  --ink-soft: #e6e6e6;
+  --line: #ffffff;
+  --line-soft: #a6a6a6;
+  --paper: #000000;
+  --ribbon: #000000;
+  --canvas: #000000;
+  --section-bar: #333333;
+  --focus: #00ffff;
+  --good: #3cff6e;
+  --good-tint: #002b0e;
+  --bad: #ff7a7a;
+  --bad-tint: #330000;
+  --note: #ffbf33;
+  --note-tint: #2e2000;
+  --grid-dot: #4d4d4d;
+
+  --on-accent: #000000;
+  --on-status: #000000;
+  --bar-line: #000000;
+  --bar-hover: rgba(0, 0, 0, 0.15);
+  --info: #66ccff;
+  --warning: #ffbf33;
+  --link: #66ccff;
+  --customer-tint: #002a4d;
+  --control-border: #ffffff;
+  --control-mark: #ffffff;
+  --selected: #ff9f1a;
+  --hover: #333333;
+  --form-band: #141414;
+  --macro-block: #0d0d0d;
+  --greyed: #1a1a1a;
+  --disabled-ink: #bfbfbf;
+  --disabled-bg: #1a1a1a;
+  --arrive: #4d4d00;
+  --backdrop: rgba(0, 0, 0, 0.75);
+
+  --shadow: none;
+  --dialog-shadow: none;
+
+  color-scheme: dark;
+}
+/* With no shadows, cards and dialogs need a border to stand out from the black page. */
+[data-theme="contrast"] :is(.level-card, .bubble, .score-card, .leaderboard, .admin-card, .join-form,
+  .canvas-form, .form-view, .shift-log, .business-brief, .loading, .load-error) { outline: 1px solid var(--line); }
+[data-theme="contrast"] .app-bar { border-bottom: 2px solid var(--line); }
+[data-theme="contrast"] a, [data-theme="contrast"] .app-name { text-decoration: underline; }
+
+/* The Theme list in the app bar */
+.theme-picker { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.theme-picker select { border: 1px solid var(--bar-line); border-radius: var(--radius); background: var(--access); color: var(--on-accent); padding: 2px 6px; }
+.theme-picker select option { background: var(--paper); color: var(--ink); }
+.board-page .theme-picker { font-size: 18px; }
 
 * { box-sizing: border-box; }
 
