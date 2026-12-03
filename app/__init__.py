@@ -29,7 +29,7 @@ from app.extensions import limiter
 from app.scenarios import load_all_packs
 
 # The release version (docs/releasing.md). /healthz reports it.
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 # Strict Content Security Policy (SPEC.md 8): everything from our own origin,
 # no inline scripts, no third-party anything.
