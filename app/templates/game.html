@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Front Desk</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
   <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </head>
@@ -13,6 +14,14 @@
     <a href="/" id="home-link" class="app-name">Front Desk</a>
     <span id="crumbs" class="crumbs"></span>
     <span class="spacer"></span>
+    <label class="theme-picker">Theme
+      <select id="theme-select">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="contrast">High contrast</option>
+        <option value="system">Match my computer</option>
+      </select>
+    </label>
     <span id="player-info" class="player-info"></span>
     <button type="button" id="leaderboard-button" class="app-bar-button" hidden>Leaderboard</button>
   </header>

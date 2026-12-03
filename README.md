@@ -2,7 +2,7 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts for BTEC Level 3 IT Unit 2 (Part B, Activity 6): directed input, validation in the submit macro, naming and Data Entry, subforms, and D-function totals. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** version 1.0.1 (the first release, SPEC.md milestones 1–7, plus fixes). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
+**Status:** version 1.1.0 (SPEC.md milestones 1–7, plus fixes and a dark mode). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
 
 **Branches:** `release` is the production version that the school server runs, and each release has a GitHub release and a tag such as `v1.0.0`. `main` is the development (nightly) branch, where new work lands first. See `docs/releasing.md` and `CHANGELOG.md`.
 
@@ -219,6 +219,10 @@ At `/admin`, after logging in with the admin password:
 - **Most common mistakes:** for example "18 of 27 let Hours = 5 through", from each player's first attempt.
 
 The login lasts 8 hours. The cookie is HttpOnly, SameSite=Strict and Secure, and login attempts are limited to 5 a minute and 30 an hour.
+
+## Themes
+
+The app bar's **Theme** list has Light (the default), Dark, High contrast and Match my computer. The choice is remembered by that browser, and the board and the dashboard use it too. A dark board can look washed out on some projectors: if so, choose Light on the board.
 
 ## How the leaderboard works
 

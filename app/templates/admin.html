@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Teacher dashboard – Front Desk</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
   <script type="module" src="{{ url_for('static', filename='js/admin.js') }}"></script>
 </head>
@@ -14,6 +15,14 @@
     <a href="/admin" id="home-link" class="app-name">Front Desk</a>
     <span class="crumbs">Teacher dashboard</span>
     <span class="spacer"></span>
+    <label class="theme-picker">Theme
+      <select id="theme-select">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="contrast">High contrast</option>
+        <option value="system">Match my computer</option>
+      </select>
+    </label>
     <button type="button" id="logout" class="app-bar-button" hidden>Log out</button>
   </header>
   <main id="admin">
