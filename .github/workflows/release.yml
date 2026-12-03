@@ -1,0 +1,50 @@
+# Publishes a GitHub release whenever something is merged into the release branch.
+#
+# The version comes from __version__ in app/__init__.py, and the notes from that
+# version's CHANGELOG.md entry plus the issues fixed since the last release (see
+# .github/scripts/release_notes.py and docs/releasing.md). If that version has
+# already been released, this fails and nothing is published: bump the version first.
+
+name: Release
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch: # re-run by hand from the Actions tab, for example after a failed run
+
+permissions:
+  contents: write       # create the tag and the release
+  pull-requests: read   # find which pull requests went in
+  issues: read          # and which issues they fixed
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all history and tags, to find the previous release
+          fetch-tags: true
+
+      - name: Write the release notes
+        id: notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_notes.py --repo "$GITHUB_REPOSITORY" --head "$GITHUB_SHA" --out "$RUNNER_TEMP/notes.md" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.notes.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "Front Desk $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"

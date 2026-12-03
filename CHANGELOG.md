@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- Releases publish themselves: merging into the `release` branch tags the version and publishes a GitHub release, with notes from this changelog plus the issues fixed since the last release.
+
 ### Fixed
 
 - The nginx example (`deploy/nginx-frontdesk.conf`) stopped nginx from starting on Ubuntu 22.04, whose nginx 1.18 doesn't understand `http2 on;`. It now uses `listen 443 ssl http2;`, which works on every version.

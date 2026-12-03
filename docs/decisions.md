@@ -18,6 +18,8 @@ These need the teacher, not code:
 
 - **Level 1 starts with an empty Detail section** (only the title and the provided Add member button), with a "Fields to place" checklist. The original start, with every field already a Text Box, confused learners. The checklist reports what's on the form without saying whether it's right.
 - **Branches:** `main` is development (nightly); `release` is production, with tags and GitHub releases. See `docs/releasing.md`.
+- **Releases publish themselves** when something is merged into `release`: a GitHub Actions workflow tags the version from `__version__` and writes the notes from the CHANGELOG entry plus the issues closed by the merged pull requests, grouped by their `bug` / `enhancement` labels. A merge without a version bump fails the workflow rather than releasing over an old tag.
+- **The server's nginx example** uses `listen 443 ssl http2;`, not `http2 on;`: the school VPS runs Ubuntu 22.04 with nginx 1.18.
 
 ## The game and the levels
 
