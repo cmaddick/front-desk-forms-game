@@ -2,6 +2,12 @@
 
 What changed in each release of Front Desk. Versions are explained in `docs/releasing.md`.
 
+## [Unreleased]
+
+### Fixed
+
+- The nginx example (`deploy/nginx-frontdesk.conf`) stopped nginx from starting on Ubuntu 22.04, whose nginx 1.18 doesn't understand `http2 on;`. It now uses `listen 443 ssl http2;`, which works on every version.
+
 ## [1.0.0] - 2026-12-02
 
 The first release: everything in SPEC.md's milestones 1–7.
