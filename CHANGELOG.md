@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- `@claude` in an issue or pull request asks Claude for help, and it replies as `claude[bot]` (see `CONTRIBUTING.md`).
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

@@ -7,6 +7,10 @@ How changes get from an idea to the school server. The details are in `docs/deve
 - Report bugs and ideas as GitHub issues. Label them `bug` or `enhancement`: the release notes group issues by those labels ("Fixed" and "Added and improved").
 - For a bug, say what you did, what you expected and what happened, with the level and browser if it's in the game.
 
+## Asking Claude
+
+Write `@claude` in an issue, a pull request comment or a review, followed by what you want: thoughts on an issue, a review, or a fix. Claude replies as `claude[bot]`, following `CLAUDE.md`. It runs in GitHub Actions (`.github/workflows/claude.yml`), and only people with write access can start it.
+
 ## Making a change
 
 1. **Branch from `main`.** Give the branch a short, clear name, such as `fix-else-if-position` or `dark-mode`.
