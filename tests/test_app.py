@@ -38,7 +38,22 @@ def test_unknown_pack_is_404(client):
 
 
 def test_health_check(client):
-    assert client.get("/healthz").get_json() == {"status": "ok"}
+    from app import __version__
+
+    assert client.get("/healthz").get_json() == {"status": "ok", "version": __version__}
+
+
+def test_version_matches_the_changelog():
+    """Releasing means bumping __version__ and adding a CHANGELOG.md entry together (docs/releasing.md)."""
+    import re
+    from pathlib import Path
+
+    from app import __version__
+
+    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
+    changelog = (Path(__file__).resolve().parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
+    newest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M).group(1)
+    assert newest == __version__
 
 
 def test_debug_mode_is_off_by_default(tmp_path):

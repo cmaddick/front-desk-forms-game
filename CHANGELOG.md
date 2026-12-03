@@ -1,0 +1,49 @@
+# Changelog
+
+What changed in each release of Front Desk. Versions are explained in `docs/releasing.md`.
+
+## [Unreleased]
+
+### Added
+
+- Releases publish themselves: merging into the `release` branch tags the version and publishes a GitHub release, with notes from this changelog plus the issues fixed since the last release.
+
+### Fixed
+
+- The nginx example (`deploy/nginx-frontdesk.conf`) stopped nginx from starting on Ubuntu 22.04, whose nginx 1.18 doesn't understand `http2 on;`. It now uses `listen 443 ssl http2;`, which works on every version.
+
+## [1.0.0] - 2026-12-02
+
+The first release: everything in SPEC.md's milestones 1–7.
+
+### For students
+
+- Five levels with the Cliffside Climbing Wall scenario:
+  1. **Pick the control:** directed input with Combo Boxes, Option Groups and Check Boxes, starting from an empty form with a "Fields to place" checklist.
+  2. **Check it in the macro:** Default Value, Enabled and Locked, and validation in cmdSubmit's macro, using the Macro Builder.
+  3. **Name it, save it, clear it:** naming controls and the button, Data Entry, and finishing the Else branch. Includes the bound-form limitation.
+  4. **Link it:** a Subform/Subreport with Link Master Fields and Link Child Fields.
+  5. **Totals on the main form:** DCount and DSum calculated controls, built in the Expression Builder.
+- An Access-style Design View (ribbon, Add Existing Fields, Property Sheet, wizards, Tab Order) and Form View.
+- The temp's shift (Levels 1–3) or customer questions (Levels 4–5), then a debrief that explains every mistake.
+- Joining a room with a generated nickname, and a live leaderboard with the student's own row highlighted. The game keeps working offline.
+
+### For the teacher
+
+- A dashboard at `/admin`:
+  - create rooms;
+  - freeze, reopen, close and clear them;
+  - rename and remove players, and delete scores;
+  - export CSV;
+  - see the most common mistakes.
+- A projector board at `/board/<code>`.
+
+### For the server
+
+- Docker image and Compose file, Gunicorn, an nginx example, daily backups (14 days kept), and `manage.py` backup, restore and check-packs.
+- Settings: `ADMIN_PASSWORD_HASH`, `SECRET_KEY`, `PUBLIC_ORIGIN`, `DATA_DIR`, `LOG_RETENTION_DAYS`, `DEFAULT_ATTEMPT_MODE`, `SCENARIO`.
+- First install: follow the README's "Deploying on the server".
+
+### Not in this release
+
+- The Bonus navigation level (SPEC.md 16, item 7).

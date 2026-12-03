@@ -118,9 +118,11 @@ def scenario(pack_id):
 
 @game.get("/healthz")
 def health_check():
-    """Used by Docker to see that the app is up."""
+    """Used by Docker to see that the app is up. Also says which version is running."""
+    from app import __version__
+
     database.get_db().execute("SELECT 1")
-    return jsonify(status="ok")
+    return jsonify(status="ok", version=__version__)
 
 
 # ---------------------------------------------------------------- joining
