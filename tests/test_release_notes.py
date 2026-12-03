@@ -80,6 +80,24 @@ def test_notes_have_the_changelog_issues_and_pull_requests():
     assert "https://github.com/owner/repo/compare/v1.0.0...v1.0.1" in notes
 
 
+def test_pull_requests_in_the_release():
+    pulls = [
+        # merged into main inside this release
+        {"number": 9, "title": "Workflow", "baseRefName": "main", "headRefOid": "h9", "mergeCommit": {"oid": "m9"}},
+        # GitHub marked it merged because #9 brought its commits in: its "merge commit" is its own head
+        {"number": 2, "title": "nginx", "baseRefName": "main", "headRefOid": "h2", "mergeCommit": {"oid": "h2"}},
+        # its merge commit is new here, but its work was already in the previous release
+        {"number": 1, "title": "First", "baseRefName": "main", "headRefOid": "h1", "mergeCommit": {"oid": "m1"}},
+        # the main-into-release pull request itself
+        {"number": 10, "title": "Release v1.0.1", "baseRefName": "release", "headRefOid": "m9", "mergeCommit": {"oid": "m10"}},
+        # from an earlier release
+        {"number": 5, "title": "Old", "baseRefName": "main", "headRefOid": "h5", "mergeCommit": {"oid": "m5"}},
+    ]
+    shas = ["m10", "m9", "h9", "h2", "m1"]
+    found = release_notes.pulls_in_release(pulls, shas, "v1.0.0", "release", is_released=lambda sha, _: sha == "h1")
+    assert [pull["number"] for pull in found] == [9, 2]
+
+
 def test_notes_without_issues_or_pull_requests():
     notes = release_notes.format_notes("1.0.0", "First.", [], [], None, "owner/repo")
     assert "Issues closed" not in notes

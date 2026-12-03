@@ -138,14 +138,38 @@ def commits_since(previous, head):
     return run("git", "rev-list", span).split()
 
 
-def pulls_for_commits(repo, shas, release_branch):
-    """The merged pull requests those commits came in with, leaving out the ones into `release` itself."""
-    pulls = {}
-    for sha in shas:
-        for pull in gh_json("api", f"repos/{repo}/commits/{sha}/pulls") or []:
-            if pull.get("merged_at") and pull["base"]["ref"] != release_branch:
-                pulls[pull["number"]] = {"number": pull["number"], "title": pull["title"]}
-    return list(pulls.values())
+def already_released(sha, previous):
+    """True if commit `sha` was already part of the `previous` release."""
+    if not previous:
+        return False
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", sha, previous], capture_output=True)
+    return result.returncode == 0
+
+
+def merged_pulls(repo):
+    """Every merged pull request, newest first."""
+    fields = "number,title,baseRefName,headRefOid,mergeCommit"
+    return gh_json("pr", "list", "--repo", repo, "--state", "merged", "--limit", "1000", "--json", fields) or []
+
+
+def pulls_in_release(pulls, shas, previous, release_branch, is_released=already_released):
+    """The pull requests that went into this release.
+
+    A pull request counts when its merge commit is one of this release's commits
+    (`shas`), it wasn't into `release` itself, and its work wasn't already in the
+    previous release. Matching on the merge commit also catches a pull request
+    that GitHub marked merged because another one brought its commits in.
+    """
+    in_release = set(shas)
+    found = []
+    for pull in pulls:
+        merge = (pull.get("mergeCommit") or {}).get("oid")
+        if merge not in in_release or pull["baseRefName"] == release_branch:
+            continue
+        if is_released(pull["headRefOid"], previous):
+            continue
+        found.append({"number": pull["number"], "title": pull["title"]})
+    return found
 
 
 CLOSING_ISSUES_QUERY = """
@@ -206,7 +230,8 @@ def main(argv=None):
 
     repo = args.repo or gh_json("repo", "view", "--json", "nameWithOwner")["nameWithOwner"]
     previous = previous_tag(tags, version)
-    pulls = pulls_for_commits(repo, commits_since(previous, args.head), args.release_branch)
+    shas = commits_since(previous, args.head)
+    pulls = pulls_in_release(merged_pulls(repo), shas, previous, args.release_branch)
     issues = issues_fixed_by(repo, pulls)
 
     Path(args.out).write_text(format_notes(version, section, issues, pulls, previous, repo), encoding="utf-8")
