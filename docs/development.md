@@ -21,6 +21,7 @@ Notes for whoever works on this repo next, human or Claude Code. Read `CLAUDE.md
 | Command-line helper | `manage.py` |
 | Deployment | `Dockerfile`, `docker-compose.yml`, `gunicorn.conf.py`, `frontdesk.env.example`, `deploy/` |
 | Releases | `.github/workflows/release.yml` and `.github/scripts/release_notes.py` (see `docs/releasing.md`) |
+| `@claude` in issues and PRs | `.github/workflows/claude.yml` (needs the `CLAUDE_CODE_OAUTH_TOKEN` secret) |
 
 Which levels the game lets you play is the `PLAYABLE` set in `app/static/js/main.js`.
 
