@@ -20,6 +20,13 @@ These need the teacher, not code:
 - **Branches:** `main` is development (nightly); `release` is production, with tags and GitHub releases. See `docs/releasing.md`.
 - **Releases publish themselves** when something is merged into `release`: a GitHub Actions workflow tags the version from `__version__` and writes the notes from the CHANGELOG entry plus the issues closed by the merged pull requests, grouped by their `bug` / `enhancement` labels. A merge without a version bump fails the workflow rather than releasing over an old tag.
 - **The server's nginx example** uses `listen 443 ssl http2;`, not `http2 on;`: the school VPS runs Ubuntu 22.04 with nginx 1.18.
+- **Dark mode and high contrast** (issue #8). A Theme list in the app bar of the game, the board and the dashboard offers Light, Dark, High contrast and Match my computer.
+  - **Light is the default**, even on a computer set to dark, so a classroom's screens look the same for demos. Match my computer follows `prefers-color-scheme`, and `prefers-contrast: more` picks High contrast.
+  - **The choice is kept in `localStorage`** (`frontdesk:theme`), so it lasts between lessons. It identifies nobody and never reaches the server, so it isn't data under SPEC.md 8. Other open tabs follow a change straight away.
+  - **Everything goes dark**, including Design View, Form View and datasheets, not just the frame around them as in Office's dark theme. This helps students with light sensitivity, at the cost of looking less like the Access they see in the exam.
+  - **The board follows the setting** too. If a dark board looks washed out on a projector, choose Light on the board.
+  - **How it works:** `app/static/js/theme.js` is a classic script in `<head>`, before the stylesheet, so there's no white flash. It isn't inline, so the CSP is unchanged. Every colour in `game.css` is a token in `:root`, and each theme (`[data-theme="dark"]`, `[data-theme="contrast"]`) only overrides tokens. `--access-ink` is Access red for text (headings), separate from `--access-dark` for fills, because the dark theme needs a light red for text. In Dark and High contrast the status colours are light, so `--on-status` (text on the round marks) is dark there.
+  - **Contrast:** every text and background pair actually used passes WCAG AA (4.5:1) in all three themes, apart from disabled text in Light (4.47:1), which was already like that and is exempt.
 
 ## The game and the levels
 
