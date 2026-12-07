@@ -103,9 +103,9 @@ export function renderDebrief(root, {
       h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, formLocked ? '◀ View your form' : '◀ Back to Design View'),
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
       onLeaderboard ? h('button', { type: 'button', class: 'button', onclick: onLeaderboard }, 'Leaderboard') : null,
-      resultsDownload,
       h('button', { type: 'button', class: 'button', disabled: !onNextLevel, onclick: onNextLevel, attrs: { title: onNextLevel ? null : nextLevelNote } }, 'Next level ▶'),
-      !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
+      !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null,
+      resultsDownload),
     scoreStatus,
     formLocked ? h('p', { class: 'notice locked-note' }, '✓ Full marks! Your form for this level is now locked, so it can\'t be changed. You can still look at it in Design View and run more shifts.') : null,
 
