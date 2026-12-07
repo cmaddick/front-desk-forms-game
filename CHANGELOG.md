@@ -23,6 +23,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 - The database gets three new columns (`trait1`, `trait2`, `trait3` on `scores`) by itself when the app starts. Nothing to do beyond the usual update. Scores sent before the update count as nothing shown towards the estimate.
 
+### Fixed
+
+- **Add Else and Add Else If in the Macro Builder now match Access** (#7). They were the wrong way round: Add Else now comes first and Add Else If second, at the lower right of the If block. As in Access, they only show on the If block you've selected (click in it, or Tab into it).
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

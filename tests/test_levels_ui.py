@@ -141,6 +141,55 @@ def test_syntax_errors_are_flagged_in_the_builder(game):
     expect(condition).to_have_attribute("aria-invalid", "true")
 
 
+def test_if_block_links_match_access(game):
+    """As in Access (issue #7): Add Else comes before Add Else If, and the links
+    only show on the selected If block (the innermost one when they're nested)."""
+    open_level(game, 2)
+    select_control(game, "cmdSubmit")
+    game.get_by_role("button", name="Open the builder for On Click").click()
+    b = builder(game)
+    outer = b.locator(".mb-if").first
+    outer_links = outer.locator(":scope > .mb-if-links")
+
+    # Level 2's macro already has an Else, so only Add Else If is offered.
+    expect(outer_links.get_by_role("button")).to_have_text(["Add Else If"])
+    expect(outer_links).to_have_css("opacity", "0")  # nothing selected yet
+    b.get_by_label("If condition").click()
+    expect(outer_links).to_have_css("opacity", "1")
+
+    # Without an Else, both links show: Add Else on the left, Add Else If on the right.
+    b.get_by_role("button", name="Delete Else").click()
+    expect(outer_links.get_by_role("button")).to_have_text(["Add Else", "Add Else If"])
+    else_box, else_if_box = (outer_links.get_by_role("button", name=n, exact=True).bounding_box()
+                             for n in ("Add Else", "Add Else If"))
+    assert else_box["x"] < else_if_box["x"]
+
+    # A nested If takes the selection: only its own links show.
+    add_action(game, 0, "If")  # the cursor moves to the new If's condition
+    inner_links = outer.locator(".mb-if .mb-if-links")
+    expect(inner_links).to_have_css("opacity", "1")
+    expect(outer_links).to_have_css("opacity", "0")
+
+    # Clicking where the hidden Add Else sits, on an unselected block, only
+    # selects the block: it doesn't add an Else.
+    expect(inner_links).to_have_css("pointer-events", "auto")
+    expect(outer_links).to_have_css("pointer-events", "none")
+    hidden_else = outer_links.get_by_role("button", name="Add Else", exact=True).bounding_box()
+    game.mouse.click(hidden_else["x"] + hidden_else["width"] / 2, hidden_else["y"] + hidden_else["height"] / 2)
+    expect(b.get_by_role("button", name="Delete Else")).to_have_count(0)
+    expect(outer_links).to_have_css("opacity", "1")
+    expect(inner_links).to_have_css("opacity", "0")
+
+    # Tabbing onto a hidden link selects its block, so the link shows. Shift+Tab
+    # from the Add New Action list after the If reaches its links while hidden.
+    b.locator(".mb-canvas > .mb-list > .mb-add").focus()  # outside every If
+    expect(outer_links).to_have_css("opacity", "0")
+    game.keyboard.press("Shift+Tab")
+    expect(outer_links.get_by_role("button", name="Add Else If")).to_be_focused()
+    expect(outer_links).to_have_css("opacity", "1")
+    expect(inner_links).to_have_css("opacity", "0")
+
+
 def test_closing_the_builder_asks_about_unsaved_changes(game):
     open_level(game, 2)
     select_control(game, "cmdSubmit")
