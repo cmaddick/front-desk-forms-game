@@ -11,17 +11,16 @@ Security (SPEC.md 8):
   changes behind the teacher's back.
 """
 
-import csv
-import io
 import sqlite3
 from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import Blueprint, Response, current_app, jsonify, render_template, request, session
+from flask import Blueprint, current_app, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash
 
 from app import db as database
 from app import nicknames
+from app.csv_files import csv_download
 from app.extensions import limiter
 
 admin = Blueprint("admin", __name__)
@@ -261,25 +260,15 @@ def change_room(code):
     return jsonify(room=room_json(database.get_room(db, room["code"])))
 
 
-def safe_csv(value):
-    """Stop a spreadsheet treating a cell as a formula."""
-    text = str(value)
-    return f"'{text}" if text[:1] in ("=", "+", "-", "@") else text
-
-
 @admin.get("/api/admin/rooms/<code>/export.csv")
 @admin_required
 def export_csv(code):
-    """The room's results as CSV: nickname, level, score, time. Nothing else is stored to export."""
+    """The room's results as CSV: nickname, level, score, time (the score that counts for each level)."""
     db = database.get_db()
     room = find_room(db, code)
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["nickname", "level", "score", "time_seconds"])
-    for row in database.counted_score_rows(db, room["id"], room["attempt_mode"]):
-        writer.writerow([safe_csv(row["nickname"]), row["level"], row["score"], round(row["time_ms"] / 1000)])
-    filename = f"frontdesk-{room['code']}.csv"
-    return Response(output.getvalue(), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    rows = [[row["nickname"], row["level"], row["score"], round(row["time_ms"] / 1000)]
+            for row in database.counted_score_rows(db, room["id"], room["attempt_mode"])]
+    return csv_download(["nickname", "level", "score", "time_seconds"], rows, f"frontdesk-{room['code']}.csv")
 
 
 # ---------------------------------------------------------------- moderation
