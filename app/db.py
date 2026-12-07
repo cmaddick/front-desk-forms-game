@@ -1,7 +1,8 @@
 """All the SQL in one place (SPEC.md 9.3).
 
 The database is one SQLite file in DATA_DIR. It holds only what SPEC.md 8
-allows: room codes, nicknames, scores, times, attempt numbers and timestamps.
+allows: room codes, nicknames, scores (with the points shown for each exam
+trait), times, attempt numbers and timestamps.
 Each player also has a token hash: a random value that lets their browser
 submit scores, which says nothing about who they are.
 
@@ -47,7 +48,10 @@ CREATE TABLE IF NOT EXISTS scores (
     score       INTEGER NOT NULL,
     time_ms     INTEGER NOT NULL,
     attempt     INTEGER NOT NULL,
-    created_at  TEXT NOT NULL
+    created_at  TEXT NOT NULL,
+    trait1      INTEGER,                         -- points shown for each Activity 6 trait
+    trait2      INTEGER,                         -- (exam-style estimate, SPEC.md 4.7);
+    trait3      INTEGER                          -- NULL for scores sent before version 1.2
 );
 CREATE INDEX IF NOT EXISTS scores_by_player_level ON scores (player_id, level);
 
@@ -94,12 +98,29 @@ def close_db(exception=None):
         connection.close()
 
 
+# Columns added after the first release, and how to add them to an older database.
+ADDED_COLUMNS = [
+    ("scores", "trait1", "INTEGER"),
+    ("scores", "trait2", "INTEGER"),
+    ("scores", "trait3", "INTEGER"),
+]
+
+
+def add_missing_columns(connection):
+    """Bring a database made by an older version up to date. Existing rows get NULL."""
+    for table, column, column_type in ADDED_COLUMNS:
+        existing = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {column_type}")
+
+
 def init_db(path):
     """Create the tables if they aren't there. WAL mode lets board streams read while scores are written."""
     connection = connect(path)
     with connection:
         connection.execute("PRAGMA journal_mode = WAL")
         connection.executescript(SCHEMA)
+        add_missing_columns(connection)
     connection.close()
 
 
@@ -255,8 +276,11 @@ def attempts_so_far(db, player_id, level):
     return row["n"]
 
 
-def add_score(db, player, level, score, time_ms, mistake_keys):
+def add_score(db, player, level, score, time_ms, mistake_keys, traits=None):
     """Save one level result. Returns the attempt number.
+
+    traits is {1: points, 2: points, 3: points} for the exam-style estimate, or
+    None if the game didn't send it.
 
     Mistakes are counted from each player's first attempt at a level only, so the
     teacher's summary reads as "18 of 27 players let Hours = 5 through".
@@ -264,8 +288,9 @@ def add_score(db, player, level, score, time_ms, mistake_keys):
     attempt = attempts_so_far(db, player["id"], level) + 1
     with db:
         db.execute(
-            "INSERT INTO scores (player_id, level, score, time_ms, attempt, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (player["id"], level, score, time_ms, attempt, to_text(now())),
+            "INSERT INTO scores (player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (player["id"], level, score, time_ms, attempt, to_text(now()), *trait_values(traits)),
         )
         if attempt == 1:
             for key in mistake_keys:
@@ -278,9 +303,20 @@ def add_score(db, player, level, score, time_ms, mistake_keys):
     return attempt
 
 
+def trait_values(traits):
+    """(trait1, trait2, trait3) for the scores table."""
+    traits = traits or {}
+    return tuple(traits.get(trait) for trait in (1, 2, 3))
+
+
+def traits_from_row(row):
+    """{1: points, 2: points, 3: points} from a score row. NULL (an old score) counts as 0."""
+    return {trait: row[f"trait{trait}"] or 0 for trait in (1, 2, 3)}
+
+
 def counted_scores(db, room_id, attempt_mode):
     """See counted_score_rows. Returns plain dicts without score ids."""
-    return [{key: row[key] for key in ("nickname", "level", "score", "time_ms")}
+    return [{key: row[key] for key in ("nickname", "level", "score", "time_ms", "traits")}
             for row in counted_score_rows(db, room_id, attempt_mode)]
 
 
@@ -289,12 +325,14 @@ def counted_score_rows(db, room_id, attempt_mode):
 
     Best attempt mode: the highest score (a faster time breaks a tie).
     First attempt only: attempt 1.
+    Each row has a traits dict for the exam-style estimate.
     """
     order = "s.attempt ASC" if attempt_mode == "first" else "s.score DESC, s.time_ms ASC, s.id ASC"
     rows = db.execute(
         f"""
-        SELECT score_id, player_id, nickname, level, score, time_ms FROM (
+        SELECT score_id, player_id, nickname, level, score, time_ms, trait1, trait2, trait3 FROM (
             SELECT s.id AS score_id, p.id AS player_id, p.nickname, s.level, s.score, s.time_ms,
+                   s.trait1, s.trait2, s.trait3,
                    ROW_NUMBER() OVER (PARTITION BY s.player_id, s.level ORDER BY {order}) AS pick
             FROM scores s JOIN players p ON p.id = s.player_id
             WHERE p.room_id = ? AND p.removed = 0
@@ -303,7 +341,7 @@ def counted_score_rows(db, room_id, attempt_mode):
         """,
         (room_id,),
     )
-    return [dict(row) for row in rows]
+    return [{**dict(row), "traits": traits_from_row(row)} for row in rows]
 
 
 # ---------------------------------------------------------------- the teacher's dashboard

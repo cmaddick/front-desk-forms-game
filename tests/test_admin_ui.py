@@ -73,6 +73,8 @@ def test_teacher_runs_a_room(teacher, student):
     expect(teacher.get_by_role("heading", name="Scores (1)")).to_be_visible()
     expect(teacher.locator(".mistake-list").first).to_contain_text("1 of 1")
     expect(teacher.locator(".leaderboard")).to_contain_text(nickname)
+    expect(players.locator("thead")).to_contain_text("Exam / 14")
+    expect(players.locator("tbody tr").first).to_contain_text("0, Band 0")  # the empty starting form shows nothing yet
 
     # Export the results.
     with teacher.expect_download() as download_info:
@@ -80,7 +82,8 @@ def test_teacher_runs_a_room(teacher, student):
     download = download_info.value
     assert download.suggested_filename == f"frontdesk-{code}.csv"
     content = open(download.path(), encoding="utf-8").read()
-    assert content.startswith("nickname,level,score,time_seconds")
+    assert content.startswith("nickname,level,score,time_seconds,trait1_interface")
+    assert f"{nickname},overall," in content
     assert nickname in content
 
     # Rename the player: the student's own board follows.

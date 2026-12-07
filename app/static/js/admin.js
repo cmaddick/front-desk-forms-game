@@ -261,16 +261,24 @@ function drawPlayers(holder, detail, refresh) {
     counted.set(`${score.playerId}:${score.level}`, score.score);
   }
   const levels = detail.room.openLevels;
+  // Each player's points and exam-style Activity 6 estimate (SPEC.md 4.7).
+  const estimates = new Map((detail.estimates ?? []).map((e) => [e.nickname, e]));
+  const traitBands = (estimate) => (estimate?.traits ?? []).map((t) => `${t.name}: Band ${t.band}`).join(', ');
   replaceChildren(holder,
     h('h2', { id: 'players-heading' }, `Players (${detail.players.length})`),
-    detail.players.length === 0 ? h('p', { class: 'empty' }, `Nobody has joined yet. Students go to this site and type ${detail.room.code}.`) : h('table', { class: 'admin-table' },
+    detail.players.length === 0 ? null : h('p', { class: 'note' },
+      `Exam: an exam-style Activity 6 estimate out of ${detail.estimateMax ?? 14} and its band, from the scores that count on the open levels. Levels not played count as nothing shown. Hover over it to see each trait's band. The CSV export has the details.`),
+    detail.players.length === 0 ? h('p', { class: 'empty' }, `Nobody has joined yet. Students go to this site and type ${detail.room.code}.`) : h('div', { class: 'admin-scroll' }, h('table', { class: 'admin-table' },
       h('thead', {}, h('tr', {},
         h('th', { scope: 'col' }, 'Nickname'),
         levels.map((level) => h('th', { scope: 'col' }, levelName(level))),
+        h('th', { scope: 'col' }, `Exam / ${detail.estimateMax ?? 14}`),
         h('th', { scope: 'col' }, ''))),
       h('tbody', {}, detail.players.map((player) => h('tr', {},
         h('td', {}, player.nickname),
         levels.map((level) => h('td', {}, String(counted.get(`${player.id}:${level}`) ?? '–'))),
+        h('td', { class: 'nowrap', attrs: { title: traitBands(estimates.get(player.nickname)) || null } },
+          `${estimates.get(player.nickname)?.mark ?? 0}, Band ${estimates.get(player.nickname)?.band ?? 0}`),
         h('td', { class: 'row-actions' },
           h('button', { type: 'button', class: 'button small', onclick: () => renamePlayer(player, detail.room.code, refresh), attrs: { 'aria-label': `Rename ${player.nickname}` } }, 'Rename'),
           h('button', {
@@ -282,7 +290,7 @@ function drawPlayers(holder, detail, refresh) {
               await report(await adminApi('DELETE', `/api/admin/players/${player.id}`));
               refresh();
             },
-          }, 'Remove')))))));
+          }, 'Remove'))))))));
 }
 
 function drawScores(holder, detail, refresh) {

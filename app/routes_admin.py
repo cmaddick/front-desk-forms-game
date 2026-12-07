@@ -21,6 +21,7 @@ from flask import Blueprint, Response, current_app, jsonify, render_template, re
 from werkzeug.security import check_password_hash
 
 from app import db as database
+from app import exam_marks
 from app import nicknames
 from app.extensions import limiter
 
@@ -138,6 +139,38 @@ def mistake_summary(db, room):
     return summary
 
 
+def open_levels(room):
+    """The pack's levels that are open in this room, in the pack's order."""
+    return [level for level in scenario_pack()["levels"] if level["id"] in room["open_levels"]]
+
+
+def player_estimates(db, room, counted):
+    """Each player's total points and Activity 6 estimate (SPEC.md 4.7), in nickname order.
+
+    counted: the room's counted score rows. Only open levels count, as on the board.
+    """
+    levels = open_levels(room)
+    players = {p["nickname"]: {"points": 0, "evidence": {}} for p in database.room_players(db, room["id"])}
+    for row in counted:
+        player = players.get(row["nickname"])
+        if player is None or row["level"] not in room["open_levels"]:
+            continue
+        player["points"] += row["score"]
+        player["evidence"][row["level"]] = row["traits"]
+    estimates = []
+    for nickname, player in players.items():
+        estimate = exam_marks.estimate(levels, player["evidence"])
+        estimates.append({
+            "nickname": nickname,
+            "points": player["points"],
+            "levelsPlayed": len(player["evidence"]),
+            "mark": estimate["mark"],
+            "band": estimate["band"],
+            "traits": estimate["traits"],
+        })
+    return estimates
+
+
 def room_json(room):
     return {
         "code": room["code"],
@@ -219,7 +252,8 @@ def room_detail(code):
     """Everything the dashboard shows for one room."""
     db = database.get_db()
     room = find_room(db, code)
-    counted = {row["score_id"] for row in database.counted_score_rows(db, room["id"], room["attempt_mode"])}
+    counted_rows = database.counted_score_rows(db, room["id"], room["attempt_mode"])
+    counted = {row["score_id"] for row in counted_rows}
     scores = database.room_scores(db, room["id"])
     return jsonify(
         room=room_json(room),
@@ -229,6 +263,8 @@ def room_detail(code):
             "timeMs": s["time_ms"], "attempt": s["attempt"], "createdAt": s["created_at"], "counts": s["id"] in counted,
         } for s in scores],
         mistakes=mistake_summary(db, room),
+        estimates=player_estimates(db, room, counted_rows),
+        estimateMax=exam_marks.ACTIVITY_MAX,
     )
 
 
@@ -270,14 +306,29 @@ def safe_csv(value):
 @admin.get("/api/admin/rooms/<code>/export.csv")
 @admin_required
 def export_csv(code):
-    """The room's results as CSV: nickname, level, score, time. Nothing else is stored to export."""
+    """The room's results as CSV.
+
+    One row per player and level: nickname, level, score, time and the points
+    shown for each exam trait. Then one "overall" row per player with their
+    total points and Activity 6 estimate (out of 14) and band. Nothing else is
+    stored to export.
+    """
     db = database.get_db()
     room = find_room(db, code)
+    counted = database.counted_score_rows(db, room["id"], room["attempt_mode"])
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["nickname", "level", "score", "time_seconds"])
-    for row in database.counted_score_rows(db, room["id"], room["attempt_mode"]):
-        writer.writerow([safe_csv(row["nickname"]), row["level"], row["score"], round(row["time_ms"] / 1000)])
+    writer.writerow(["nickname", "level", "score", "time_seconds", "trait1_interface",
+                     "trait2_criteria_calculations", "trait3_validation_automation",
+                     "activity6_estimate_out_of_14", "activity6_band"])
+    for row in counted:
+        traits = row["traits"]
+        writer.writerow([safe_csv(row["nickname"]), row["level"], row["score"], round(row["time_ms"] / 1000),
+                         traits[1], traits[2], traits[3], "", ""])
+    for player in player_estimates(db, room, counted):
+        shown = {t["trait"]: t["earned"] for t in player["traits"]}
+        writer.writerow([safe_csv(player["nickname"]), "overall", player["points"], "",
+                         shown.get(1, ""), shown.get(2, ""), shown.get(3, ""), player["mark"], player["band"]])
     filename = f"frontdesk-{room['code']}.csv"
     return Response(output.getvalue(), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 

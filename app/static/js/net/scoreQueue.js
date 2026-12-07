@@ -42,6 +42,7 @@ export function submitScore(token, result) {
       score: result.score,
       timeMs: Math.max(0, Math.round(result.timeMs ?? 0)),
       mistakeKeys: result.mistakeKeys ?? [],
+      traits: result.traits ?? {}, // points shown for each exam trait (SPEC.md 4.7)
     },
   };
   setPending([...pending(), entry]);

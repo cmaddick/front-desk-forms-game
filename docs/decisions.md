@@ -51,6 +51,14 @@ These need the teacher, not code:
 - **Scores under 15 seconds are refused** as not plausible (`MIN_LEVEL_TIME_MS`).
 - **Mistake counts** ("18 of 27 let Hours = 5 through") come from each player's first attempt at a level. Deleting a score doesn't change them.
 - **First-attempt-only rooms** still save later attempts but don't count them, and the student is told so.
+- **Exam-style estimate (issue #5, confirmed by the teacher 7 December 2026).** Each level keeps its points out of 100 for the leaderboard, and an Activity 6 estimate out of 14 with bands is shown next to them (SPEC.md 4.7). The teacher chose points plus the estimate (not marks out of 14 only), positive marking for the estimate, all three (points, estimate and band) on the leaderboard, and paraphrased descriptors with no Pearson documents in the repo.
+  - **The points keep their penalty.** The teacher's answer was "keep the advice of positive marking". The estimate is marked positively. The points score still takes half a share off for each wrong outcome, because without it an empty Level 2 macro (which lets everything in) would score well and the starting designs would no longer "score badly". If the teacher wants positive marking in the points too, set `WRONG_PENALTY` to 0 in `scoring.js` and update the tests that expect the penalty.
+  - **Trait tags.** Directed input, defaults, disabled and locked IDs, Tab Order and naming are trait 1 (interface). The Level 1 Combo Box showing TypeName but storing the ID is trait 3, because the guidance accepts lookups as validation. Level 1's customers are trait 1, Levels 2 and 3's are trait 3, and Levels 4 and 5 (customers and checks) are trait 2, apart from naming the subform control (trait 1).
+  - **Unplayed levels count as nothing shown**, so the top band needs every open level. Traits a room's open levels can't show at all are left out rather than counted as zero, so a Levels 1–3 lesson isn't capped by trait 2.
+  - **Equal weight per trait**, because the exam judges best fit across traits rather than adding up points. Trait 4 (functionality) is the overall mark.
+  - **Scores sent by version 1.1** (queued offline during the upgrade) have no trait marks. The server still accepts them, and they count as nothing shown towards the estimate.
+  - **Trait 1 is only partly covered.** Titles, label wording, asterisks on required fields, widths and disabled calculated controls need new Design View support and level changes, so they're in issue #17 (a sub-issue of #5), to settle with the teacher.
+  - **In the game,** the estimate comes from the best result on each level in that browser tab. The leaderboard works it out on the server from the counted scores, so in a first-attempt-only room the two can differ.
 
 ## Server, privacy and security
 

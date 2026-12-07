@@ -14,6 +14,7 @@ The engine is the JavaScript in `app/static/js/engine/`. It runs in the students
 | `shift.js` | The temp enters each request into the student's form. `shiftSteps()` is a generator the game animates one step at a time; `runShift()` runs it straight through |
 | `questions.js` | Form B levels (4 and 5): customers ask questions and the temp answers from the subform or calculated controls |
 | `scoring.js` | Judges the shift (70 points) and runs the design checks (30 points) |
+| `examMarks.js` | The exam-style Activity 6 estimate: evidence for each trait, bands and the mark out of 14 (SPEC.md 4.7). `app/exam_marks.py` does the same sums on the server |
 | `levels.js` | `databaseFromPack()` (pack tables to the engine's database; dates become `Date`s). `playInputLevel()` / `scoreInputLevel()` for Levels 1–3, and `playFormBLevel()` / `scoreFormBLevel()` for Levels 4–5 |
 
 The engine has no DOM code, so it can also be imported in Node for quick checks (see `docs/development.md`).
@@ -117,9 +118,11 @@ For each question the temp finds the record with `keyField` = `key` on the main 
   - `tabOrder`.
   - `subform`: aspect `source`, `name`, `linkMaster` or `linkChild`.
   - `calculatedControl`: function, field, domain, and criteria joined with `&`.
+- Every design check, and each level's `queue` or `questions`, has a `trait` (1 Interface, 2 Criteria and calculations, 3 Validation and automation) for the exam-style estimate.
+- A level result's `traits` is `{ 1: points, 2: points, 3: points }`: the evidence it shows for each trait, marked positively. The customers' share is `dataQuality.positivePoints` (right answers only, with no penalty), and the design checks add their `earned` points to their own trait. `estimateActivity6(levels, evidenceByLevel)` turns those into `{ mark, band, max: 14, traits }`. If you change it, change `app/exam_marks.py` too: `tests/test_exam_marks.py` checks they agree.
 - `mistakeKeys` (such as `level2:L2-05`, `level1:design:type-control` or `level3:existingChanged`) are what the dashboard counts for "18 of 27 let Hours = 5 through". It words them using each queue item's `mistakeLabel` and each design check's `label`.
 
 ## Adding a design check or level
 
-- **A new design check type:** add a function to `CHECKS` in `scoring.js`, add the type (and any new properties) to `designCheck` in `scenarios/schema.json`, and test it in `tests/test_engine_scoring.py` or `tests/test_engine_questions.py`.
-- **A new level:** add it to the pack. It needs a `queue` for an input form or `questions` for Form B, plus `startingDesign`, `modelAnswer`, `designChecks` (30 points), `editableProperties`, `tools` and `tips`. Then add its id to `PLAYABLE` in `app/static/js/main.js`. Its model answer must score 100 in the tests.
+- **A new design check type:** add a function to `CHECKS` in `scoring.js`, add the type (and any new properties) to `designCheck` in `scenarios/schema.json`, and test it in `tests/test_engine_scoring.py` or `tests/test_engine_questions.py`. Give each check in the pack a `trait`.
+- **A new level:** add it to the pack. It needs a `queue` for an input form or `questions` for Form B, (each with a `trait`) plus `startingDesign`, `modelAnswer`, `designChecks` (30 points, each with a `trait`), `editableProperties`, `tools` and `tips`. Then add its id to `PLAYABLE` in `app/static/js/main.js`. Its model answer must score 100 in the tests.
