@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- The whole test suite runs on GitHub for every pull request into `main` or `release`, and again before each release: if any test fails, the release isn't published.
+
 ### Changed
 
 - **A level's form locks once it scores 100** (#6). After a perfect shift, Design View becomes read-only: the student can still select controls, read the Property Sheet and macros, try the form in Form View and run more shifts, but can't add, move, delete or change anything, and Reset form is turned off. The debrief and the level list say the form is locked. The lock lasts as long as the browser tab, like the saved form and best score.
