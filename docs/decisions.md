@@ -61,8 +61,9 @@ These need the teacher, not code:
   - **Trait tags.** Directed input, defaults, disabled and locked IDs, Tab Order and naming are trait 1 (interface). The Level 1 Combo Box showing TypeName but storing the ID is trait 3, because the guidance accepts lookups as validation. Level 1's customers are trait 1, Levels 2 and 3's are trait 3, and Levels 4 and 5 (customers and checks) are trait 2, apart from naming the subform control (trait 1).
   - **Unplayed levels count as nothing shown**, so the top band needs every open level. Traits a room's open levels can't show at all are left out rather than counted as zero, so a Levels 1–3 lesson isn't capped by trait 2.
   - **Equal weight per trait**, because the exam judges best fit across traits rather than adding up points. Trait 4 (functionality) is the overall mark.
-  - **Scores sent by version 1.1** (queued offline during the upgrade) have no trait marks. The server still accepts them, and they count as nothing shown towards the estimate.
+  - **Scores sent by version 1.2 or earlier** (queued offline during the upgrade) have no trait marks. The server still accepts them, and they count as nothing shown towards the estimate.
   - **Trait 1 is only partly covered.** Titles, label wording, asterisks on required fields, widths and disabled calculated controls need new Design View support and level changes, so they're in issue #17 (a sub-issue of #5), to settle with the teacher.
+  - **The dashboard's player list** has short level headings (L1, L2 and so on, with the full name for screen readers and on hover) and keeps each nickname on one line, so the list fits beside the live board at 1366 × 768 without scrolling sideways, even with a scroll bar. The scroll bar's space is always kept, so the columns don't jump when a room grows.
   - **In the game,** the estimate comes from the best result on each level in that browser tab. The leaderboard works it out on the server from the counted scores, so in a first-attempt-only room the two can differ.
 
 ## Server, privacy and security

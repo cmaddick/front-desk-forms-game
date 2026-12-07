@@ -622,7 +622,15 @@ td.cell-bad { font-weight: 700; color: var(--bad); text-decoration: underline wa
 .admin-table tr.counts td { background: var(--good-tint); }
 .counts-tag { color: var(--good); font-size: 13px; }
 .admin-scroll { max-height: 420px; overflow: auto; }
-.row-actions { display: flex; gap: 6px; }
+/* A cell, not a flex box, so the row's border lines up; the buttons stay on one line. */
+.row-actions { white-space: nowrap; }
+.row-actions .button + .button { margin-left: 6px; }
+/* The player list sits beside the board: it must fit at 1366 × 768 even with a scroll bar. */
+.players-table td:not(:first-child):not(.row-actions) { font-variant-numeric: tabular-nums; }
+.players-table .row-actions { text-align: right; }
+.admin-scroll { scrollbar-gutter: stable; }
+/* Read by screen readers but not shown. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .room-code-cell { font-weight: 700; letter-spacing: 1px; }
 .room-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; }
 .room-header h1 { margin: 0; }
