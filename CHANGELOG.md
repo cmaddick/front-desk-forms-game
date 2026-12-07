@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Fixed
+
+- **Add Else and Add Else If in the Macro Builder now match Access** (#7). They were the wrong way round: Add Else now comes first and Add Else If second, at the lower right of the If block. As in Access, they only show on the If block you've selected (click in it, or Tab into it).
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
