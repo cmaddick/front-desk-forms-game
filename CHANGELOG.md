@@ -11,6 +11,12 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
   - The Overall tab of the leaderboard shows each player's estimate and band next to their points. The ranking still uses points.
   - The dashboard's player list shows each player's estimate. The CSV export adds the points for each trait and an `overall` row per player with their estimate and band.
   - Each design check and each level's customers are tagged with a `trait` in the scenario pack, so the teacher can change what counts towards which trait without code.
+- **More interface checks for Trait 1** (#17), each with a "New in this level" tip:
+  - Level 1 starts without a title. Students add one in the Form Header and reword the Labels Access captions with field names (DateOfBirth becomes Date of birth).
+  - Level 3 starts with the Form Wizard's full-width boxes for SessionID and Hours. Students resize them and put an asterisk (*) in the Labels of the fields the submit macro checks with IsNull. A "* required" note gets a "Nice touch" in the debrief, with no extra points.
+  - Level 5 checks that both calculated controls have Enabled set to No.
+  - The points are rebalanced so each level's design checks still add up to 30.
+  - Adding a Label from the keyboard puts it in the Form Header when that's empty, so keyboard users can add a title too.
 
 ### On the server
 
