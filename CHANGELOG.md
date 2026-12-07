@@ -6,6 +6,7 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ### Added
 
+- **Select several controls at once in Design View** (#3), as in Access. Shift+click or Ctrl+click adds a control to the selection or takes it out, dragging a box on an empty part of a section selects every control the box touches, and Ctrl+A selects them all. Dragging, the resize handle, the arrow keys (Shift + arrow keys to resize) and Delete then act on the whole selection. Attached labels move with their controls. The Property Sheet shows "Multiple selection".
 - **Exam-style marks** (#5): alongside the points, the game estimates a mark out of 14 for Activity 6 (Interface and functionality), in the exam's bands, using positive marking (SPEC.md 4.7).
   - The debrief shows what the level gives evidence for under each trait (Interface; Criteria and calculations; Validation and automation), its band and what's still to show, plus the overall estimate. The level list shows the estimate too.
   - The Overall tab of the leaderboard shows each player's estimate and band next to their points. The ranking still uses points.
