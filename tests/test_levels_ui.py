@@ -170,8 +170,22 @@ def test_if_block_links_match_access(game):
     expect(inner_links).to_have_css("opacity", "1")
     expect(outer_links).to_have_css("opacity", "0")
 
-    # Tabbing onto a hidden link selects its block, so the link shows.
-    outer_links.get_by_role("button", name="Add Else If").focus()
+    # Clicking where the hidden Add Else sits, on an unselected block, only
+    # selects the block: it doesn't add an Else.
+    expect(inner_links).to_have_css("pointer-events", "auto")
+    expect(outer_links).to_have_css("pointer-events", "none")
+    hidden_else = outer_links.get_by_role("button", name="Add Else", exact=True).bounding_box()
+    game.mouse.click(hidden_else["x"] + hidden_else["width"] / 2, hidden_else["y"] + hidden_else["height"] / 2)
+    expect(b.get_by_role("button", name="Delete Else")).to_have_count(0)
+    expect(outer_links).to_have_css("opacity", "1")
+    expect(inner_links).to_have_css("opacity", "0")
+
+    # Tabbing onto a hidden link selects its block, so the link shows. Shift+Tab
+    # from the Add New Action list after the If reaches its links while hidden.
+    b.locator(".mb-canvas > .mb-list > .mb-add").focus()  # outside every If
+    expect(outer_links).to_have_css("opacity", "0")
+    game.keyboard.press("Shift+Tab")
+    expect(outer_links.get_by_role("button", name="Add Else If")).to_be_focused()
     expect(outer_links).to_have_css("opacity", "1")
     expect(inner_links).to_have_css("opacity", "0")
 
