@@ -39,10 +39,11 @@ def join(client, code, nickname="Swift Kestrel"):
     return client.post(f"/api/rooms/{code}/join", json={"nickname": nickname})
 
 
-def submit(client, token, level="level1", score=80, time_ms=120_000, mistakes=None):
-    return client.post("/api/scores", json={
-        "token": token, "level": level, "score": score, "timeMs": time_ms, "mistakeKeys": mistakes or [],
-    })
+def submit(client, token, level="level1", score=80, time_ms=120_000, mistakes=None, traits=None):
+    body = {"token": token, "level": level, "score": score, "timeMs": time_ms, "mistakeKeys": mistakes or []}
+    if traits is not None:
+        body["traits"] = traits
+    return client.post("/api/scores", json=body)
 
 
 def board(client, code):
@@ -170,6 +171,11 @@ def test_submit_score_and_attempt_numbers(client, db):
     ({"mistakeKeys": ["level2:L2-05"]}, 400, "mistakes"),
     ({"mistakeKeys": ["level1:<script>"]}, 400, "mistakes"),
     ({"mistakeKeys": [f"level1:k{i}" for i in range(61)]}, 400, "mistakes"),
+    ({"traits": [1, 2, 3]}, 400, "exam-style marks"),
+    ({"traits": {"4": 10}}, 400, "exam-style marks"),
+    ({"traits": {"1": "50"}}, 400, "whole number"),
+    ({"traits": {"1": 97}}, 422, "outside the allowed range"),  # Level 1 can show at most 96 for trait 1
+    ({"traits": {"2": 1}}, 422, "outside the allowed range"),   # Level 1 shows nothing for trait 2
 ])
 def test_bad_scores_are_refused(client, db, change, status, words):
     code = make_room(db)
@@ -265,7 +271,7 @@ def test_board_ranks_best_attempts_with_time_breaking_ties(client, db):
         (1, "Bold Wren", 90), (1, "Keen Hare", 90), (3, "Calm Otter", 90),
     ]
     overall = board(client, code)["overall"]
-    assert overall[-1] == {"rank": 4, "nickname": "Wise Owl", "score": 0, "timeMs": None}
+    assert overall[-1] == {"rank": 4, "nickname": "Wise Owl", "score": 0, "timeMs": None, "estimate": 0, "band": 0}
 
 
 def test_overall_adds_up_levels(client, db):
@@ -273,7 +279,41 @@ def test_overall_adds_up_levels(client, db):
     token = join(client, code).get_json()["token"]
     submit(client, token, level="level1", score=70, time_ms=100_000)
     submit(client, token, level="level2", score=50, time_ms=200_000)
-    assert board(client, code)["overall"] == [{"rank": 1, "nickname": "Swift Kestrel", "score": 120, "timeMs": 300_000}]
+    assert board(client, code)["overall"] == [
+        {"rank": 1, "nickname": "Swift Kestrel", "score": 120, "timeMs": 300_000, "estimate": 0, "band": 0}]
+
+
+def test_trait_marks_are_stored_with_the_score(client, db):
+    code = make_room(db)
+    token = join(client, code).get_json()["token"]
+    assert submit(client, token, score=90, traits={"1": 90, "3": 4}).status_code == 201
+    row = db.execute("SELECT score, trait1, trait2, trait3 FROM scores").fetchone()
+    assert tuple(row) == (90, 90, 0, 4)
+
+
+def test_scores_without_trait_marks_still_go_in(client, db):
+    """A score queued offline by the previous version of the game has no traits."""
+    code = make_room(db)
+    token = join(client, code).get_json()["token"]
+    assert submit(client, token).status_code == 201
+    assert tuple(db.execute("SELECT trait1, trait2, trait3 FROM scores").fetchone()) == (None, None, None)
+
+
+def test_overall_tab_shows_the_activity6_estimate(client, db):
+    code = make_room(db, levels=["level1", "level2"])
+    tokens = {name: join(client, code, name).get_json()["token"] for name in ["Calm Otter", "Bold Wren"]}
+    # Full marks on both levels: Level 1 shows 96 for trait 1 and 4 for trait 3; Level 2 shows 16 and 84.
+    submit(client, tokens["Calm Otter"], level="level1", score=100, traits={"1": 96, "3": 4})
+    submit(client, tokens["Calm Otter"], level="level2", score=100, traits={"1": 16, "3": 84})
+    # Level 1 only: all of trait 1's Level 1 evidence, but nothing from Level 2 yet.
+    submit(client, tokens["Bold Wren"], level="level1", score=100, traits={"1": 96, "3": 4})
+    data = board(client, code)
+    assert data["estimateMax"] == 14
+    overall = {row["nickname"]: row for row in data["overall"]}
+    assert (overall["Calm Otter"]["estimate"], overall["Calm Otter"]["band"]) == (14, 4)
+    # trait 1: 96 / 112, trait 3: 4 / 88. Average 0.45, so 6 out of 14: Band 2.
+    assert (overall["Bold Wren"]["estimate"], overall["Bold Wren"]["band"]) == (6, 2)
+    assert "estimate" not in data["byLevel"]["level1"][0]  # level tabs show points only
 
 
 def test_first_attempt_only_rooms(client, db):

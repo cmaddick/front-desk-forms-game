@@ -14,6 +14,7 @@ import time
 from flask import Blueprint, Response, current_app, jsonify, render_template, request
 
 from app import db as database
+from app import exam_marks
 from app import nicknames
 from app.csv_files import csv_download, file_name_part
 from app.extensions import limiter
@@ -81,6 +82,21 @@ def whole_number(value, name, low, high):
     if not low <= value <= high:
         raise BadRequest(f"{name} is outside the allowed range.", 422)
     return value
+
+
+def check_traits(value, level):
+    """The points shown for each exam trait: {"1": n, "2": n, "3": n}.
+
+    Optional, so a score queued by an older version of the game still goes in
+    (it then shows nothing towards the estimate). Each value must be a whole
+    number no bigger than the level can show for that trait.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, dict) or not set(value) <= {"1", "2", "3"}:
+        raise BadRequest("The exam-style marks weren't understood.")
+    maxima = exam_marks.level_trait_max(level)
+    return {trait: whole_number(value.get(str(trait), 0), "A trait mark", 0, maxima[trait]) for trait in exam_marks.TRAITS}
 
 
 def score_rate_key():
@@ -219,7 +235,7 @@ def export_my_results():
 @game.post("/api/scores")
 @limiter.limit(config_limit("RATE_SCORES"), key_func=score_rate_key)
 def submit_score():
-    """Submit one level result: token, level, score, timeMs and mistakeKeys."""
+    """Submit one level result: token, level, score, timeMs, mistakeKeys and traits."""
     data = json_body()
     db = database.get_db()
 
@@ -232,8 +248,8 @@ def submit_score():
     room = find_room(db, player["room_code"], must_be_open=True)
 
     level = data.get("level")
-    level_ids = [level["id"] for level in scenario_pack()["levels"]]
-    if level not in level_ids:
+    levels = {level["id"]: level for level in scenario_pack()["levels"]}
+    if level not in levels:
         raise BadRequest("That level doesn't exist.")
     if level not in room["open_levels"]:
         raise BadRequest("That level isn't open in this room.", 409)
@@ -250,7 +266,9 @@ def submit_score():
     if not all(isinstance(key, str) and key_pattern.match(key) for key in mistake_keys):
         raise BadRequest("The list of mistakes wasn't understood.")
 
-    attempt = database.add_score(db, player, level, score, time_ms, sorted(set(mistake_keys)))
+    traits = check_traits(data.get("traits"), levels[level])
+
+    attempt = database.add_score(db, player, level, score, time_ms, sorted(set(mistake_keys)), traits)
     counts = room["attempt_mode"] == "best" or attempt == 1
     return jsonify(attempt=attempt, counts=counts), 201
 

@@ -6,6 +6,7 @@ import {
   judgeShift, scoreDataQuality, checkDesign, scoreDesign, collectMistakeKeys, scoreQuestions,
 } from './scoring.js';
 import { runQuestions, judgeQuestions } from './questions.js';
+import { levelEvidence } from './examMarks.js';
 import { todayDate, makeDate } from './values.js';
 
 /**
@@ -45,7 +46,7 @@ export function scoreInputLevel(level, design, database, queueItems, shift, { to
   const dataQuality = scoreDataQuality(verdicts);
   const designResults = checkDesign(level, design);
   const designScore = scoreDesign(designResults);
-  return {
+  const result = {
     levelId: level.id,
     score: dataQuality.points + designScore.points,
     maxScore: dataQuality.max + designScore.max,
@@ -60,6 +61,8 @@ export function scoreInputLevel(level, design, database, queueItems, shift, { to
     formProblems: shift.formProblems,
     timeMs,
   };
+  result.traits = levelEvidence(level, result); // evidence for the exam-style estimate
+  return result;
 }
 
 /**
@@ -71,7 +74,7 @@ export function scoreFormBLevel(level, design, items, run, { timeMs = null } = {
   const dataQuality = scoreQuestions(verdicts);
   const designResults = checkDesign(level, design);
   const designScore = scoreDesign(designResults);
-  return {
+  const result = {
     levelId: level.id,
     score: dataQuality.points + designScore.points,
     maxScore: dataQuality.max + designScore.max,
@@ -86,6 +89,8 @@ export function scoreFormBLevel(level, design, items, run, { timeMs = null } = {
     formProblems: [],
     timeMs,
   };
+  result.traits = levelEvidence(level, result); // evidence for the exam-style estimate
+  return result;
 }
 
 /** Play a Form B level straight through. options: { today, seed, items, timeMs } */

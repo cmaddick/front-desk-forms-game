@@ -1320,6 +1320,7 @@
         ]
       },
       "queue": {
+        "trait": 1,
         "size": 10,
         "pool": [
           {
@@ -1988,6 +1989,7 @@
           "type": "controlType",
           "field": "MembershipTypeID",
           "points": 10,
+          "trait": 1,
           "accepted": {
             "ComboBox": 10,
             "OptionGroup": 6,
@@ -2002,6 +2004,7 @@
           "type": "comboShowsAndStores",
           "field": "MembershipTypeID",
           "points": 4,
+          "trait": 3,
           "rowSource": "tblMembershipType",
           "boundField": "MembershipTypeID",
           "displayField": "TypeName",
@@ -2012,6 +2015,7 @@
           "type": "controlType",
           "field": "Inducted",
           "points": 8,
+          "trait": 1,
           "accepted": {
             "CheckBox": 8,
             "OptionGroup": 3,
@@ -2026,6 +2030,7 @@
           "type": "controlType",
           "field": "FirstName",
           "points": 2,
+          "trait": 1,
           "accepted": {
             "TextBox": 2
           },
@@ -2036,6 +2041,7 @@
           "type": "controlType",
           "field": "Surname",
           "points": 2,
+          "trait": 1,
           "accepted": {
             "TextBox": 2
           },
@@ -2046,6 +2052,7 @@
           "type": "controlType",
           "field": "DateOfBirth",
           "points": 2,
+          "trait": 1,
           "accepted": {
             "TextBox": 2
           },
@@ -2056,6 +2063,7 @@
           "type": "controlType",
           "field": "Mobile",
           "points": 2,
+          "trait": 1,
           "accepted": {
             "TextBox": 2
           },
@@ -2635,6 +2643,7 @@
         ]
       },
       "queue": {
+        "trait": 3,
         "size": 12,
         "pool": [
           {
@@ -3228,6 +3237,7 @@
           "property": "defaultValue",
           "equals": "=Date()",
           "points": 6,
+          "trait": 1,
           "label": "SessionDate defaults to today",
           "hint": "Set SessionDate's Default Value to =Date() (Property Sheet, Data tab)."
         },
@@ -3238,6 +3248,7 @@
           "property": "enabled",
           "equals": false,
           "points": 3,
+          "trait": 1,
           "label": "SessionID is not enabled",
           "hint": "SessionID is filled in by Access. Set Enabled to No so nobody can click into it."
         },
@@ -3248,6 +3259,7 @@
           "property": "locked",
           "equals": true,
           "points": 3,
+          "trait": 1,
           "label": "SessionID is locked",
           "hint": "Set SessionID's Locked property to Yes as well."
         },
@@ -3255,12 +3267,14 @@
           "id": "messages",
           "type": "messagesExplainFix",
           "points": 8,
+          "trait": 3,
           "label": "Error messages say how to fix the problem"
         },
         {
           "id": "goto",
           "type": "goToMatchesCondition",
           "points": 6,
+          "trait": 3,
           "label": "Each check moves to the right control"
         },
         {
@@ -3275,6 +3289,7 @@
             "cmdSubmit"
           ],
           "points": 4,
+          "trait": 1,
           "label": "Tab Order runs top to bottom"
         }
       ],
@@ -3849,6 +3864,7 @@
         ]
       },
       "queue": {
+        "trait": 3,
         "size": 13,
         "pool": [
           {
@@ -4471,6 +4487,7 @@
             "Paid"
           ],
           "points": 8,
+          "trait": 1,
           "label": "Controls are named after their fields"
         },
         {
@@ -4478,6 +4495,7 @@
           "type": "buttonName",
           "expected": "cmdSubmit",
           "points": 4,
+          "trait": 1,
           "label": "The submit button is named cmdSubmit"
         },
         {
@@ -4486,6 +4504,7 @@
           "property": "dataEntry",
           "equals": true,
           "points": 4,
+          "trait": 3,
           "label": "Data Entry is set to Yes",
           "hint": "Set the form's Data Entry property to Yes so it opens on a new, blank record."
         },
@@ -4493,18 +4512,21 @@
           "id": "else",
           "type": "elseCompletesSave",
           "points": 8,
+          "trait": 3,
           "label": "The Else branch saves, confirms and clears"
         },
         {
           "id": "messages",
           "type": "messagesExplainFix",
           "points": 3,
+          "trait": 3,
           "label": "Error messages say how to fix the problem"
         },
         {
           "id": "goto",
           "type": "goToMatchesCondition",
           "points": 3,
+          "trait": 3,
           "label": "Each check moves to the right control"
         }
       ],
@@ -4805,6 +4827,7 @@
         "Subform"
       ],
       "questions": {
+        "trait": 2,
         "size": 10,
         "childTable": "tblSession",
         "keyField": "MemberID",
@@ -4962,6 +4985,7 @@
           "aspect": "source",
           "expected": "tblSession",
           "points": 8,
+          "trait": 2,
           "label": "The subform shows tblSession"
         },
         {
@@ -4970,6 +4994,7 @@
           "aspect": "name",
           "expected": "subSessions",
           "points": 4,
+          "trait": 1,
           "label": "The subform control is named subSessions"
         },
         {
@@ -4978,6 +5003,7 @@
           "aspect": "linkMaster",
           "expected": "MemberID",
           "points": 9,
+          "trait": 2,
           "label": "Link Master Fields is MemberID"
         },
         {
@@ -4986,6 +5012,7 @@
           "aspect": "linkChild",
           "expected": "MemberID",
           "points": 9,
+          "trait": 2,
           "label": "Link Child Fields is MemberID"
         }
       ]
@@ -5362,6 +5389,7 @@
         "Label"
       ],
       "questions": {
+        "trait": 2,
         "size": 10,
         "childTable": "tblSession",
         "keyField": "MemberID",
@@ -5511,6 +5539,7 @@
           "domain": "tblSession",
           "joins": "MemberID",
           "points": 15,
+          "trait": 2,
           "label": "txtSessionCount counts this member's sessions with DCount"
         },
         {
@@ -5522,6 +5551,7 @@
           "domain": "tblSession",
           "joins": "MemberID",
           "points": 15,
+          "trait": 2,
           "label": "txtTotalHours adds up this member's hours with DSum"
         }
       ]

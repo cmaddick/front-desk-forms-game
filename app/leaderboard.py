@@ -3,9 +3,13 @@
 One board per room: an Overall tab and a tab per level. Higher scores rank
 first; time only breaks ties, so speed never outweighs accuracy. Players with
 the same score and time share a rank (1, 2, 2, 4).
+
+The Overall tab also shows each player's exam-style Activity 6 estimate (a mark
+out of 14 and its band, SPEC.md 4.7). It never changes the ranking.
 """
 
 from app import db as database
+from app import exam_marks
 
 
 def rank(entries):
@@ -23,8 +27,20 @@ def rank(entries):
 
 
 def public(entry):
-    """Only what the board shows: rank, nickname, score and time."""
-    return {"rank": entry["rank"], "nickname": entry["nickname"], "score": entry["score"], "timeMs": entry["time_ms"]}
+    """Only what the board shows: rank, nickname, score and time (and on the Overall tab, the estimate)."""
+    shown = {"rank": entry["rank"], "nickname": entry["nickname"], "score": entry["score"], "timeMs": entry["time_ms"]}
+    if "estimate" in entry:
+        shown["estimate"] = entry["estimate"]["mark"]
+        shown["band"] = entry["estimate"]["band"]
+    return shown
+
+
+def player_estimates(counted, levels):
+    """Each player's Activity 6 estimate from their counted scores: {nickname: estimate}."""
+    evidence = {}
+    for row in counted:
+        evidence.setdefault(row["nickname"], {})[row["level"]] = row["traits"]
+    return {nickname: exam_marks.estimate(levels, by_level) for nickname, by_level in evidence.items()}
 
 
 def build_board(db, room, levels):
@@ -49,6 +65,11 @@ def build_board(db, room, levels):
         total["score"] += row["score"]
         total["time_ms"] = (total["time_ms"] or 0) + row["time_ms"]
 
+    estimates = player_estimates(counted, shown_levels)
+    nothing_yet = exam_marks.estimate(shown_levels, {})
+    for nickname, total in totals.items():
+        total["estimate"] = estimates.get(nickname, nothing_yet)
+
     return {
         "room": {
             "code": room["code"],
@@ -56,6 +77,7 @@ def build_board(db, room, levels):
             "attemptMode": room["attempt_mode"],
             "openLevels": room["open_levels"],
         },
+        "estimateMax": exam_marks.ACTIVITY_MAX,
         "levels": [{"id": level["id"], "number": level["number"], "title": level["title"]} for level in shown_levels],
         "overall": [public(entry) for entry in rank(list(totals.values()))],
         "byLevel": by_level,
