@@ -28,6 +28,7 @@ export function openMacroBuilder({ formName, control, messageOptions = [] }) {
   const original = JSON.stringify(fromEditable(macro));
   let saved = null;
   let pendingFocus = null; // focus key to put the cursor on after redrawing
+  let selectedIf = null; // key of the selected If block (see showSelection)
 
   return panelDialog(`${formName} : ${control.name} : On Click`, (close) => {
     const canvas = h('div', { class: 'mb-canvas mb-editable' });
@@ -60,7 +61,26 @@ export function openMacroBuilder({ formName, control, messageOptions = [] }) {
       const key = pendingFocus ?? active;
       pendingFocus = null;
       if (key) canvas.querySelector(`[data-focus-key="${CSS.escape(key)}"]`)?.focus();
+      showSelection();
     }
+
+    // The selected If block: the innermost one the student last clicked in
+    // or moved the cursor into. Only that block shows Add Else and Add Else If,
+    // as in Access. The links are hidden with opacity, not removed, so they
+    // stay in the Tab order: tabbing onto one selects its block and shows it.
+    function selectFrom(event) {
+      selectedIf = event.target.closest('.mb-if')?.dataset.ifKey ?? null;
+      showSelection();
+    }
+
+    function showSelection() {
+      canvas.querySelectorAll('.mb-if').forEach((block) => {
+        block.classList.toggle('mb-selected', block.dataset.ifKey === selectedIf);
+      });
+    }
+
+    canvas.addEventListener('focusin', selectFrom);
+    canvas.addEventListener('pointerdown', selectFrom);
 
     // ------------------------------------------------------------ blocks
 
@@ -202,17 +222,20 @@ export function openMacroBuilder({ formName, control, messageOptions = [] }) {
           }, '✕')),
         h('div', { class: 'mb-indent' }, actionList([...here, 'else'], action.elseActions)));
       }
+      // As in Access, Add Else comes before Add Else If at the lower right of
+      // the block, and both only show while the block is selected (see
+      // showSelection). Once there's an Else, only Add Else If is left.
       parts.push(h('div', { class: 'mb-if-links' },
+        action.elseActions ? null : h('button', {
+          type: 'button', class: 'link-button', dataset: { focusKey: `${pathKey(here)}:addElse` },
+          onclick: () => { addElse(action); pendingFocus = `${pathKey([...here, 'else'])}:add`; redraw(); },
+        }, 'Add Else'),
         h('button', {
           type: 'button', class: 'link-button', dataset: { focusKey: `${pathKey(here)}:addElseIf` },
           onclick: () => { addElseIf(action); pendingFocus = `${pathKey(here)}:branch${action.branches.length - 1}`; redraw(); },
-        }, 'Add Else If'),
-        action.elseActions ? null : h('button', {
-          type: 'button', class: 'link-button',
-          onclick: () => { addElse(action); pendingFocus = `${pathKey([...here, 'else'])}:add`; redraw(); },
-        }, 'Add Else')),
+        }, 'Add Else If')),
       h('div', { class: 'mb-if-line' }, h('span', { class: 'mb-keyword' }, 'End If')));
-      return h('div', { class: 'mb-if', attrs: { role: 'group', 'aria-label': 'If block' } }, parts);
+      return h('div', { class: 'mb-if', dataset: { ifKey: pathKey(here) }, attrs: { role: 'group', 'aria-label': 'If block' } }, parts);
     }
 
     redraw();
@@ -220,7 +243,7 @@ export function openMacroBuilder({ formName, control, messageOptions = [] }) {
       h('div', { class: 'mb-toolbar' },
         h('button', { type: 'button', class: 'button primary', onclick: save }, 'Save'),
         h('button', { type: 'button', class: 'button', onclick: closeBuilder }, 'Close'),
-        h('span', { class: 'note' }, 'Use Add New Action to add If blocks and actions. Each If block has Add Else If and Add Else.')),
+        h('span', { class: 'note' }, 'Use Add New Action to add If blocks and actions. Select an If block to see Add Else and Add Else If at its lower right.')),
       canvas);
   }, { className: 'macro-dialog macro-builder-dialog' }).then(() => saved);
 }
