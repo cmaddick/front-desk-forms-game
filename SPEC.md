@@ -268,7 +268,7 @@ front-desk-forms-game/
 
 - `rooms`: id, code, created_at, expires_at, status (open, frozen, closed), attempt_mode, open_levels
 - `players`: id, room_id, nickname, created_at, removed
-- `scores`: id, player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3 (points shown for each exam trait; added in 1.2, and an older database gets them at start-up)
+- `scores`: id, player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3 (points shown for each exam trait; added in 1.3, and an older database gets them at start-up)
 - `mistakes`: room_id, level, mistake_key, count (for the dashboard summary)
 
 Turn on WAL mode so reads from the leaderboard streams don't block score writes.

@@ -44,7 +44,7 @@ def test_only_the_data_in_spec_section_8_is_stored(tmp_path):
 
 
 def test_an_older_database_gets_the_new_columns(tmp_path):
-    """A database made by version 1.1 (no trait columns) is brought up to date at start-up."""
+    """A database made by version 1.2 or earlier (no trait columns) is brought up to date at start-up."""
     path = tmp_path / "old.sqlite3"
     connection = sqlite3.connect(path)
     connection.executescript(database.SCHEMA.split("CREATE TABLE IF NOT EXISTS scores")[0])  # rooms and players
