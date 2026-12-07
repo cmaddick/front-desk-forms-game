@@ -318,6 +318,16 @@ def test_level3_required_fields_follow_the_macro(play):
     """)
     assert check_result(result, "required-marked")["passed"]  # SessionDate isn't checked with IsNull now
 
+    # Not IsNull([Hours]) means "Hours has a value", so it doesn't make Hours required.
+    result = play("level3", mutate="""
+        submitIf().branches[2].condition = 'Not IsNull([Hours]) And ([Hours]<1 Or [Hours]>4)';
+        find('lblHours').caption = 'Hours';
+        find('lblMemberID').caption = 'Member';
+    """)
+    check = check_result(result, "required-marked")
+    assert "checks MemberID and SessionDate with IsNull" in check["explanation"]
+    assert "Label for MemberID, such as “Member *”." in check["explanation"]
+
     result = play("level3", mutate="submitIf().branches = [];")
     assert "doesn't check any control with IsNull" in check_result(result, "required-marked")["explanation"]
 

@@ -120,7 +120,7 @@ For each question the temp finds the record with `keyField` = `key` on the main 
   - `calculatedControl`: function, field, domain, and criteria joined with `&`.
   - `formTitle`: a Label in the Form Header whose Caption isn't empty, the form's name or the Label's own name.
   - `labelCaptions`: for each field in `fields`, the attached Label's Caption isn't just the field name (ignoring case and a trailing colon).
-  - `requiredMarked`: every control the submit macro tests with IsNull (or `Is Null`) has `*` in its attached Label's Caption. A Label with `*` and "required" adds a `bonus` line ("Nice touch") to the result, which the debrief shows; it earns no points.
+  - `requiredMarked`: every control the submit macro tests with IsNull (or `Is Null`, but not `Not IsNull(...)`, which means the opposite) has `*` in its attached Label's Caption. A Label with `*` and "required" adds a `bonus` line ("Nice touch") to the result, which the debrief shows; it earns no points.
   - `controlWidth`: `widths` gives each field a `{ "min", "max" }` in pixels (37.8 to a centimetre), and the control bound to it must be inside that range.
   - Checks that look at several things (`controlsNamedAfterFields`, `labelCaptions`, `requiredMarked`, `controlWidth`, `elseCompletesSave`, `calculatedControl`) give partial points.
 - Every design check, and each level's `queue` or `questions`, has a `trait` (1 Interface, 2 Criteria and calculations, 3 Validation and automation) for the exam-style estimate.

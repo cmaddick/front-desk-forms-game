@@ -243,8 +243,11 @@ const quoted = (text) => `“${text}”`;
 function isNullTargets(design) {
   const names = [];
   const add = (name) => { if (!names.some((n) => sameName(n, name))) names.push(name); };
+  const isNullTest = (node) => (node?.type === 'call' && node.key === 'isnull') || (node?.type === 'isNull' && !node.negated);
   const visit = (node) => {
     if (!node) return;
+    // Not IsNull([X]) means the opposite: X has a value, so it doesn't make X required.
+    if (node.type === 'not' && isNullTest(node.operand)) return;
     if (node.type === 'call' && node.key === 'isnull') collectReferences(node.args[0]).forEach(add);
     if (node.type === 'isNull' && !node.negated) collectReferences(node.operand).forEach(add);
     for (const child of [node.left, node.right, node.operand, ...(node.args ?? [])]) visit(child);
@@ -468,10 +471,14 @@ const CHECKS = {
     const required = isNullTargets(design);
     if (required.length === 0) return failCheck('The submit macro doesn\'t check any control with IsNull yet, so there are no required fields to mark.');
     const unmarked = [];
+    let example = 'Hours *';
     for (const name of required) {
       const control = findControl(design, name);
       const label = control ? attachedLabel(design, control.name) : null;
-      if (!label || !String(label.caption ?? '').includes('*')) unmarked.push(control ? control.name : name);
+      if (!label || !String(label.caption ?? '').includes('*')) {
+        if (unmarked.length === 0 && captionText(label)) example = `${captionText(label)} *`;
+        unmarked.push(control ? control.name : name);
+      }
     }
     const note = (design.controls ?? []).find((control) => control.controlType === 'Label'
       && String(control.caption ?? '').includes('*') && /required/i.test(control.caption ?? ''));
@@ -481,7 +488,7 @@ const CHECKS = {
     return {
       fraction,
       bonus,
-      explanation: `The macro checks ${listNames(required)} with IsNull, so they must be filled in. Add an asterisk (*) to the Caption of the Label for ${listNames(unmarked)}, such as “Hours *”.`,
+      explanation: `The macro checks ${listNames(required)} with IsNull, so they must be filled in. Add an asterisk (*) to the Caption of the Label for ${listNames(unmarked)}, such as ${quoted(example)}.`,
     };
   },
 
