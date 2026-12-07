@@ -457,7 +457,12 @@ export function mountDesignView(root, app, hooks) {
     } else if (app.selected !== control.name || isMultiple()) {
       select(control.name);
     }
-    if (locked) return; // a locked form can be selected but not moved or resized
+    if (locked) {
+      // A locked form can be selected but not moved or resized, so there's no
+      // drag to wait for: a click on one control of a group selects just that one.
+      if (wasInGroup) select(control.name);
+      return;
+    }
     const el = canvas.querySelector(`[data-name="${CSS.escape(control.name)}"]`);
     const resizing = event.target.classList.contains('dc-resize');
     const names = selectedNames();

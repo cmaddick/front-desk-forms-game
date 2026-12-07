@@ -133,3 +133,40 @@ def test_clicking_empty_space_clears_a_multiple_selection(game):
     game.mouse.click(box["x"] + box["width"] - 10, box["y"] + box["height"] - 10)
     assert selected_names(game) == []
     expect(game.locator(".ps-selection")).to_have_text("Selection type: Form")
+
+
+def test_dragging_any_control_of_a_group_moves_the_whole_group(game):
+    control(game, "FirstName").click()
+    control(game, "Mobile").click(modifiers=["Shift"])  # Mobile now has the focus
+    before = {n: saved(game, n) for n in ("FirstName", "lblFirstName", "Mobile", "lblMobile")}
+    drag_by(game, control(game, "FirstName"), 24, 8)
+    after = {n: saved(game, n) for n in before}
+    for name in before:
+        assert after[name]["left"] == before[name]["left"] + 24, name
+        assert after[name]["top"] == before[name]["top"] + 8, name
+    assert sorted(selected_names(game)) == ["FirstName", "Mobile"]
+
+
+def test_a_locked_form_can_be_multi_selected_but_not_changed(game):
+    """Issue #6: a form that scored 100 can be looked at but not changed, even several controls at once."""
+    game.evaluate("sessionStorage.setItem('frontdesk:complete:level1', 'true')")
+    game.reload()
+    game.wait_for_selector("body[data-ready='true']")
+    game.get_by_role("button", name="Play Level 1").click()
+    game.get_by_role("button", name="Start building").click()
+    expect(game.locator(".goal-bar .locked-note")).to_be_visible()
+
+    control(game, "FirstName").click()
+    control(game, "Mobile").click(modifiers=["Shift"])
+    game.keyboard.press("Control+a")
+    assert {"FirstName", "Surname", "Mobile"} <= set(selected_names(game))
+    expect(game.get_by_role("button", name="Delete the selected controls")).to_be_disabled()
+
+    before = {n: saved(game, n) for n in ("FirstName", "Surname", "Mobile")}
+    game.keyboard.press("ArrowRight")
+    game.keyboard.press("Shift+ArrowDown")
+    game.keyboard.press("Delete")
+    drag_by(game, control(game, "Surname"), 40, 16)
+    assert {n: saved(game, n) for n in before} == before
+    # With nothing to drag, a plain click on one control of the group selects just that one.
+    assert selected_names(game) == ["Surname"]
