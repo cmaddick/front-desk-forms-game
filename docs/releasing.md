@@ -8,8 +8,6 @@
 | `release` | Production: the version on the school server. It only changes when the teacher asks for a release. |
 | feature branches | One per piece of work (for example `level6-navigation` or `fix-board-ties`), branched from `main` and merged back by pull request. |
 
-The `milestone-1-…` to `milestone-7-…` branches are history from the first build. They don't need updating, and can be deleted once `main` has everything.
-
 When merging pull requests into `main` or `release`, use **Create a merge commit** (not squash or rebase), so `release` and `main` keep sharing history and later releases merge cleanly.
 
 ## Versions
@@ -26,13 +24,13 @@ The version lives in `app/__init__.py` as `__version__`. `/healthz` reports it, 
 
 Only when the teacher asks. Run the commands from a clean checkout of `main`.
 
-1. **Check `main`.** Run `pytest` and make sure it all passes. The Edge check and the load test are part of that.
+1. **Check `main`.** Run `pytest` and make sure it all passes. The Edge check and the load test are part of that. GitHub runs the whole suite too (steps 3 and 4).
 2. **Bump the version and changelog** on a branch called `release-prep-X.Y.Z`:
    - Set `__version__` in `app/__init__.py`.
    - Add a `## [X.Y.Z] - YYYY-MM-DD` section at the top of `CHANGELOG.md`: what changed, in words a teacher would use, plus anything the server needs (new settings, backup first, and so on).
    - Open a pull request into `main` and merge it once the teacher agrees.
-3. **Update `release`:** open a pull request from `main` into `release`, titled `Release vX.Y.Z`. Merge it with a merge commit once the teacher agrees.
-4. **The release publishes itself.** Merging into `release` runs the **Release** workflow (`.github/workflows/release.yml`). It tags the merge `vX.Y.Z` and publishes a GitHub release called "Front Desk vX.Y.Z". Check the run on the repository's Actions tab, then read the release it made.
+3. **Update `release`:** open a pull request from `main` into `release`, titled `Release vX.Y.Z`. The **Tests** workflow runs on it; wait for the green tick, then merge it with a merge commit once the teacher agrees.
+4. **The release publishes itself.** Merging into `release` runs the **Release** workflow (`.github/workflows/release.yml`). It runs the whole test suite again on the merged code (`.github/workflows/tests.yml`), and only if every test passes does it tag the merge `vX.Y.Z` and publish a GitHub release called "Front Desk vX.Y.Z". Check the run on the repository's Actions tab, then read the release it made.
 5. **Deploy:** on the server, follow the README's "Updating" section. The server's checkout follows the `release` branch.
 
 ## How the release notes are written
@@ -46,6 +44,7 @@ Only when the teacher asks. Run the commands from a clean checkout of `main`.
 
 The workflow **fails and publishes nothing** if:
 
+- any test fails;
 - that version is already tagged, because someone forgot to bump `__version__`;
 - or `CHANGELOG.md` has no entry for it.
 
