@@ -3,11 +3,21 @@
 //
 // Keyboard: Tab to a control on the canvas, arrow keys move it, Shift + arrow
 // keys resize it, Delete removes it, F4 goes to the Property Sheet.
+//
+// Selecting several controls (as in Access): Shift+click or Ctrl+click adds or
+// removes a control, dragging a box on an empty part of a section selects every
+// control it touches, and Ctrl+A selects them all. Dragging, the resize handle,
+// the arrow keys and Delete then act on the whole selection.
+//
+// app.selected is the control with the keyboard focus (the one last clicked).
+// app.multiSelection is null, or the names of every selected control when
+// there are two or more.
 
 import { h, replaceChildren } from './dom.js';
 import {
-  GRID, SECTIONS, snap, findControl, addControl, deleteControl, checkName, renameControl,
+  GRID, SECTIONS, snap, findControl, addControl, checkName, renameControl,
   moveControl, resizeControl, sectionHeight, nextFreeSpot, setRowSource, attachedLabel,
+  moveControls, resizeControls, deleteControls, controlsInBox,
 } from './designModel.js';
 import { renderPropertySheet } from './propertySheet.js';
 import { comboBoxWizard, optionGroupWizard, subformWizard } from './wizards.js';
@@ -28,7 +38,7 @@ const TOOL_ICONS = {
 
 /**
  * Show Design View.
- * app: { pack, db, level, design, today, selected, tool, useWizards, view, showFieldList, showPropertySheet, formLocked }
+ * app: { pack, db, level, design, today, selected, multiSelection, tool, useWizards, view, showFieldList, showPropertySheet, formLocked }
  * hooks: { changed(), startShift(), reset(), showBrief() }
  *
  * When app.formLocked is true (the student has scored full marks on this level),
@@ -44,7 +54,7 @@ export function mountDesignView(root, app, hooks) {
 
   const ribbon = h('div', { class: 'ribbon', attrs: { role: 'toolbar', 'aria-label': 'Form Design ribbon' } });
   const goal = h('div', { class: 'goal-bar' });
-  const canvas = h('div', { class: 'canvas', attrs: { 'aria-label': 'Form design canvas' } });
+  const canvas = h('div', { class: 'canvas', attrs: { 'aria-label': 'Form design canvas', tabindex: '-1' } });
   const checklist = h('div', { class: 'checklist' });
   const fieldList = h('div', { class: 'field-list' });
   const sheet = h('div', { class: 'property-sheet' });
@@ -69,11 +79,17 @@ export function mountDesignView(root, app, hooks) {
     renderChecklist();
     renderFieldList();
     renderSheet();
+    renderStatus();
+  }
+
+  function renderStatus() {
     status.textContent = app.tool
       ? `Click on the form where you want the ${CONTROL_TYPE_LABELS[app.tool]}. Press Esc to cancel.`
       : locked
         ? 'Design View (read only). This form scored full marks, so it can\'t be changed. Select a control to see its properties.'
-        : 'Design View. Drag fields from Add Existing Fields onto the form. Select a control and press Delete to remove it.';
+        : isMultiple()
+          ? `${selectedNames().length} controls selected. Drag them, use the arrow keys, or press Delete to remove them all. Shift+click a control to add or remove it.`
+          : 'Design View. Drag fields from Add Existing Fields onto the form. Select a control and press Delete to remove it. Shift+click or drag a box to select several.';
   }
 
   function ribbonButton(label, props, ...content) {
@@ -104,7 +120,7 @@ export function mountDesignView(root, app, hooks) {
       h('div', { class: 'ribbon-buttons' },
         ribbonButton('Add Existing Fields', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showFieldList) }, onclick: () => { app.showFieldList = !app.showFieldList; render(); } }, h('span', { class: 'rb-icon' }, '☰'), 'Add Existing Fields'),
         ribbonButton('Property Sheet', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showPropertySheet) }, onclick: () => { app.showPropertySheet = !app.showPropertySheet; render(); } }, h('span', { class: 'rb-icon' }, '⚙'), 'Property Sheet'),
-        ribbonButton('Delete the selected control', { disabled: locked || app.view !== 'design' || !app.selected, onclick: () => removeSelected() }, h('span', { class: 'rb-icon' }, '✕'), 'Delete'),
+        ribbonButton(isMultiple() ? 'Delete the selected controls' : 'Delete the selected control', { disabled: locked || app.view !== 'design' || !app.selected, onclick: () => removeSelected() }, h('span', { class: 'rb-icon' }, '✕'), 'Delete'),
         ribbonButton('Tab Order', {
           disabled: locked || app.view !== 'design' || !(app.level.editableProperties ?? []).includes('tabIndex'),
           onclick: () => openTabOrder(),
@@ -141,7 +157,7 @@ export function mountDesignView(root, app, hooks) {
         onpointerdown: (event) => {
           if (event.target !== body) return;
           if (app.tool && !locked) placeTool(app.tool, section, event.offsetX, event.offsetY);
-          else select(null);
+          else startSelectionBox(event, body, section);
         },
         ondragover: (event) => { if (event.dataTransfer.types.includes('text/plain')) event.preventDefault(); },
         ondrop: (event) => {
@@ -167,7 +183,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   function designControl(control) {
-    const selected = app.selected === control.name;
+    const selected = isSelected(control.name);
     let content;
     switch (control.controlType) {
       case 'Label': content = control.caption ?? ''; break;
@@ -194,9 +210,12 @@ export function mountDesignView(root, app, hooks) {
       attrs: { tabindex: '0', role: 'button', 'aria-label': describe(control), 'aria-pressed': String(selected) },
       onpointerdown: (event) => startDrag(event, control),
       onkeydown: (event) => controlKey(event, control),
-      onfocus: () => { if (app.selected !== control.name) select(control.name); },
+      onfocus: () => {
+        if (isSelected(control.name)) app.selected = control.name; // Tab within a multiple selection keeps it
+        else select(control.name);
+      },
     }, content);
-    if (selected) {
+    if (selected && app.selected === control.name) {
       el.append(h('span', { class: 'dc-move', attrs: { 'aria-hidden': 'true' } }), h('span', { class: 'dc-resize', attrs: { 'aria-hidden': 'true' } }));
     }
     return el;
@@ -248,7 +267,8 @@ export function mountDesignView(root, app, hooks) {
     if (!app.showPropertySheet) return;
     renderPropertySheet(sheet, {
       design: app.design,
-      selectedName: app.selected,
+      selectedName: isMultiple() ? null : app.selected,
+      multipleNames: isMultiple() ? selectedNames() : null,
       level: app.level,
       readOnly: locked,
       tables: app.db.tables,
@@ -279,11 +299,49 @@ export function mountDesignView(root, app, hooks) {
     render();
   }
 
+  /** The names of every selected control (empty if the form itself is selected). */
+  function selectedNames() {
+    if (app.multiSelection?.length > 1) return app.multiSelection;
+    return app.selected ? [app.selected] : [];
+  }
+
+  function isMultiple() {
+    return selectedNames().length > 1;
+  }
+
+  function isSelected(name) {
+    return selectedNames().includes(name);
+  }
+
   function select(name) {
+    app.multiSelection = null;
+    showSelection(name);
+  }
+
+  /** Select several controls. `focusName` is the one that gets the keyboard focus. */
+  function selectMany(names, focusName = names[names.length - 1] ?? null) {
+    const unique = [...new Set(names)];
+    app.multiSelection = unique.length > 1 ? unique : null;
+    showSelection(unique.includes(focusName) ? focusName : unique[unique.length - 1] ?? null);
+  }
+
+  /** Shift+click or Ctrl+click: add a control to the selection, or take it out. */
+  function toggleSelected(name) {
+    const names = selectedNames();
+    if (names.includes(name)) {
+      const rest = names.filter((n) => n !== name);
+      selectMany(rest, app.selected === name ? rest[rest.length - 1] : app.selected);
+    } else {
+      selectMany([...names, name], name);
+    }
+  }
+
+  function showSelection(name) {
     app.selected = name;
     renderCanvas();
     renderSheet();
     renderRibbon();
+    renderStatus();
     // Redrawing replaces the elements, so put the keyboard focus back on the control.
     if (name) focusControl(name);
   }
@@ -293,6 +351,12 @@ export function mountDesignView(root, app, hooks) {
   }
 
   function commit() {
+    // Drop any names that no longer exist (after a delete or a rename).
+    if (app.multiSelection) {
+      const left = app.multiSelection.filter((name) => findControl(app.design, name));
+      app.multiSelection = left.length > 1 ? left : null;
+      if (app.selected && !findControl(app.design, app.selected)) app.selected = left[left.length - 1] ?? null;
+    }
     hooks.changed();
     render();
     if (app.selected) focusControl(app.selected);
@@ -342,6 +406,7 @@ export function mountDesignView(root, app, hooks) {
       const extra = { OptionGroup: { options: [] }, Subform: { sourceObject: '', linkMasterFields: '', linkChildFields: '' } }[tool] ?? {};
       control = addControl(app.design, tool, { section, left: x, top: y, extra });
     }
+    app.multiSelection = null;
     app.selected = control.name;
     commit();
   }
@@ -351,6 +416,7 @@ export function mountDesignView(root, app, hooks) {
     const field = findField(recordSource, fieldName);
     const type = field.dataType === 'Yes/No' ? 'CheckBox' : 'TextBox';
     const control = addControl(app.design, type, { section, left: x, top: y, controlSource: field.name, name: field.name, caption: field.name });
+    app.multiSelection = null;
     app.selected = control.name;
     commit();
   }
@@ -362,8 +428,9 @@ export function mountDesignView(root, app, hooks) {
 
   function removeSelected() {
     if (locked || !app.selected) return;
-    deleteControl(app.design, app.selected);
+    deleteControls(app.design, selectedNames());
     app.selected = null;
+    app.multiSelection = null;
     commit();
   }
 
@@ -375,10 +442,29 @@ export function mountDesignView(root, app, hooks) {
   function startDrag(event, control) {
     if (event.button !== 0 || app.view !== 'design') return;
     event.preventDefault();
-    if (app.selected !== control.name) select(control.name);
+    if (event.shiftKey || event.ctrlKey || event.metaKey) {
+      toggleSelected(control.name);
+      return;
+    }
+    // Pressing on a control that's already part of a multiple selection drags
+    // the whole selection; pressing on any other control selects just that one.
+    const wasInGroup = isMultiple() && isSelected(control.name);
+    if (wasInGroup) {
+      if (app.selected !== control.name) {
+        app.selected = control.name;
+        renderCanvas();
+      }
+    } else if (app.selected !== control.name || isMultiple()) {
+      select(control.name);
+    }
     if (locked) return; // a locked form can be selected but not moved or resized
     const el = canvas.querySelector(`[data-name="${CSS.escape(control.name)}"]`);
     const resizing = event.target.classList.contains('dc-resize');
+    const names = selectedNames();
+    const sizes = new Map(names.map((name) => {
+      const c = findControl(app.design, name);
+      return [name, { width: c.width, height: c.height }];
+    }));
     const start = { x: event.clientX, y: event.clientY, left: control.left, top: control.top, width: control.width, height: control.height };
     let moved = false;
     el.setPointerCapture(event.pointerId);
@@ -387,15 +473,30 @@ export function mountDesignView(root, app, hooks) {
       const dy = moveEvent.clientY - start.y;
       if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
       moved = true;
-      if (resizing) resizeControl(app.design, control.name, start.width + dx, start.height + dy);
-      else moveControl(app.design, control.name, Math.max(0, start.left + dx), Math.max(0, start.top + dy));
-      positionElements(control);
+      if (resizing) {
+        // Every selected control grows by the same amount as the one being dragged.
+        const dWidth = snap(start.width + dx) - start.width;
+        const dHeight = snap(start.height + dy) - start.height;
+        for (const name of names) {
+          const size = sizes.get(name);
+          resizeControl(app.design, name, size.width + dWidth, size.height + dHeight);
+        }
+      } else if (names.length > 1) {
+        // The control under the pointer snaps to the grid; the others keep their places relative to it.
+        const wantX = snap(start.left + dx) - start.left;
+        const wantY = snap(start.top + dy) - start.top;
+        moveControls(app.design, names, wantX - (control.left - start.left), wantY - (control.top - start.top));
+      } else {
+        moveControl(app.design, control.name, Math.max(0, start.left + dx), Math.max(0, start.top + dy));
+      }
+      positionElements(names);
     };
     const onUp = () => {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
       if (moved) commit();
+      else if (wasInGroup) select(control.name); // a plain click on one of the group selects just that one
       else focusControl(control.name);
     };
     el.addEventListener('pointermove', onMove);
@@ -403,11 +504,61 @@ export function mountDesignView(root, app, hooks) {
     el.addEventListener('pointercancel', onUp);
   }
 
-  function positionElements(control) {
-    for (const c of [control, attachedLabel(app.design, control.name)].filter(Boolean)) {
-      const el = canvas.querySelector(`[data-name="${CSS.escape(c.name)}"]`);
-      if (!el) continue;
-      Object.assign(el.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.width}px`, height: `${c.height}px` });
+  /**
+   * Drag on an empty part of a section to draw a selection box. Every control
+   * the box touches is selected (added to the selection with Shift or Ctrl).
+   * A click without dragging selects the form, as before.
+   */
+  function startSelectionBox(event, body, section) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const adding = event.shiftKey || event.ctrlKey || event.metaKey;
+    const origin = body.getBoundingClientRect();
+    const startX = event.clientX - origin.left;
+    const startY = event.clientY - origin.top;
+    const before = selectedNames();
+    let box = null;
+    let marquee = null;
+    body.setPointerCapture(event.pointerId);
+    const onMove = (moveEvent) => {
+      const x = moveEvent.clientX - origin.left;
+      const y = moveEvent.clientY - origin.top;
+      if (!marquee && Math.abs(x - startX) < 3 && Math.abs(y - startY) < 3) return;
+      box = { left: Math.min(startX, x), top: Math.min(startY, y), right: Math.max(startX, x), bottom: Math.max(startY, y) };
+      if (!marquee) {
+        marquee = h('div', { class: 'selection-box', attrs: { 'aria-hidden': 'true' } });
+        body.append(marquee);
+      }
+      Object.assign(marquee.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` });
+    };
+    const onUp = () => {
+      body.removeEventListener('pointermove', onMove);
+      body.removeEventListener('pointerup', onUp);
+      body.removeEventListener('pointercancel', onUp);
+      marquee?.remove();
+      if (!box) {
+        if (!adding) select(null);
+        canvas.focus({ preventScroll: true }); // so Ctrl+A works straight after
+        return;
+      }
+      const touched = controlsInBox(app.design, section, box);
+      selectMany(adding ? [...before, ...touched] : touched);
+      if (!app.selected) canvas.focus({ preventScroll: true });
+    };
+    body.addEventListener('pointermove', onMove);
+    body.addEventListener('pointerup', onUp);
+    body.addEventListener('pointercancel', onUp);
+  }
+
+  /** Redraw the selected controls (and their attached labels) where they are now, without a full redraw. */
+  function positionElements(names) {
+    for (const name of names) {
+      const control = findControl(app.design, name);
+      for (const c of [control, control && attachedLabel(app.design, control.name)].filter(Boolean)) {
+        const el = canvas.querySelector(`[data-name="${CSS.escape(c.name)}"]`);
+        if (!el) continue;
+        Object.assign(el.style, { left: `${c.left}px`, top: `${c.top}px`, width: `${c.width}px`, height: `${c.height}px` });
+      }
     }
   }
 
@@ -417,8 +568,14 @@ export function mountDesignView(root, app, hooks) {
       event.preventDefault();
       if (locked) return;
       const [dx, dy] = moves[event.key];
-      if (event.shiftKey) resizeControl(app.design, control.name, control.width + dx, control.height + dy);
-      else moveControl(app.design, control.name, Math.max(0, control.left + dx), Math.max(0, control.top + dy));
+      if (isMultiple()) {
+        if (event.shiftKey) resizeControls(app.design, selectedNames(), dx, dy);
+        else moveControls(app.design, selectedNames(), dx, dy);
+      } else if (event.shiftKey) {
+        resizeControl(app.design, control.name, control.width + dx, control.height + dy);
+      } else {
+        moveControl(app.design, control.name, Math.max(0, control.left + dx), Math.max(0, control.top + dy));
+      }
       commit();
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
@@ -460,6 +617,7 @@ export function mountDesignView(root, app, hooks) {
     const saved = await openMacroBuilder({ formName: app.design.name, control, messageOptions: app.level.messageOptions ?? [] });
     if (saved) {
       control.onClick = saved;
+      app.multiSelection = null;
       app.selected = control.name;
       commit();
     }
@@ -470,6 +628,7 @@ export function mountDesignView(root, app, hooks) {
     const text = await openExpressionBuilder({ design: app.design, control, database: app.db, today: app.today });
     if (text === null) return;
     control.controlSource = text;
+    app.multiSelection = null;
     app.selected = control.name;
     commit();
   }
@@ -530,7 +689,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   async function changeProperty(key, value) {
-    if (locked) return null;
+    if (locked || isMultiple()) return null; // a multiple selection has no editable properties here
     const control = app.selected ? findControl(app.design, app.selected) : null;
     const target = control ?? app.design;
 
@@ -611,11 +770,14 @@ export function mountDesignView(root, app, hooks) {
     return null;
   }
 
-  // Esc cancels a chosen tool.
+  // Esc cancels a chosen tool. Ctrl+A on the canvas selects every control.
   root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && app.tool) {
       app.tool = null;
       render();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' && app.view === 'design' && canvas.contains(event.target)) {
+      event.preventDefault();
+      selectMany(app.design.controls.map((c) => c.name), app.selected ?? undefined);
     }
   });
 

@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- **Select several controls at once in Design View** (#3), as in Access. Shift+click or Ctrl+click adds a control to the selection or takes it out, dragging a box on an empty part of a section selects every control the box touches, and Ctrl+A selects them all. Dragging, the resize handle, the arrow keys (Shift + arrow keys to resize) and Delete then act on the whole selection. Attached labels move with their controls. The Property Sheet shows "Multiple selection".
+
 ### Changed
 
 - **A level's form locks once it scores 100** (#6). After a perfect shift, Design View becomes read-only: the student can still select controls, read the Property Sheet and macros, try the form in Form View and run more shifts, but can't add, move, delete or change anything, and Reset form is turned off. The debrief and the level list say the form is locked. The lock lasts as long as the browser tab, like the saved form and best score.

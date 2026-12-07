@@ -37,6 +37,13 @@ These need the teacher, not code:
 - **Free text in a number field.** MembershipTypeID is a Number lookup field. When the temp types "Adlt" into a Text Box bound to it, Access refuses the value and the temp deletes it, so the record is saved with no type. The spec's wording is "free text lets 'Adlt' into the table"; the outcome (a bad record) is the same, and this way is true to Access.
 - **Combo Box settings are simplified.** Designs store `rowSource`, `boundField` and `displayField` instead of Access's Bound Column, Column Count and Column Widths. The Property Sheet shows the Access properties, worked out from those three and greyed out. The Combo Box Wizard sets them.
 - **The Level 2/3 MemberID Combo Box shows Surname.**
+- **Selecting several controls** (issue #3) works as in Access: Shift+click or Ctrl+click, a selection box, or Ctrl+A. Some choices:
+  - **A selection box selects any control it touches**, which is Access's default (Selection Behavior: Partially Enclosed). It only selects in the section where it starts.
+  - **Moving a group** keeps the controls' places relative to each other: the control under the pointer snaps to the grid and the rest follow. The group stops at the top and left edges, so no control gets squashed. An attached label moves with its control just once, even if it's selected too.
+  - **Resizing a group** changes every selected control's width and height by the same amount.
+  - **A plain click on one control of a group** selects just that one; dragging it moves the whole group.
+  - **The Property Sheet shows "Multiple selection"** but no properties. Access shows the properties the controls share and lets you change them all at once; we leave that out to keep the Property Sheet simple, since no level needs it. Select one control to change its properties.
+  - **Keyboard users** select everything with Ctrl+A (from a control or the canvas). Tab moves the focus within a multiple selection without losing it; tabbing to a control outside it selects just that control.
 - **Changing a control's type:** students delete the control and add a new one from the ribbon or the field list. There's no right-click "Change To". Dragging a Yes/No field makes a Check Box, as Access does.
 - **A Yes/No field can't be emptied.** Clearing a Text Box bound to one gives Access's Null error, so the field keeps its default (No).
 - **The temp's behaviour** is set out in `docs/engine.md`: lists and ticks are chosen, everything else is typed, and refused values are deleted. Anything unsaved is thrown away with Esc before the next customer. A walk-off closes the form, which saves the record (the bound-form limitation). Walk-offs are never scored.
