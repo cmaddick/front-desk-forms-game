@@ -231,3 +231,4 @@ The app bar's **Theme** list has Light (the default), Dark, High contrast and Ma
 - If the server can't be reached, the game carries on. Scores wait in the browser and are sent when the connection comes back, and the board says "Leaderboard offline".
 - The server refuses scores above 100, times under 15 seconds, levels that aren't open, and anything from a frozen or closed room. Each player can send 10 scores a minute.
 - Rooms close by themselves after 24 hours.
+- **Students can download their own results** with **Download my results (CSV)** on the debrief and leaderboard screens: every attempt they made in the room, with a `counted` column showing which one the board uses (under the room's attempt mode at the time). It works while the room is open or frozen, but not once it has closed, and not for a removed nickname. It only works in the browser tab they played in, so remind students to download before closing the tab.

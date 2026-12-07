@@ -32,6 +32,16 @@ These need the teacher, not code:
   - **Still allowed:** selecting controls, reading the Property Sheet (every property greyed out) and the On Click macro (read-only view), Form View, the brief and more shifts. More shifts can't lower the score, because the best attempt counts (or, in a first-attempt room, only the first).
   - **Turned off:** the control tools, Add Existing Fields, moving, resizing and deleting controls, Tab Order, the Expression Builder, the Macro Builder and Reset form.
   - **Where it's kept:** `sessionStorage` (`frontdesk:complete:<level>`), like the saved form and best score, so it lasts as long as the browser tab. A new tab starts the level fresh, as it always has. Nothing new goes to the server.
+- **Students can download their own results** (issue #4) with a "Download my results (CSV)" button on the debrief and leaderboard screens. It calls `POST /api/me/export.csv`.
+  - **Rooms:** it works while the room is open or frozen, since "Final results" is when students want it. Closed or expired rooms are refused ("This room has closed, so its results can't be downloaded any more."), even though their rows are still in the database, so the data stays per lesson.
+  - **What's in it:** every attempt, with level, attempt, score, time_seconds, counted (yes or no) and submitted_at. `counted` follows the room's attempt mode when the file is downloaded, so it can change if the teacher switches the mode.
+  - **No mistakes:** the server keeps only room-wide mistake counts with no link to a player, and that stays as it is.
+  - **Only the player's own rows**, found from the token, which goes in the POST body, never the URL, so it stays out of nginx logs and browser history. The file is saved in the browser through a Blob and a temporary `<a download>` link, which the CSP allows.
+  - **Refused for removed nicknames** (403), matching the teacher's export, which leaves them out too.
+  - **No button when practising**, because there's nothing on the server. The token lasts only as long as the browser tab (and "Leave this room" forgets it), which the teacher accepted.
+  - **Waiting scores:** the button first tries to send the offline queue. If scores are still waiting, it says "Some scores haven't reached the server yet, so they aren't in this file."
+  - **File name:** `frontdesk-<room code>-<nickname>.csv` with the server's current nickname (after any rename), such as `frontdesk-CK-4821-swift-kestrel.csv`.
+  - **Rate limit:** 10 downloads a minute per player (`RATE_EXPORT`), keyed by the token like scores. `safe_csv` moved to `app/csv_files.py` so both exports share it.
 
 ## The game and the levels
 

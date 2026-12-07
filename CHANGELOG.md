@@ -4,6 +4,14 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- **Students can download their own results** (#4). A **Download my results (CSV)** button on the debrief and leaderboard screens saves every attempt the student made in the room: level, attempt, score, time in seconds, whether it counts on the board, and when it was submitted. It works while the room is open or frozen, not once it has closed, and not for a removed nickname. There's no button when practising. Scores still waiting to be sent are sent first, and the student is told if some still haven't reached the server.
+
+### On the server
+
+- Nothing to do beyond the usual update.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
