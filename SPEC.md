@@ -104,7 +104,7 @@ Make it look and behave like Access:
 
 - a ribbon strip with the Controls group (Text Box, Combo Box, Option Group, Check Box, Command Button, Label, Subform/Subreport)
 - an Add Existing Fields list
-- the form canvas with Form Header, Detail and Form Footer sections; controls can be dragged, resized and aligned to a grid
+- the form canvas with Form Header, Detail and Form Footer sections; controls can be dragged, resized and aligned to a grid, one at a time or several at once (Shift+click or Ctrl+click, a selection box dragged on the canvas, or Ctrl+A)
 - a Property Sheet with the Format, Data, Event, Other and All tabs, showing only the properties the current level needs (the others shown greyed out so the layout still looks real)
 - a simplified Macro Builder, opened from the On Click property of a Command Button through Choose Builder, with If, Else If and Else blocks and the actions MessageBox, GoToControl, SaveRecord and GoToRecord
 - a Form View toggle to preview the form

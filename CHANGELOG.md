@@ -4,6 +4,10 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+### Added
+
+- **Select several controls at once in Design View** (#3), as in Access. Shift+click or Ctrl+click adds a control to the selection or takes it out, dragging a box on an empty part of a section selects every control the box touches, and Ctrl+A selects them all. Dragging, the resize handle, the arrow keys (Shift + arrow keys to resize) and Delete then act on the whole selection. Attached labels move with their controls. The Property Sheet shows "Multiple selection".
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
