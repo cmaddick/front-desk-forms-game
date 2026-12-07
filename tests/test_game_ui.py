@@ -268,6 +268,10 @@ def build_level1_model_answer(page):
     for name in PLAIN_FIELDS + ["Inducted"]:
         add_field(page, name)
     add_membership_combo(page)
+    for label, caption in [("lblFirstName", "First name"), ("lblDateOfBirth", "Date of birth")]:
+        canvas_control(page, label).click()
+        set_caption(page, caption)
+    add_title(page, "Add a new member")
 
 
 def test_full_marks_locks_the_form(game):
