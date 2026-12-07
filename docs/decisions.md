@@ -19,6 +19,7 @@ These need the teacher, not code:
 - **Level 1 starts with an empty Detail section** (only the title and the provided Add member button), with a "Fields to place" checklist. The original start, with every field already a Text Box, confused learners. The checklist reports what's on the form without saying whether it's right.
 - **Branches:** `main` is development (nightly); `release` is production, with tags and GitHub releases. See `docs/releasing.md`.
 - **Releases publish themselves** when something is merged into `release`: a GitHub Actions workflow tags the version from `__version__` and writes the notes from the CHANGELOG entry plus the issues closed by the merged pull requests, grouped by their `bug` / `enhancement` labels. A merge without a version bump fails the workflow rather than releasing over an old tag.
+- **The tests run on GitHub before every release**, and on pull requests into `main` and `release` (`.github/workflows/tests.yml`). The Release workflow calls the same workflow first and publishes nothing if a test fails. It runs on Linux with Playwright's Chromium plus the Google Chrome and Microsoft Edge that GitHub's runners come with, so nothing is skipped.
 - **The server's nginx example** uses `listen 443 ssl http2;`, not `http2 on;`: the school VPS runs Ubuntu 22.04 with nginx 1.18.
 - **Dark mode and high contrast** (issue #8). A Theme list in the app bar of the game, the board and the dashboard offers Light, Dark, High contrast and Match my computer.
   - **Light is the default**, even on a computer set to dark, so a classroom's screens look the same for demos. Match my computer follows `prefers-color-scheme`, and `prefers-contrast: more` picks High contrast.
@@ -27,6 +28,10 @@ These need the teacher, not code:
   - **The board follows the setting** too. If a dark board looks washed out on a projector, choose Light on the board.
   - **How it works:** `app/static/js/theme.js` is a classic script in `<head>`, before the stylesheet, so there's no white flash. It isn't inline, so the CSP is unchanged. Every colour in `game.css` is a token in `:root`, and each theme (`[data-theme="dark"]`, `[data-theme="contrast"]`) only overrides tokens. `--access-ink` is Access red for text (headings), separate from `--access-dark` for fills, because the dark theme needs a light red for text. In Dark and High contrast the status colours are light, so `--on-status` (text on the round marks) is dark there.
   - **Contrast:** every text and background pair actually used passes WCAG AA (4.5:1) in all three themes, apart from disabled text in Light (4.47:1), which was already like that and is exempt.
+- **A form locks once its level scores 100** (issue #6). After a perfect shift, Design View is read-only for that level.
+  - **Still allowed:** selecting controls, reading the Property Sheet (every property greyed out) and the On Click macro (read-only view), Form View, the brief and more shifts. More shifts can't lower the score, because the best attempt counts (or, in a first-attempt room, only the first).
+  - **Turned off:** the control tools, Add Existing Fields, moving, resizing and deleting controls, Tab Order, the Expression Builder, the Macro Builder and Reset form.
+  - **Where it's kept:** `sessionStorage` (`frontdesk:complete:<level>`), like the saved form and best score, so it lasts as long as the browser tab. A new tab starts the level fresh, as it always has. Nothing new goes to the server.
 
 ## The game and the levels
 
@@ -56,8 +61,9 @@ These need the teacher, not code:
   - **Trait tags.** Directed input, defaults, disabled and locked IDs, Tab Order and naming are trait 1 (interface). The Level 1 Combo Box showing TypeName but storing the ID is trait 3, because the guidance accepts lookups as validation. Level 1's customers are trait 1, Levels 2 and 3's are trait 3, and Levels 4 and 5 (customers and checks) are trait 2, apart from naming the subform control (trait 1).
   - **Unplayed levels count as nothing shown**, so the top band needs every open level. Traits a room's open levels can't show at all are left out rather than counted as zero, so a Levels 1–3 lesson isn't capped by trait 2.
   - **Equal weight per trait**, because the exam judges best fit across traits rather than adding up points. Trait 4 (functionality) is the overall mark.
-  - **Scores sent by version 1.1** (queued offline during the upgrade) have no trait marks. The server still accepts them, and they count as nothing shown towards the estimate.
+  - **Scores sent by version 1.2 or earlier** (queued offline during the upgrade) have no trait marks. The server still accepts them, and they count as nothing shown towards the estimate.
   - **Trait 1 was only partly covered** at first. Titles, label wording, asterisks, widths and disabled calculated controls came in issue #17 (below).
+  - **The dashboard's player list** has short level headings (L1, L2 and so on, with the full name for screen readers and on hover) and keeps each nickname on one line, so the list fits beside the live board at 1366 × 768 without scrolling sideways, even with a scroll bar. The scroll bar's space is always kept, so the columns don't jump when a room grows.
   - **In the game,** the estimate comes from the best result on each level in that browser tab. The leaderboard works it out on the server from the counted scores, so in a first-attempt-only room the two can differ.
 - **Trait 1 checks (issue #17, confirmed by the teacher 7 December 2026).** The teacher agreed the levels, the points and the rules below (SPEC.md 4.7). All the new checks are trait 1, so Levels 4 and 5 now show some trait 1 evidence (naming the subform control, and Enabled = No on the calculated controls).
   - **Where:** form title and clear labels in Level 1; asterisks and widths in Level 3; Enabled = No on the calculated controls in Level 5. Level 2 already has the most to learn, so it's unchanged.

@@ -110,6 +110,49 @@ def test_teacher_runs_a_room(teacher, student):
     expect(teacher.get_by_role("button", name=f"Open room {code}")).to_be_visible()
 
 
+@pytest.mark.parametrize("width, height", [(1366, 768), (1920, 1080)])
+def test_the_player_list_fits_beside_the_board(browser, live_server, live_app, make_room, admin_password, width, height):
+    """A full room with every level open: the player list doesn't scroll sideways
+    and every Remove button can be seen, even with the list's own scroll bar."""
+    from app import exam_marks, nicknames
+
+    pack_levels = live_app.config["SCENARIO_PACKS"][live_app.config["DEFAULT_SCENARIO"]]["levels"]
+    code = make_room([level["id"] for level in pack_levels])
+    client = live_app.test_client()
+    taken = []
+    for count in range(30):
+        nickname = max(nicknames.suggestions(30, taken), key=len)  # long names, to be safe
+        taken.append(nickname)
+        token = client.post(f"/api/rooms/{code}/join", json={"nickname": nickname}).get_json()["token"]
+        for level in pack_levels[: count % len(pack_levels) + 1]:
+            traits = {str(trait): points for trait, points in exam_marks.level_trait_max(level).items()}
+            reply = client.post("/api/scores", json={"token": token, "level": level["id"], "score": 100,
+                                                     "timeMs": 600_000, "mistakeKeys": [], "traits": traits})
+            assert reply.status_code == 201
+
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(f"{live_server}/admin")
+    page.wait_for_selector("body[data-ready='true']")
+    page.get_by_label("Admin password").fill(admin_password)
+    page.get_by_role("button", name="Log in").click()
+    page.get_by_role("button", name=f"Open room {code}").click()
+    expect(page.get_by_role("heading", name="Players (30)")).to_be_visible()
+    expect(page.locator(".players-table tbody tr").first).to_contain_text("Band")
+
+    fit = page.locator(".players-table").evaluate("""table => {
+        const box = table.parentElement;
+        const right = box.getBoundingClientRect().left + box.clientLeft + box.clientWidth;
+        const buttons = [...table.querySelectorAll('button')];
+        return {
+            sideways: box.scrollWidth > box.clientWidth,
+            cutOff: buttons.filter((b) => b.getBoundingClientRect().right > right + 0.5).length,
+        };
+    }""")
+    assert fit == {"sideways": False, "cutOff": 0}
+    context.close()
+
+
 def test_logging_out(teacher):
     teacher.get_by_role("button", name="Log out").click()
     expect(teacher.get_by_label("Admin password")).to_be_visible()

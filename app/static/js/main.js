@@ -42,6 +42,7 @@ const app = {
   showPropertySheet: true,
   speed: storage.load('speed', 'normal'),
   levelStartedAt: 0,
+  formLocked: false, // true once this level has scored full marks: Design View is then read-only
   stopBoard: null, // stops following the leaderboard when we leave that screen
 };
 
@@ -96,6 +97,11 @@ async function syncPlayer() {
   app.player.removed = reply.data.removed;
   savePlayer(app.player);
   showPlayerInfo();
+}
+
+/** Has this level scored full marks in this tab? If so its form is locked. */
+function levelComplete(levelId) {
+  return storage.load(`complete:${levelId}`, false) === true;
 }
 
 // ---------------------------------------------------------------- screens
@@ -183,7 +189,7 @@ function showWelcome() {
         h('div', { class: 'level-info' },
           h('h3', {}, level.title),
           h('p', {}, `${level.formName}: ${level.concept}`),
-          best !== null ? h('p', { class: 'best' }, `Your best: ${best} / 100`) : null),
+          best !== null ? h('p', { class: 'best' }, `Your best: ${best} / 100`, levelComplete(level.id) ? ' (form locked)' : '') : null),
         playable
           ? h('button', {
             type: 'button', class: 'button primary', onclick: () => openLevel(level.id),
@@ -210,7 +216,8 @@ function showBrief() {
     h('ol', {},
       h('li', {}, `Set up ${app.level.formName} in Design View. Use Form View to try it out.`),
       h('li', {}, 'Click Start the shift. The temp types exactly what each customer says and clicks the button. You just watch.'),
-      h('li', {}, 'The debrief shows what reached the table and why. Rebuild and try again as often as you like.'))),
+      h('li', {}, 'The debrief shows what reached the table and why. Rebuild and try again as often as you like.'),
+      h('li', {}, 'Once you score 100, your form is locked: you can still look at it and run more shifts, but not change it.'))),
     h('div', { class: 'dialog-buttons' }, h('button', { type: 'button', class: 'button primary', onclick: () => close() }, 'Start building'))));
 }
 
@@ -222,6 +229,7 @@ async function openLevel(levelId) {
   app.tool = null;
   app.view = 'design';
   app.levelStartedAt = performance.now();
+  app.formLocked = levelComplete(levelId);
   showDesign();
   await showBrief();
 }
@@ -233,6 +241,7 @@ function showDesign() {
     changed: () => storage.save(`design:${app.level.id}`, app.design),
     startShift: () => startShift(),
     reset: () => {
+      if (app.formLocked) return;
       app.design = copyDesign(app.level.startingDesign);
       app.selected = null;
       storage.remove(`design:${app.level.id}`);
@@ -269,6 +278,11 @@ async function startShift() {
   // Keep the exam-style evidence from the best result, as the leaderboard does.
   const traitsKey = `traits:${app.level.id}`;
   if (result.score >= (previousBest ?? 0) || storage.load(traitsKey, null) === null) storage.save(traitsKey, result.traits);
+  // Full marks: lock the form so it can't be changed after the perfect run.
+  if (result.score >= result.maxScore) {
+    storage.save(`complete:${app.level.id}`, true);
+    app.formLocked = true;
+  }
   showDebrief(result, best);
 }
 
@@ -324,6 +338,7 @@ function showDebrief(result, best) {
     onLeaderboard: inRoom(app.player) ? () => showLeaderboard(() => showDebrief(result, best)) : null,
     onNextLevel: nextLevel() ? () => openLevel(nextLevel().id) : null,
     nextLevelNote: nextLevelNote(),
+    formLocked: app.formLocked,
     scoreStatus: statusLine,
     estimate: currentEstimate(),
     estimateNote: estimateNote(),

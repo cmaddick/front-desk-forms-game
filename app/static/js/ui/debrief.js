@@ -133,12 +133,12 @@ export function activityEstimate(estimate, note = null) {
 
 /**
  * Show the debrief.
- * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet),
+ * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked,
  *            estimate (the Activity 6 estimate from examMarks.js), estimateNote }
  */
 export function renderDebrief(root, {
   level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null, onNextLevel = null,
-  estimate = null, estimateNote = null,
+  formLocked = false, estimate = null, estimateNote = null,
 }) {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
@@ -156,12 +156,13 @@ export function renderDebrief(root, {
       estimate ? h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Exam estimate'),
         h('div', { class: 'score-value small' }, `${estimate.mark} / ${estimate.max}, Band ${estimate.band}`)) : null),
     h('div', { class: 'debrief-actions' },
-      h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, '◀ Back to Design View'),
+      h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, formLocked ? '◀ View your form' : '◀ Back to Design View'),
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
       onLeaderboard ? h('button', { type: 'button', class: 'button', onclick: onLeaderboard }, 'Leaderboard') : null,
       h('button', { type: 'button', class: 'button', disabled: !onNextLevel, onclick: onNextLevel, attrs: { title: onNextLevel ? null : nextLevelNote } }, 'Next level ▶'),
       !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
     scoreStatus,
+    formLocked ? h('p', { class: 'notice locked-note' }, '✓ Full marks! Your form for this level is now locked, so it can\'t be changed. You can still look at it in Design View and run more shifts.') : null,
 
     h('div', { class: 'debrief-columns' },
       h('section', { attrs: { 'aria-labelledby': 'debrief-customers' } },

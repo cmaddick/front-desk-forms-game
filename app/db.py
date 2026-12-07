@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS scores (
     created_at  TEXT NOT NULL,
     trait1      INTEGER,                         -- points shown for each Activity 6 trait
     trait2      INTEGER,                         -- (exam-style estimate, SPEC.md 4.7);
-    trait3      INTEGER                          -- NULL for scores sent before version 1.2
+    trait3      INTEGER                          -- NULL for scores sent before version 1.3
 );
 CREATE INDEX IF NOT EXISTS scores_by_player_level ON scores (player_id, level);
 

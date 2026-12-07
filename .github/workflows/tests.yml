@@ -1,0 +1,40 @@
+# Runs the whole test suite (pytest, with Playwright's Chromium for the browser tests).
+#
+# - On every pull request into main or release, so you can see the tests pass before merging.
+# - From the Release workflow, after the merge: the release is only published if they pass.
+# - By hand from the Actions tab (Run workflow), on any branch.
+#
+# GitHub's runners have Google Chrome and Microsoft Edge installed, so tests/test_browsers.py
+# runs in both as well as in Playwright's Chromium.
+
+name: Tests
+
+on:
+  pull_request:
+    branches: [main, release]
+  workflow_call:      # used by release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"   # the same as the Dockerfile
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install the requirements
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Run the tests
+        run: python -m pytest -q -ra

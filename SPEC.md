@@ -155,6 +155,8 @@ For each level:
 - **Design (up to 30 points):** level-specific checks, such as sensible control choices, every control named, error messages that explain how to fix the problem (chosen from given options, not free text), the macro moving to the right control, and correct Tab Order.
 - **Time:** used only to break ties. Speed must never outweigh accuracy.
 
+Once a level scores full marks (100), its form is locked: the student can still look at it, use Form View and run more shifts, but can't change it.
+
 Each level's score is the student's best attempt by default. The teacher can switch a room to "first attempt only" (section 7). The overall score is the sum of the level scores.
 
 These points are the game's own score, used for the leaderboard ranking. They separate players more finely than the exam's 0–14 scale would. Alongside them, the game shows an exam-style estimate (section 4.7).
@@ -271,7 +273,7 @@ front-desk-forms-game/
 
 - `rooms`: id, code, created_at, expires_at, status (open, frozen, closed), attempt_mode, open_levels
 - `players`: id, room_id, nickname, created_at, removed
-- `scores`: id, player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3 (points shown for each exam trait; added in 1.2, and an older database gets them at start-up)
+- `scores`: id, player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3 (points shown for each exam trait; added in 1.3, and an older database gets them at start-up)
 - `mistakes`: room_id, level, mistake_key, count (for the dashboard summary)
 
 Turn on WAL mode so reads from the leaderboard streams don't block score writes.

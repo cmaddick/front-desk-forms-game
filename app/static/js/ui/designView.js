@@ -28,10 +28,15 @@ const TOOL_ICONS = {
 
 /**
  * Show Design View.
- * app: { pack, db, level, design, today, selected, tool, useWizards, view, showFieldList, showPropertySheet }
+ * app: { pack, db, level, design, today, selected, tool, useWizards, view, showFieldList, showPropertySheet, formLocked }
  * hooks: { changed(), startShift(), reset(), showBrief() }
+ *
+ * When app.formLocked is true (the student has scored full marks on this level),
+ * the form is read-only: the student can look at it, select controls, read the
+ * Property Sheet and macros, use Form View and run more shifts, but not change it.
  */
 export function mountDesignView(root, app, hooks) {
+  const locked = Boolean(app.formLocked);
   const recordSource = findTable(app.db, app.design.recordSource);
   const fieldNames = recordSource.fields.map((f) => f.name);
   const storableFields = recordSource.fields.filter((f) => f.dataType !== 'AutoNumber').map((f) => f.name);
@@ -66,7 +71,9 @@ export function mountDesignView(root, app, hooks) {
     renderSheet();
     status.textContent = app.tool
       ? `Click on the form where you want the ${CONTROL_TYPE_LABELS[app.tool]}. Press Esc to cancel.`
-      : 'Design View. Drag fields from Add Existing Fields onto the form. Select a control and press Delete to remove it.';
+      : locked
+        ? 'Design View (read only). This form scored full marks, so it can\'t be changed. Select a control to see its properties.'
+        : 'Design View. Drag fields from Add Existing Fields onto the form. Select a control and press Delete to remove it.';
   }
 
   function ribbonButton(label, props, ...content) {
@@ -84,12 +91,12 @@ export function mountDesignView(root, app, hooks) {
       h('div', { class: 'ribbon-buttons' },
         TOOL_ORDER.map((tool) => ribbonButton(CONTROL_TYPE_LABELS[tool], {
           class: ['ribbon-button', 'tool', app.tool === tool && 'active'],
-          disabled: app.view !== 'design' || !allowedTools.has(tool),
+          disabled: locked || app.view !== 'design' || !allowedTools.has(tool),
           attrs: { 'aria-pressed': String(app.tool === tool), title: allowedTools.has(tool) ? CONTROL_TYPE_LABELS[tool] : `${CONTROL_TYPE_LABELS[tool]} (used in a later level)` },
           onclick: (event) => chooseTool(tool, event.detail === 0),
         }, h('span', { class: 'rb-icon' }, TOOL_ICONS[tool]), CONTROL_TYPE_LABELS[tool])),
         h('label', { class: 'ribbon-check' },
-          h('input', { type: 'checkbox', checked: app.useWizards, disabled: app.view !== 'design', onchange: (event) => { app.useWizards = event.target.checked; } }),
+          h('input', { type: 'checkbox', checked: app.useWizards, disabled: locked || app.view !== 'design', onchange: (event) => { app.useWizards = event.target.checked; } }),
           'Use Control Wizards')),
       h('div', { class: 'ribbon-group-name' }, 'Controls'));
 
@@ -97,12 +104,12 @@ export function mountDesignView(root, app, hooks) {
       h('div', { class: 'ribbon-buttons' },
         ribbonButton('Add Existing Fields', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showFieldList) }, onclick: () => { app.showFieldList = !app.showFieldList; render(); } }, h('span', { class: 'rb-icon' }, '☰'), 'Add Existing Fields'),
         ribbonButton('Property Sheet', { disabled: app.view !== 'design', attrs: { 'aria-pressed': String(app.showPropertySheet) }, onclick: () => { app.showPropertySheet = !app.showPropertySheet; render(); } }, h('span', { class: 'rb-icon' }, '⚙'), 'Property Sheet'),
-        ribbonButton('Delete the selected control', { disabled: app.view !== 'design' || !app.selected, onclick: () => removeSelected() }, h('span', { class: 'rb-icon' }, '✕'), 'Delete'),
+        ribbonButton('Delete the selected control', { disabled: locked || app.view !== 'design' || !app.selected, onclick: () => removeSelected() }, h('span', { class: 'rb-icon' }, '✕'), 'Delete'),
         ribbonButton('Tab Order', {
-          disabled: app.view !== 'design' || !(app.level.editableProperties ?? []).includes('tabIndex'),
+          disabled: locked || app.view !== 'design' || !(app.level.editableProperties ?? []).includes('tabIndex'),
           onclick: () => openTabOrder(),
         }, h('span', { class: 'rb-icon' }, '⇥'), 'Tab Order'),
-        ribbonButton('Start again with the original form', { onclick: () => resetForm() }, h('span', { class: 'rb-icon' }, '↺'), 'Reset form')),
+        ribbonButton('Start again with the original form', { disabled: locked, onclick: () => resetForm() }, h('span', { class: 'rb-icon' }, '↺'), 'Reset form')),
       h('div', { class: 'ribbon-group-name' }, 'Tools'));
 
     const shift = h('div', { class: 'ribbon-group ribbon-shift' },
@@ -117,7 +124,9 @@ export function mountDesignView(root, app, hooks) {
     replaceChildren(goal,
       h('div', { class: 'goal-text' },
         h('strong', {}, `Level ${app.level.number}: ${app.level.title}. `),
-        app.level.goal),
+        app.level.goal,
+        locked ? h('p', { class: 'notice locked-note', attrs: { role: 'status' } },
+          '✓ You scored 100 on this level, so your form is locked. You can still look at it, try it in Form View and run more shifts, but you can\'t change it.') : null),
       h('button', { type: 'button', class: 'button small', onclick: () => hooks.showBrief() }, 'Read the brief'));
   }
 
@@ -131,12 +140,13 @@ export function mountDesignView(root, app, hooks) {
         attrs: { 'aria-label': `${section} section` },
         onpointerdown: (event) => {
           if (event.target !== body) return;
-          if (app.tool) placeTool(app.tool, section, event.offsetX, event.offsetY);
+          if (app.tool && !locked) placeTool(app.tool, section, event.offsetX, event.offsetY);
           else select(null);
         },
         ondragover: (event) => { if (event.dataTransfer.types.includes('text/plain')) event.preventDefault(); },
         ondrop: (event) => {
           event.preventDefault();
+          if (locked) return;
           const field = event.dataTransfer.getData('text/plain');
           const box = body.getBoundingClientRect();
           if (fieldNames.includes(field)) addField(field, section, event.clientX - box.left, event.clientY - box.top);
@@ -222,8 +232,11 @@ export function mountDesignView(root, app, hooks) {
           h('button', {
             type: 'button',
             class: 'fl-field',
-            draggable: true,
-            attrs: { title: `${field.dataType}. Drag onto the form, or press Enter to add it.`, 'aria-label': `${field.name} (${field.dataType}). Press Enter to add it to the form.` },
+            draggable: !locked,
+            disabled: locked,
+            attrs: locked
+              ? { title: `${field.dataType}. The form is locked.`, 'aria-label': `${field.name} (${field.dataType})` }
+              : { title: `${field.dataType}. Drag onto the form, or press Enter to add it.`, 'aria-label': `${field.name} (${field.dataType}). Press Enter to add it to the form.` },
             ondragstart: (event) => { event.dataTransfer.setData('text/plain', field.name); event.dataTransfer.effectAllowed = 'copy'; },
             // Enter (detail 0) or a double-click adds the field; a single click does nothing, as in Access.
             onclick: (event) => { if (event.detail === 0 || event.detail === 2) addFieldAtFreeSpot(field.name); },
@@ -237,12 +250,13 @@ export function mountDesignView(root, app, hooks) {
       design: app.design,
       selectedName: app.selected,
       level: app.level,
+      readOnly: locked,
       tables: app.db.tables,
       recordSourceFields: fieldNames,
       select: (name) => select(name),
       change: (key, value) => changeProperty(key, value),
       openBuilder: (control) => openBuilder(control),
-      openExpressionBuilder: app.level.expressionBuilder ? (control) => buildExpression(control) : null,
+      openExpressionBuilder: app.level.expressionBuilder && !locked ? (control) => buildExpression(control) : null,
     });
   }
 
@@ -285,6 +299,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   function chooseTool(tool, fromKeyboard) {
+    if (locked) return;
     if (fromKeyboard) {
       // Keyboard users can't click on the canvas, so place it in the next free spot.
       const spot = nextFreeSpot(app.design, tool);
@@ -297,6 +312,7 @@ export function mountDesignView(root, app, hooks) {
 
   async function placeTool(tool, section, x, y) {
     app.tool = null;
+    if (locked) return;
     let control;
     if (tool === 'ComboBox' && app.useWizards) {
       const settings = await comboBoxWizard({ tables: app.db.tables, recordSource: recordSource.name, recordSourceFields: storableFields });
@@ -331,6 +347,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   function addField(fieldName, section, x, y) {
+    if (locked) return;
     const field = findField(recordSource, fieldName);
     const type = field.dataType === 'Yes/No' ? 'CheckBox' : 'TextBox';
     const control = addControl(app.design, type, { section, left: x, top: y, controlSource: field.name, name: field.name, caption: field.name });
@@ -344,13 +361,14 @@ export function mountDesignView(root, app, hooks) {
   }
 
   function removeSelected() {
-    if (!app.selected) return;
+    if (locked || !app.selected) return;
     deleteControl(app.design, app.selected);
     app.selected = null;
     commit();
   }
 
   async function resetForm() {
+    if (locked) return;
     if (await confirmBox('Put the form back the way it was at the start of this level? Your changes will be lost.')) hooks.reset();
   }
 
@@ -358,6 +376,7 @@ export function mountDesignView(root, app, hooks) {
     if (event.button !== 0 || app.view !== 'design') return;
     event.preventDefault();
     if (app.selected !== control.name) select(control.name);
+    if (locked) return; // a locked form can be selected but not moved or resized
     const el = canvas.querySelector(`[data-name="${CSS.escape(control.name)}"]`);
     const resizing = event.target.classList.contains('dc-resize');
     const start = { x: event.clientX, y: event.clientY, left: control.left, top: control.top, width: control.width, height: control.height };
@@ -396,6 +415,7 @@ export function mountDesignView(root, app, hooks) {
     const moves = { ArrowLeft: [-GRID, 0], ArrowRight: [GRID, 0], ArrowUp: [0, -GRID], ArrowDown: [0, GRID] };
     if (moves[event.key]) {
       event.preventDefault();
+      if (locked) return;
       const [dx, dy] = moves[event.key];
       if (event.shiftKey) resizeControl(app.design, control.name, control.width + dx, control.height + dy);
       else moveControl(app.design, control.name, Math.max(0, control.left + dx), Math.max(0, control.top + dy));
@@ -414,6 +434,16 @@ export function mountDesignView(root, app, hooks) {
   }
 
   async function openBuilder(control) {
+    if (locked) {
+      if (!hasActions(control.onClick)) {
+        await messageBox('This button has no On Click macro.', { type: 'Information' });
+        return;
+      }
+      await openMacroView(app.design.name, control, {
+        note: 'Your form is locked because it scored full marks, so this macro can be read but not changed.',
+      });
+      return;
+    }
     const editable = (app.level.editableProperties ?? []).includes('onClick');
     if (!editable) {
       if (!hasActions(control.onClick)) {
@@ -436,6 +466,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   async function buildExpression(control) {
+    if (locked) return;
     const text = await openExpressionBuilder({ design: app.design, control, database: app.db, today: app.today });
     if (text === null) return;
     control.controlSource = text;
@@ -445,6 +476,7 @@ export function mountDesignView(root, app, hooks) {
 
   /** Access's Tab Order dialog: put the controls in the order Tab moves through them. */
   async function openTabOrder() {
+    if (locked) return;
     const sectionRank = (c) => SECTIONS.indexOf(c.section);
     let order = app.design.controls
       .filter((c) => c.tabIndex !== undefined && c.controlType !== 'Label')
@@ -498,6 +530,7 @@ export function mountDesignView(root, app, hooks) {
   }
 
   async function changeProperty(key, value) {
+    if (locked) return null;
     const control = app.selected ? findControl(app.design, app.selected) : null;
     const target = control ?? app.design;
 
