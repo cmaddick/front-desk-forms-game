@@ -89,6 +89,7 @@ def create_app(test_config=None):
         RATE_NICKNAMES="600 per minute",
         RATE_BOARD="1200 per minute",
         RATE_SCORES="10 per minute",
+        RATE_EXPORT="10 per minute",  # a student downloading their own results, per player
         # Nobody can build a form and run a shift faster than this, so quicker scores are refused.
         MIN_LEVEL_TIME_MS=15_000,
         # The live board checks for changes this often, and each stream lasts this long.

@@ -33,6 +33,41 @@ export async function api(method, path, body = undefined) {
   }
 }
 
+/**
+ * POST a JSON body and get a file back (such as a CSV download). Resolves with
+ * { ok: true, blob, filename } for a file, { ok: false, status, data } for an
+ * error reply (data holds the server's message), or { ok: false, offline: true }.
+ */
+export async function postForFile(path, body) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      let data = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+      return { ok: false, status: response.status, data };
+    }
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'download';
+    return { ok: true, status: response.status, blob: await response.blob(), filename };
+  } catch {
+    return { ok: false, offline: true, status: 0, data: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The server's friendly error message, or a general one. */
 export function errorMessage(result) {
   if (result.offline) return "We can't reach the Front Desk server. Check your connection.";

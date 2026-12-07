@@ -14,6 +14,7 @@ import { playQuestions } from './ui/questionsView.js';
 import { renderDebrief, activityEstimate } from './ui/debrief.js';
 import { mountJoinView } from './ui/joinView.js';
 import { renderLeaderboard } from './ui/leaderboardView.js';
+import { resultsDownload } from './ui/resultsDownload.js';
 import { api } from './net/api.js';
 import { currentPlayer, savePlayer, forgetPlayer, inRoom } from './net/player.js';
 import { submitScore, onScoreUpdate, startRetrying } from './net/scoreQueue.js';
@@ -343,6 +344,7 @@ function showDebrief(result, best) {
     nextLevelNote: nextLevelNote(),
     formLocked: app.formLocked,
     scoreStatus: statusLine,
+    resultsDownload: inRoom(app.player) ? resultsDownload(() => app.player.token) : null,
     estimate: currentEstimate(),
     estimateNote: estimateNote(),
   });
@@ -358,7 +360,9 @@ function showLeaderboard(back = showWelcome) {
   setCrumbs(app.pack.business.name, 'Leaderboard');
   const holder = h('div', { class: 'leaderboard-holder' });
   replaceChildren(root, h('div', { class: 'leaderboard-screen' },
-    h('button', { type: 'button', class: 'button', onclick: () => back() }, '◀ Back'),
+    h('div', { class: 'leaderboard-actions' },
+      h('button', { type: 'button', class: 'button', onclick: () => back() }, '◀ Back'),
+      app.player.removed ? null : resultsDownload(() => app.player.token)),
     holder));
   let board = null;
   let state = 'connecting';

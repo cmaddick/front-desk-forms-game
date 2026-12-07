@@ -11,18 +11,17 @@ Security (SPEC.md 8):
   changes behind the teacher's back.
 """
 
-import csv
-import io
 import sqlite3
 from functools import wraps
 from urllib.parse import urlsplit
 
-from flask import Blueprint, Response, current_app, jsonify, render_template, request, session
+from flask import Blueprint, current_app, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash
 
 from app import db as database
 from app import exam_marks
 from app import nicknames
+from app.csv_files import csv_download
 from app.extensions import limiter
 
 admin = Blueprint("admin", __name__)
@@ -297,12 +296,6 @@ def change_room(code):
     return jsonify(room=room_json(database.get_room(db, room["code"])))
 
 
-def safe_csv(value):
-    """Stop a spreadsheet treating a cell as a formula."""
-    text = str(value)
-    return f"'{text}" if text[:1] in ("=", "+", "-", "@") else text
-
-
 @admin.get("/api/admin/rooms/<code>/export.csv")
 @admin_required
 def export_csv(code):
@@ -311,26 +304,24 @@ def export_csv(code):
     One row per player and level: nickname, level, score, time and the points
     shown for each exam trait. Then one "overall" row per player with their
     total points and Activity 6 estimate (out of 14) and band. Nothing else is
-    stored to export.
+    stored to export (a student can download their own attempts: /api/me/export.csv).
     """
     db = database.get_db()
     room = find_room(db, code)
     counted = database.counted_score_rows(db, room["id"], room["attempt_mode"])
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["nickname", "level", "score", "time_seconds", "trait1_interface",
-                     "trait2_criteria_calculations", "trait3_validation_automation",
-                     "activity6_estimate_out_of_14", "activity6_band"])
+    header = ["nickname", "level", "score", "time_seconds", "trait1_interface",
+              "trait2_criteria_calculations", "trait3_validation_automation",
+              "activity6_estimate_out_of_14", "activity6_band"]
+    rows = []
     for row in counted:
         traits = row["traits"]
-        writer.writerow([safe_csv(row["nickname"]), row["level"], row["score"], round(row["time_ms"] / 1000),
-                         traits[1], traits[2], traits[3], "", ""])
+        rows.append([row["nickname"], row["level"], row["score"], round(row["time_ms"] / 1000),
+                     traits[1], traits[2], traits[3], "", ""])
     for player in player_estimates(db, room, counted):
         shown = {t["trait"]: t["earned"] for t in player["traits"]}
-        writer.writerow([safe_csv(player["nickname"]), "overall", player["points"], "",
-                         shown.get(1, ""), shown.get(2, ""), shown.get(3, ""), player["mark"], player["band"]])
-    filename = f"frontdesk-{room['code']}.csv"
-    return Response(output.getvalue(), mimetype="text/csv", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+        rows.append([player["nickname"], "overall", player["points"], "",
+                     shown.get(1, ""), shown.get(2, ""), shown.get(3, ""), player["mark"], player["band"]])
+    return csv_download(header, rows, f"frontdesk-{room['code']}.csv")
 
 
 # ---------------------------------------------------------------- moderation

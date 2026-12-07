@@ -11,7 +11,7 @@ const KEY = 'pendingScores';
 const RETRY_MS = 15000;
 const listeners = new Set();
 let timer = null;
-let sending = false;
+let sending = null; // the send in progress (a promise), or null
 
 function pending() {
   return storage.load(KEY, []);
@@ -50,24 +50,27 @@ export function submitScore(token, result) {
   return id;
 }
 
-/** Try to send everything in the queue. */
-export async function sendPending() {
-  if (sending) return;
-  sending = true;
-  try {
-    for (const entry of pending()) {
-      const reply = await api('POST', '/api/scores', entry.body);
-      const retryLater = reply.offline || reply.status === 429 || reply.status >= 500;
-      if (retryLater) {
-        tell({ id: entry.id, state: 'queued', message: reply.offline ? null : errorMessage(reply) });
-        break; // keep the order: try again later from here
-      }
-      setPending(pending().filter((other) => other.id !== entry.id));
-      if (reply.ok) tell({ id: entry.id, state: 'sent', counts: reply.data?.counts !== false });
-      else tell({ id: entry.id, state: 'refused', message: errorMessage(reply) });
+/**
+ * Try to send everything in the queue. Resolves when this try is over, so a
+ * caller can wait for it (the results download does). If a try is already
+ * running, you get that one rather than a second.
+ */
+export function sendPending() {
+  if (!sending) sending = sendQueue().finally(() => { sending = null; });
+  return sending;
+}
+
+async function sendQueue() {
+  for (const entry of pending()) {
+    const reply = await api('POST', '/api/scores', entry.body);
+    const retryLater = reply.offline || reply.status === 429 || reply.status >= 500;
+    if (retryLater) {
+      tell({ id: entry.id, state: 'queued', message: reply.offline ? null : errorMessage(reply) });
+      break; // keep the order: try again later from here
     }
-  } finally {
-    sending = false;
+    setPending(pending().filter((other) => other.id !== entry.id));
+    if (reply.ok) tell({ id: entry.id, state: 'sent', counts: reply.data?.counts !== false });
+    else tell({ id: entry.id, state: 'refused', message: errorMessage(reply) });
   }
 }
 
