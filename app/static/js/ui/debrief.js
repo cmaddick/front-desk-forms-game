@@ -79,11 +79,12 @@ function recordsTable(result, fields, tableName) {
 
 /**
  * Show the debrief.
- * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked }
+ * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked,
+ *   scoreStatus and resultsDownload (elements to show, or null) }
  */
 export function renderDebrief(root, {
   level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null, onNextLevel = null,
-  formLocked = false,
+  formLocked = false, resultsDownload = null,
 }) {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
@@ -102,6 +103,7 @@ export function renderDebrief(root, {
       h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, formLocked ? '◀ View your form' : '◀ Back to Design View'),
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
       onLeaderboard ? h('button', { type: 'button', class: 'button', onclick: onLeaderboard }, 'Leaderboard') : null,
+      resultsDownload,
       h('button', { type: 'button', class: 'button', disabled: !onNextLevel, onclick: onNextLevel, attrs: { title: onNextLevel ? null : nextLevelNote } }, 'Next level ▶'),
       !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
     scoreStatus,
