@@ -221,6 +221,47 @@ function findCall(node, name) {
   return null;
 }
 
+/** The Label attached to a control (it moves and is deleted with it, as in Access). */
+function attachedLabel(design, controlName) {
+  return (design.controls ?? []).find(
+    (control) => control.controlType === 'Label' && control.attachedTo && sameName(control.attachedTo, controlName),
+  ) ?? null;
+}
+
+/** A Label's Caption without spaces at either end or a trailing colon ("Hours:" -> "Hours"). */
+function captionText(label) {
+  return String(label?.caption ?? '').trim().replace(/:$/, '').trim();
+}
+
+/** "“Date of birth”" */
+const quoted = (text) => `“${text}”`;
+
+/**
+ * The controls the submit macro checks with IsNull, in order: IsNull([Hours])
+ * and [Hours] Is Null both count. These are the form's required fields.
+ */
+function isNullTargets(design) {
+  const names = [];
+  const add = (name) => { if (!names.some((n) => sameName(n, name))) names.push(name); };
+  const isNullTest = (node) => (node?.type === 'call' && node.key === 'isnull') || (node?.type === 'isNull' && !node.negated);
+  const visit = (node) => {
+    if (!node) return;
+    // Not IsNull([X]) means the opposite: X has a value, so it doesn't make X required.
+    if (node.type === 'not' && isNullTest(node.operand)) return;
+    if (node.type === 'call' && node.key === 'isnull') collectReferences(node.args[0]).forEach(add);
+    if (node.type === 'isNull' && !node.negated) collectReferences(node.operand).forEach(add);
+    for (const child of [node.left, node.right, node.operand, ...(node.args ?? [])]) visit(child);
+  };
+  for (const branch of submitMacroIf(design)?.branches ?? []) {
+    try {
+      visit(parseExpression(branch.condition ?? ''));
+    } catch (error) {
+      if (!(error instanceof ExpressionError)) throw error;
+    }
+  }
+  return names;
+}
+
 const pass = (explanation = '') => ({ fraction: 1, explanation });
 const failCheck = (explanation) => ({ fraction: 0, explanation });
 
@@ -390,6 +431,85 @@ const CHECKS = {
     return { fraction: (parts - problems.length) / parts, explanation: `${check.control} uses ${check.fn}, but ${problems.join('; ')}.` };
   },
 
+  // Trait 1: a Label in the Form Header that says what the form is for. A
+  // Caption left as the form's name (frmAddMember) or the Label's own name
+  // (Label3, what Access puts in a new Label) isn't a title.
+  formTitle(check, design) {
+    const titles = (design.controls ?? []).filter((control) => control.controlType === 'Label'
+      && control.section === 'Form Header'
+      && captionText(control) !== ''
+      && !sameName(captionText(control), design.name)
+      && !sameName(captionText(control), control.name));
+    return titles.length > 0
+      ? pass(`The Form Header has a title: ${quoted(titles[0].caption.trim())}.`)
+      : failCheck(check.hint ?? 'Add a Label to the Form Header and give it a Caption that says what the form is for, not the form\'s name.');
+  },
+
+  // Trait 1: the Labels for multi-word fields say more than the raw field name.
+  labelCaptions(check, design) {
+    const unclear = [];
+    for (const fieldName of check.fields) {
+      const control = findControlForField(design, fieldName);
+      if (!control) {
+        unclear.push(`there's no control for ${fieldName}`);
+        continue;
+      }
+      const label = attachedLabel(design, control.name);
+      const caption = captionText(label);
+      if (!label || caption === '') unclear.push(`${control.name} has no Label`);
+      else if (sameName(caption, fieldName)) unclear.push(`${label.name} says ${quoted(label.caption)}`);
+    }
+    const fraction = (check.fields.length - unclear.length) / check.fields.length;
+    return unclear.length === 0
+      ? pass('Every Label says what goes in the box in plain words.')
+      : { fraction, explanation: `${check.hint ?? 'Change each Label\'s Caption to plain words (Property Sheet, Format tab), such as “Date of birth” instead of DateOfBirth'}: ${unclear.join('; ')}.` };
+  },
+
+  // Trait 1: every control the submit macro checks with IsNull has an asterisk
+  // in its Label. A "* required" note on the form is a nice touch, not needed.
+  requiredMarked(check, design) {
+    const required = isNullTargets(design);
+    if (required.length === 0) return failCheck('The submit macro doesn\'t check any control with IsNull yet, so there are no required fields to mark.');
+    const unmarked = [];
+    let example = 'Hours *';
+    for (const name of required) {
+      const control = findControl(design, name);
+      const label = control ? attachedLabel(design, control.name) : null;
+      if (!label || !String(label.caption ?? '').includes('*')) {
+        if (unmarked.length === 0 && captionText(label)) example = `${captionText(label)} *`;
+        unmarked.push(control ? control.name : name);
+      }
+    }
+    const note = (design.controls ?? []).find((control) => control.controlType === 'Label'
+      && String(control.caption ?? '').includes('*') && /required/i.test(control.caption ?? ''));
+    const bonus = note ? `Nice touch: the ${quoted(note.caption.trim())} note tells users what the asterisks mean.` : null;
+    const fraction = (required.length - unmarked.length) / required.length;
+    if (unmarked.length === 0) return { ...pass(`Every required field (${listNames(required)}) has an asterisk (*) in its Label.`), bonus };
+    return {
+      fraction,
+      bonus,
+      explanation: `The macro checks ${listNames(required)} with IsNull, so they must be filled in. Add an asterisk (*) to the Caption of the Label for ${listNames(unmarked)}, such as ${quoted(example)}.`,
+    };
+  },
+
+  // Trait 1: each control is about as wide as what it holds. check.widths gives
+  // each field's sensible range in pixels (37.8 to a centimetre).
+  controlWidth(check, design) {
+    const problems = [];
+    const fields = Object.keys(check.widths);
+    for (const fieldName of fields) {
+      const { min, max } = check.widths[fieldName];
+      const control = findControlForField(design, fieldName);
+      if (!control) problems.push(`there's no control for ${fieldName}`);
+      else if ((control.width ?? 0) > max) problems.push(`${control.name} is too wide for what it holds`);
+      else if ((control.width ?? 0) < min) problems.push(`${control.name} is too narrow to show what it holds`);
+    }
+    const fraction = (fields.length - problems.length) / fields.length;
+    return problems.length === 0
+      ? pass('Every control is a sensible width for what it holds.')
+      : { fraction, explanation: `${check.hint ?? 'Resize the controls to fit what they hold'}: ${problems.join('; ')}.` };
+  },
+
   tabOrder(check, design) {
     const controls = check.order.map((name) => findControl(design, name) ?? findControlForField(design, name));
     if (controls.some((control) => !control)) return failCheck('Some controls are missing, so the Tab Order can\'t be checked.');
@@ -408,7 +528,7 @@ export function checkDesign(level, design) {
   return (level.designChecks ?? []).map((check) => {
     const run = CHECKS[check.type];
     if (!run) throw new Error(`Unknown design check type ${check.type}`);
-    const { fraction, explanation } = run(check, design, level);
+    const { fraction, explanation, bonus = null } = run(check, design, level);
     const earned = Math.round(check.points * fraction * 10) / 10;
     return {
       id: check.id,
@@ -417,6 +537,7 @@ export function checkDesign(level, design) {
       earned,
       passed: fraction === 1,
       explanation,
+      bonus, // praise for something extra (a "Nice touch" line); it earns no points
       mistakeKey: fraction === 1 ? null : `${level.id}:design:${check.id}`,
     };
   });

@@ -67,8 +67,15 @@ export function sectionHeight(design, section) {
   return Math.max(MIN_SECTION_HEIGHT[section], snap(needed + GRID));
 }
 
-/** A free spot near the bottom of the Detail section, for controls added with the keyboard. */
-export function nextFreeSpot(design) {
+/**
+ * A free spot for a control added with the keyboard: near the bottom of the
+ * Detail section. A Label goes in the Form Header while that is empty, so a
+ * keyboard user can give the form a title (they can't drag between sections).
+ */
+export function nextFreeSpot(design, controlType = null) {
+  if (controlType === 'Label' && !design.controls.some((c) => c.section === 'Form Header')) {
+    return { section: 'Form Header', left: 24, top: 16 };
+  }
   const detail = design.controls.filter((c) => c.section === 'Detail');
   const bottom = detail.length ? Math.max(...detail.map((c) => (c.top ?? 0) + (c.height ?? 24))) : 0;
   return { section: 'Detail', left: 24, top: snap(bottom + 2 * GRID) };

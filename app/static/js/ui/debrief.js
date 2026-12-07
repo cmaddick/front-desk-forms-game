@@ -190,6 +190,7 @@ export function renderDebrief(root, {
             mark(check.passed),
             h('div', {},
               h('div', { class: 'check-label' }, `${check.label} `, h('span', { class: 'points' }, `${check.earned} / ${check.points}`)),
-              check.passed ? null : h('div', { class: 'verdict-why' }, check.explanation)))))))),
+              check.passed ? null : h('div', { class: 'verdict-why' }, check.explanation),
+              check.bonus ? h('div', { class: 'check-bonus' }, check.bonus) : null))))))),
     examMarkSection(level, result, estimate, estimateNote)));
 }

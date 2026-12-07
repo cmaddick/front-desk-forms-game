@@ -402,7 +402,7 @@
       "properties": {
         "trait": { "$ref": "#/$defs/trait" },
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-        "type": { "enum": ["controlType", "comboShowsAndStores", "controlProperty", "formProperty", "controlsNamedAfterFields", "buttonName", "messagesExplainFix", "goToMatchesCondition", "elseCompletesSave", "tabOrder", "subform", "calculatedControl"] },
+        "type": { "enum": ["controlType", "comboShowsAndStores", "controlProperty", "formProperty", "controlsNamedAfterFields", "buttonName", "messagesExplainFix", "goToMatchesCondition", "elseCompletesSave", "tabOrder", "subform", "calculatedControl", "formTitle", "labelCaptions", "requiredMarked", "controlWidth"] },
         "aspect": { "enum": ["source", "name", "linkMaster", "linkChild"] },
         "fn": { "enum": ["DCount", "DSum", "DAvg", "DMax", "DMin", "DLookup"] },
         "domain": { "type": "string" },
@@ -421,7 +421,19 @@
         "property": { "enum": ["defaultValue", "enabled", "locked", "tabStop", "dataEntry"] },
         "equals": { "type": ["string", "boolean"] },
         "expected": { "type": "string" },
-        "order": { "type": "array", "items": { "type": "string" } }
+        "order": { "type": "array", "items": { "type": "string" } },
+        "widths": {
+          "description": "controlWidth: each field's sensible width range in pixels (37.8 to a centimetre).",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/accessName" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["min", "max"],
+            "additionalProperties": false,
+            "properties": { "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } }
+          }
+        }
       },
       "additionalProperties": false
     }

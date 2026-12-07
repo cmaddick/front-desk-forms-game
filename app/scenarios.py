@@ -180,6 +180,12 @@ def cross_reference_problems(pack):
             problems.extend(_queue_problems(level, table))
         else:
             problems.extend(_questions_problems(level, table, tables))
+        for check in level["designChecks"]:
+            for field_name, width in check.get("widths", {}).items():
+                if _find(table["fields"], field_name) is None:
+                    problems.append(f"level {level['id']}: check {check['id']} gives a width for {field_name}, which isn't in {table['name']}.")
+                if width["min"] > width["max"]:
+                    problems.append(f"level {level['id']}: check {check['id']}: {field_name}'s min width is more than its max.")
         points = sum(check["points"] for check in level["designChecks"])
         if points != 30:
             problems.append(f"level {level['id']}: design checks add up to {points} points, not 30.")

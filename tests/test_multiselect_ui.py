@@ -111,7 +111,8 @@ def test_ctrl_a_selects_everything_and_arrow_keys_move_and_resize_it(game):
     control(game, "Surname").click()
     game.keyboard.press("Control+a")
     names = selected_names(game)
-    assert {"FirstName", "Surname", "Mobile", "lblFirstName", "lblTitle", "cmdSubmit"} <= set(names)
+    # Level 1 has no title to begin with (issue #17), so the Form Footer's button stands in for the other sections.
+    assert {"FirstName", "Surname", "Mobile", "lblFirstName", "cmdSubmit"} <= set(names)
 
     before = {n: saved(game, n) for n in ("FirstName", "Mobile", "cmdSubmit")}
     game.keyboard.press("ArrowRight")

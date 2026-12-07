@@ -118,8 +118,25 @@ def test_text_boxes_everywhere_let_bad_data_in(game):
     assert game.get_by_text("Wrong data").first.is_visible()
 
 
+def set_caption(page, caption):
+    """Set the selected control's Caption in the Property Sheet."""
+    box = page.locator("#prop-caption")
+    box.fill(caption)
+    box.press("Enter")
+
+
+def add_title(page, caption):
+    """Add a Label with the keyboard (it goes in the empty Form Header) and give it a Caption."""
+    page.get_by_role("button", name="Label", exact=True).press("Enter")
+    header = page.locator(".section-body[data-section='Form Header']")
+    expect(header.locator(".dc-label")).to_have_count(1)
+    set_caption(page, caption)
+    expect(header.locator(".dc-label")).to_have_text(caption)
+
+
 def test_level1_model_answer_through_the_ui(game):
-    """Text Boxes for the plain fields, a Combo Box (with the wizard) and a Check Box."""
+    """Text Boxes for the plain fields, a Combo Box (with the wizard) and a Check Box,
+    clear Labels and a title."""
     open_level1(game)
     for name in PLAIN_FIELDS + ["Inducted"]:
         add_field(game, name)
@@ -128,10 +145,27 @@ def test_level1_model_answer_through_the_ui(game):
     expect(game.locator(".checklist .pane-title")).to_have_text("Fields to place (6 of 6)")
     expect(checklist_entry(game, "MembershipTypeID")).to_contain_text("Combo Box")
 
+    expect(canvas_control(game, "lblDateOfBirth")).to_have_text("DateOfBirth")  # Access uses the field name
+    for label, caption in [("lblFirstName", "First name"), ("lblDateOfBirth", "Date of birth")]:
+        canvas_control(game, label).click()
+        set_caption(game, caption)
+        expect(canvas_control(game, label)).to_have_text(caption)
+    add_title(game, "Add a new member")
+
     result = run_shift(game)
-    assert result["score"] == 100, result["verdicts"]
+    assert result["score"] == 100, [r for r in result["designResults"] if not r["passed"]]
     assert game.locator(".score-card.total .score-value").inner_text().startswith("100")
     assert game.locator("tr.row-bad").count() == 0
+
+
+def test_level1_debrief_asks_for_a_title_and_clear_labels(game):
+    open_level1(game)
+    for name in PLAIN_FIELDS:
+        add_field(game, name)
+    run_shift(game)
+    design = game.locator("section[aria-labelledby='debrief-design']")
+    expect(design.locator(".check", has_text="The form has a title in the Form Header")).to_contain_text("frmAddMember, isn't a title")
+    expect(design.locator(".check", has_text="Labels use plain words")).to_contain_text("lblDateOfBirth says “DateOfBirth”")
 
 
 def test_option_group_wizard_protects_data_but_loses_design_marks(game):
@@ -150,7 +184,9 @@ def test_option_group_wizard_protects_data_but_loses_design_marks(game):
 
     result = run_shift(game)
     assert result["dataQuality"]["points"] == 70
-    assert result["design"]["points"] == 22
+    failed = {r["id"]: r for r in result["designResults"] if not r["passed"]}
+    assert set(failed) == {"type-control", "type-combo", "labels", "title"}  # no title or Label captions set here
+    assert failed["type-control"]["earned"] == 5  # directed input, but not the best choice
 
 
 def test_validation_properties_are_always_greyed_out(game):
@@ -232,6 +268,10 @@ def build_level1_model_answer(page):
     for name in PLAIN_FIELDS + ["Inducted"]:
         add_field(page, name)
     add_membership_combo(page)
+    for label, caption in [("lblFirstName", "First name"), ("lblDateOfBirth", "Date of birth")]:
+        canvas_control(page, label).click()
+        set_caption(page, caption)
+    add_title(page, "Add a new member")
 
 
 def test_full_marks_locks_the_form(game):
