@@ -11,7 +11,7 @@ import { copyDesign } from './ui/designModel.js';
 import { mountDesignView } from './ui/designView.js';
 import { playShift } from './ui/shiftView.js';
 import { playQuestions } from './ui/questionsView.js';
-import { renderDebrief } from './ui/debrief.js';
+import { renderDebrief, activityEstimate } from './ui/debrief.js';
 import { mountJoinView } from './ui/joinView.js';
 import { renderLeaderboard } from './ui/leaderboardView.js';
 import { api } from './net/api.js';
@@ -133,6 +133,29 @@ function levelState(level) {
   return { playable: true };
 }
 
+/** The levels the Activity 6 estimate covers: the ones that can be played here (open in the room). */
+function estimateLevels() {
+  return app.pack.levels.filter((level) => levelState(level).playable);
+}
+
+/**
+ * The Activity 6 estimate from the best result on each level in this tab (SPEC.md 4.7).
+ * The leaderboard works out the same thing on the server from the scores that count.
+ */
+function currentEstimate() {
+  const levels = estimateLevels();
+  const evidence = Object.fromEntries(levels.map((level) => [level.id, storage.load(`traits:${level.id}`, null)]));
+  return engine.estimateActivity6(levels, evidence);
+}
+
+function estimateNote() {
+  const levels = estimateLevels();
+  const played = levels.filter((level) => storage.load(`traits:${level.id}`, null) !== null).length;
+  const where = inRoom(app.player) ? 'open in this room' : 'in the game';
+  const more = played < levels.length ? ' Levels you haven\'t played yet count as nothing shown, so play them all to reach the top band.' : '';
+  return `From your best result on each level ${where} (${played} of ${levels.length} played). It's only an estimate: in the exam an examiner judges your forms as a whole.${more}`;
+}
+
 async function leaveRoom() {
   const message = inRoom(app.player)
     ? `Leave room ${app.player.roomCode}? Your scores stay on the leaderboard, but you'll need a new nickname to join again.`
@@ -155,6 +178,9 @@ function showWelcome() {
       : h('p', { class: 'lead' }, 'You\'re practising: scores stay on this computer.'),
     frozen ? h('p', { class: 'notice' }, 'Your teacher has frozen this room. You can still play, but new scores won\'t be added.') : null,
     h('div', { class: 'business-brief' }, h('h2', {}, app.pack.business.name), h('p', {}, app.pack.business.brief)),
+    estimateLevels().some((level) => storage.load(`traits:${level.id}`, null) !== null)
+      ? h('section', { class: 'exam-mark welcome-estimate', attrs: { 'aria-label': 'Exam-style mark' } }, activityEstimate(currentEstimate(), estimateNote()))
+      : null,
     h('h2', {}, 'Levels'),
     h('ol', { class: 'level-list' }, app.pack.levels.map((level) => {
       const { playable, note } = levelState(level);
@@ -249,8 +275,12 @@ async function startShift() {
   storage.save('speed', app.speed);
 
   const bestKey = `best:${app.level.id}`;
-  const best = Math.max(result.score, storage.load(bestKey, 0));
+  const previousBest = storage.load(bestKey, null);
+  const best = Math.max(result.score, previousBest ?? 0);
   storage.save(bestKey, best);
+  // Keep the exam-style evidence from the best result, as the leaderboard does.
+  const traitsKey = `traits:${app.level.id}`;
+  if (result.score >= (previousBest ?? 0) || storage.load(traitsKey, null) === null) storage.save(traitsKey, result.traits);
   // Full marks: lock the form so it can't be changed after the perfect run.
   if (result.score >= result.maxScore) {
     storage.save(`complete:${app.level.id}`, true);
@@ -313,6 +343,8 @@ function showDebrief(result, best) {
     nextLevelNote: nextLevelNote(),
     formLocked: app.formLocked,
     scoreStatus: statusLine,
+    estimate: currentEstimate(),
+    estimateNote: estimateNote(),
   });
   sendResult(result, statusLine);
   root.querySelector('.debrief h2')?.setAttribute('tabindex', '-1');

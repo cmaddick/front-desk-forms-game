@@ -215,7 +215,7 @@ At `/admin`, after logging in with the admin password:
   - **Rename** gives a player one of three new generated nicknames.
   - **Remove** takes a player off the board.
   - **Delete** removes a single score.
-- **Export CSV:** nickname, level, score and time in seconds.
+- **Export CSV:** one row per player and level (nickname, level, score, time in seconds and the points shown for each exam trait), then an `overall` row per player with their total points, Activity 6 estimate out of 14 and band. The estimate (SPEC.md 4.7) is a guide to how the work would sit in the exam's bands, not a real mark.
 - **Most common mistakes:** for example "18 of 27 let Hours = 5 through", from each player's first attempt.
 
 The login lasts 8 hours. The cookie is HttpOnly, SameSite=Strict and Secure, and login attempts are limited to 5 a minute and 30 an hour.
@@ -226,7 +226,7 @@ The app bar's **Theme** list has Light (the default), Dark, High contrast and Ma
 
 ## How the leaderboard works
 
-- Each room has an Overall tab and a tab per open level. Higher scores rank first, and time only breaks ties.
+- Each room has an Overall tab and a tab per open level. Higher scores rank first, and time only breaks ties. The Overall tab also shows each player's exam-style Activity 6 estimate out of 14 and its band; it doesn't change the order.
 - Boards update live through Server-Sent Events. If the stream is blocked, the page checks every 5 seconds instead.
 - If the server can't be reached, the game carries on. Scores wait in the browser and are sent when the connection comes back, and the board says "Leaderboard offline".
 - The server refuses scores above 100, times under 15 seconds, levels that aren't open, and anything from a frozen or closed room. Each player can send 10 scores a minute.

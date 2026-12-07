@@ -7,6 +7,15 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 ### Added
 
 - **Select several controls at once in Design View** (#3), as in Access. Shift+click or Ctrl+click adds a control to the selection or takes it out, dragging a box on an empty part of a section selects every control the box touches, and Ctrl+A selects them all. Dragging, the resize handle, the arrow keys (Shift + arrow keys to resize) and Delete then act on the whole selection. Attached labels move with their controls. The Property Sheet shows "Multiple selection".
+- **Exam-style marks** (#5): alongside the points, the game estimates a mark out of 14 for Activity 6 (Interface and functionality), in the exam's bands, using positive marking (SPEC.md 4.7).
+  - The debrief shows what the level gives evidence for under each trait (Interface; Criteria and calculations; Validation and automation), its band and what's still to show, plus the overall estimate. The level list shows the estimate too.
+  - The Overall tab of the leaderboard shows each player's estimate and band next to their points. The ranking still uses points.
+  - The dashboard's player list shows each player's estimate. To fit beside the board at 1366 × 768, its level columns are now headed L1, L2 and so on, and the list scrolls when the room is big. The CSV export adds the points for each trait and an `overall` row per player with their estimate and band.
+  - Each design check and each level's customers are tagged with a `trait` in the scenario pack, so the teacher can change what counts towards which trait without code.
+
+### On the server
+
+- The database gets three new columns (`trait1`, `trait2`, `trait3` on `scores`) by itself when the app starts. Nothing to do beyond the usual update. Scores sent before the update count as nothing shown towards the estimate.
 
 ### Fixed
 

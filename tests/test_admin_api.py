@@ -54,8 +54,11 @@ def join(client, code, nickname):
     return client.post(f"/api/rooms/{code}/join", json={"nickname": nickname}).get_json()
 
 
-def submit(client, token, level="level1", score=50, mistakes=()):
-    return client.post("/api/scores", json={"token": token, "level": level, "score": score, "timeMs": 60_000, "mistakeKeys": list(mistakes)})
+def submit(client, token, level="level1", score=50, mistakes=(), traits=None):
+    body = {"token": token, "level": level, "score": score, "timeMs": 60_000, "mistakeKeys": list(mistakes)}
+    if traits is not None:
+        body["traits"] = traits
+    return client.post("/api/scores", json=body)
 
 
 def detail(teacher, code):
@@ -246,19 +249,42 @@ def test_delete_one_score(teacher, client):
 # ------------------------------------------------------------------ export and mistakes
 
 def test_csv_export(teacher, client):
-    code = new_room(teacher)
+    code = new_room(teacher, openLevels=["level1", "level2"])
     for name, score in [("Calm Otter", 70), ("Bold Wren", 90)]:
         token = join(client, code, name)["token"]
-        submit(client, token, score=score - 30)
-        submit(client, token, score=score)
+        submit(client, token, score=score - 30, traits={"1": score - 30})
+        submit(client, token, score=score, traits={"1": score - 4, "3": 4})
     reply = teacher.get(f"/api/admin/rooms/{code}/export.csv")
     assert reply.mimetype == "text/csv"
     assert f'filename="frontdesk-{code}.csv"' in reply.headers["Content-Disposition"]
     rows = list(csv.DictReader(io.StringIO(reply.get_data(as_text=True))))
+    level_row = {"time_seconds": "60", "trait2_criteria_calculations": "0", "trait3_validation_automation": "4",
+                 "activity6_estimate_out_of_14": "", "activity6_band": ""}
+    # Levels 1 and 2 can't show trait 2 at all, so it's blank on the overall rows.
+    overall_row = {"level": "overall", "time_seconds": "", "trait2_criteria_calculations": "", "trait3_validation_automation": "4"}
     assert rows == [
-        {"nickname": "Bold Wren", "level": "level1", "score": "90", "time_seconds": "60"},
-        {"nickname": "Calm Otter", "level": "level1", "score": "70", "time_seconds": "60"},
+        {"nickname": "Bold Wren", "level": "level1", "score": "90", "trait1_interface": "86", **level_row},
+        {"nickname": "Calm Otter", "level": "level1", "score": "70", "trait1_interface": "66", **level_row},
+        # The room has levels 1 and 2 open, so the estimate counts what Level 2 could have shown too.
+        {"nickname": "Bold Wren", "score": "90", "trait1_interface": "86", **overall_row,
+         "activity6_estimate_out_of_14": "6", "activity6_band": "2"},
+        {"nickname": "Calm Otter", "score": "70", "trait1_interface": "66", **overall_row,
+         "activity6_estimate_out_of_14": "4", "activity6_band": "1"},
     ]
+
+
+def test_room_detail_has_each_players_estimate(teacher, client):
+    code = new_room(teacher, openLevels=["level1", "level2"])
+    token = join(client, code, "Calm Otter")["token"]
+    submit(client, token, score=100, traits={"1": 96, "3": 4})
+    join(client, code, "Bold Wren")
+    data = detail(teacher, code)
+    assert data["estimateMax"] == 14
+    estimates = {e["nickname"]: e for e in data["estimates"]}
+    assert estimates["Bold Wren"]["mark"] == 0 and estimates["Bold Wren"]["levelsPlayed"] == 0
+    calm = estimates["Calm Otter"]
+    assert (calm["points"], calm["levelsPlayed"], calm["mark"], calm["band"]) == (100, 1, 6, 2)
+    assert [(t["trait"], t["earned"], t["max"]) for t in calm["traits"]] == [(1, 96, 112), (3, 4, 88)]
 
 
 def test_mistake_summary_reads_like_18_of_27(teacher, client):

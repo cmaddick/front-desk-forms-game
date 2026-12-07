@@ -5,6 +5,8 @@
 //   blocked) earns its share. A wrong outcome (bad record let in, good record
 //   rejected, saved with wrong data or typed over) earns nothing and also loses
 //   half a share. So an over-strict macro loses marks as well as a loose one.
+//   The exam-style estimate (examMarks.js) uses positivePoints instead, which
+//   leave out that penalty, because the exam marks positively.
 //
 //   Design, up to 30 points, from the level's design checks in the pack.
 //
@@ -170,13 +172,14 @@ export function judgeShift(level, queueItems, shift, { today, database, design =
 /** Data quality points from the verdicts (up to 70). */
 export function scoreDataQuality(verdicts) {
   const requests = verdicts.filter((v) => v.scored && v.outcome !== 'existingChanged');
-  if (requests.length === 0) return { points: 0, max: DATA_QUALITY_MAX, share: 0, right: 0, wrong: 0 };
+  if (requests.length === 0) return { points: 0, positivePoints: 0, max: DATA_QUALITY_MAX, share: 0, right: 0, wrong: 0 };
   const share = DATA_QUALITY_MAX / requests.length;
   const right = requests.filter((v) => v.correct).length;
   const wrong = verdicts.filter((v) => v.scored && !v.correct).length;
   const raw = right * share - wrong * share * WRONG_PENALTY;
   const points = Math.max(0, Math.min(DATA_QUALITY_MAX, Math.round(raw)));
-  return { points, max: DATA_QUALITY_MAX, share, right, wrong };
+  const positivePoints = Math.round(right * share); // no penalty: used for the exam-style estimate
+  return { points, positivePoints, max: DATA_QUALITY_MAX, share, right, wrong };
 }
 
 // ---------------------------------------------------------------- design checks
@@ -437,9 +440,10 @@ export function collectMistakeKeys(verdicts, designResults) {
 
 /** Form B levels: points for each customer question the form answers correctly (up to 70). */
 export function scoreQuestions(answers) {
-  if (answers.length === 0) return { points: 0, max: DATA_QUALITY_MAX, right: 0, wrong: 0 };
+  if (answers.length === 0) return { points: 0, positivePoints: 0, max: DATA_QUALITY_MAX, right: 0, wrong: 0 };
   const right = answers.filter((answer) => answer.correct).length;
-  return { points: Math.round((right / answers.length) * DATA_QUALITY_MAX), max: DATA_QUALITY_MAX, right, wrong: answers.length - right };
+  const points = Math.round((right / answers.length) * DATA_QUALITY_MAX);
+  return { points, positivePoints: points, max: DATA_QUALITY_MAX, right, wrong: answers.length - right };
 }
 
 /** Leaderboard order: higher score first; time only breaks ties (faster first). */

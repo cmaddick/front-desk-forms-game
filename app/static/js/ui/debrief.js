@@ -4,6 +4,9 @@
 
 import { h, replaceChildren } from './dom.js';
 import { displayValue } from './formView.js';
+import {
+  TRAITS, TRAIT_NAMES, BAND_DESCRIPTORS, levelTraitMax, markFor, bandFor,
+} from '../engine/index.js';
 
 const OUTCOMES = {
   saved: { label: 'Saved correctly', good: true },
@@ -77,13 +80,65 @@ function recordsTable(result, fields, tableName) {
     }))));
 }
 
+/** What this level still has to show for one trait: the data part if it wasn't perfect, and the checks not passed. */
+function stillToShow(level, result, trait) {
+  const gaps = [];
+  const data = level.queue ?? level.questions;
+  if (data?.trait === trait) {
+    const scored = result.verdicts.filter((v) => v.scored && v.outcome !== 'existingChanged');
+    const missed = scored.filter((v) => !v.correct).length;
+    if (missed > 0) gaps.push(`${missed} of ${scored.length} customers weren't handled correctly`);
+  }
+  const traitOf = new Map((level.designChecks ?? []).map((check) => [check.id, check.trait]));
+  for (const check of result.designResults) {
+    if (!check.passed && traitOf.get(check.id) === trait) gaps.push(check.label);
+  }
+  return gaps;
+}
+
+/**
+ * The exam-style mark: what this level shows towards each Activity 6 trait,
+ * and the overall estimate from the student's best results (SPEC.md 4.7).
+ */
+export function examMarkSection(level, result, estimate, estimateNote) {
+  const maxima = levelTraitMax(level);
+  const traits = TRAITS.filter((trait) => maxima[trait] > 0);
+  return h('section', { class: 'exam-mark', attrs: { 'aria-labelledby': 'debrief-exam' } },
+    h('h3', { id: 'debrief-exam' }, 'Exam-style mark'),
+    h('p', { class: 'note' }, 'In the exam, Activity 6 (Interface and functionality) is marked out of 14 in four bands, by what your forms show. Nothing is taken away for mistakes. This level gives evidence for:'),
+    h('table', { class: 'exam-traits' },
+      h('thead', {}, h('tr', {}, ['Trait', 'This level', 'Band', 'Still to show'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, traits.map((trait) => {
+        const earned = result.traits?.[trait] ?? 0;
+        const mark = markFor(earned / maxima[trait]);
+        const gaps = stillToShow(level, result, trait);
+        return h('tr', {},
+          h('th', { scope: 'row' }, `${trait}. ${TRAIT_NAMES[trait]}`),
+          h('td', { class: 'exam-points' }, `${earned} / ${maxima[trait]}`),
+          h('td', { class: 'exam-band' }, `Band ${bandFor(mark)}`, h('div', { class: 'exam-descriptor' }, BAND_DESCRIPTORS[bandFor(mark)])),
+          h('td', { class: 'wrap' }, gaps.length === 0 ? 'Nothing: it\'s all there.' : gaps.join('; ')));
+      }))),
+    estimate ? activityEstimate(estimate, estimateNote) : null);
+}
+
+/** The overall Activity 6 estimate: a mark out of 14, its band and each trait's band. */
+export function activityEstimate(estimate, note = null) {
+  return h('div', { class: 'exam-estimate' },
+    h('p', { class: 'exam-estimate-mark' },
+      h('strong', {}, `Activity 6 estimate: ${estimate.mark} / ${estimate.max} (Band ${estimate.band})`),
+      ` ${BAND_DESCRIPTORS[estimate.band]}`),
+    estimate.traits.length ? h('p', { class: 'note' }, estimate.traits.map((t) => `${t.name}: Band ${t.band}`).join(' · ')) : null,
+    note ? h('p', { class: 'note' }, note) : null);
+}
+
 /**
  * Show the debrief.
- * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked }
+ * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked,
+ *            estimate (the Activity 6 estimate from examMarks.js), estimateNote }
  */
 export function renderDebrief(root, {
   level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null, onNextLevel = null,
-  formLocked = false,
+  formLocked = false, estimate = null, estimateNote = null,
 }) {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
@@ -97,7 +152,9 @@ export function renderDebrief(root, {
       h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Data quality'), h('div', { class: 'score-value' }, `${result.dataQuality.points}`, h('span', {}, ` / ${result.dataQuality.max}`))),
       h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Design'), h('div', { class: 'score-value' }, `${result.design.points}`, h('span', {}, ` / ${result.design.max}`))),
       h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Time'), h('div', { class: 'score-value small' }, formatTime(result.timeMs))),
-      h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Your best'), h('div', { class: 'score-value small' }, best === null ? '–' : `${best} / 100`))),
+      h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Your best'), h('div', { class: 'score-value small' }, best === null ? '–' : `${best} / 100`)),
+      estimate ? h('div', { class: 'score-card' }, h('div', { class: 'score-label' }, 'Exam estimate'),
+        h('div', { class: 'score-value small' }, `${estimate.mark} / ${estimate.max}, Band ${estimate.band}`)) : null),
     h('div', { class: 'debrief-actions' },
       h('button', { type: 'button', class: 'button primary', onclick: onRebuild }, formLocked ? '◀ View your form' : '◀ Back to Design View'),
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
@@ -131,5 +188,6 @@ export function renderDebrief(root, {
             mark(check.passed),
             h('div', {},
               h('div', { class: 'check-label' }, `${check.label} `, h('span', { class: 'points' }, `${check.earned} / ${check.points}`)),
-              check.passed ? null : h('div', { class: 'verdict-why' }, check.explanation))))))))));
+              check.passed ? null : h('div', { class: 'verdict-why' }, check.explanation)))))))),
+    examMarkSection(level, result, estimate, estimateNote)));
 }

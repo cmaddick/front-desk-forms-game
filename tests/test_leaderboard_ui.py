@@ -72,6 +72,42 @@ def test_join_play_and_see_the_score_on_the_board(student, make_room):
     expect(student.locator(".lb-status")).to_have_text("Live")
 
 
+def test_debrief_and_board_show_the_exam_style_mark(student, make_room, live_server):
+    """SPEC.md 4.7: the debrief shows each trait's band and the Activity 6 estimate,
+    and the Overall tab shows the same estimate from the server."""
+    from app import exam_marks
+
+    code = make_room(levels=("level1", "level2"))
+    join_room(student, code)
+    student.evaluate("""async () => {
+        const pack = await (await fetch('/api/scenarios/cliffside')).json();
+        const level = pack.levels.find((l) => l.id === 'level1');
+        sessionStorage.setItem('frontdesk:design:level1', JSON.stringify(level.modelAnswer));
+    }""")
+    result = play_level1(student)
+    assert result["score"] == 100
+    assert result["traits"] == {"1": 96, "2": 0, "3": 4}
+
+    section = student.locator(".debrief .exam-mark")
+    expect(section.locator("tbody tr")).to_have_count(2)  # Level 1 shows traits 1 and 3
+    expect(section).to_contain_text("1. Interface")
+    expect(section).to_contain_text("96 / 96")
+    expect(section).to_contain_text("Nothing: it's all there.")
+    pack = api(live_server, "GET", "/api/scenarios/cliffside")
+    levels = [level for level in pack["levels"] if level["id"] in ("level1", "level2")]
+    expected = exam_marks.estimate(levels, {"level1": {1: 96, 2: 0, 3: 4}})
+    expect(section).to_contain_text(f"Activity 6 estimate: {expected['mark']} / 14 (Band {expected['band']})")
+    expect(section).to_contain_text("1 of 2 played")
+    expect(student.locator(".score-status")).to_contain_text("Your score is on the leaderboard")
+
+    student.get_by_role("button", name="Leaderboard").first.click()
+    mine = student.locator("tr.lb-mine")
+    expect(mine.locator(".lb-estimate")).to_have_text(str(expected["mark"]))
+    expect(mine.locator(".lb-band")).to_have_text(f"Band {expected['band']}")
+    student.get_by_role("tab", name="Level 1").click()
+    expect(student.locator(".lb-estimate")).to_have_count(0)  # level tabs show points only
+
+
 def test_refresh_keeps_the_player(student, make_room):
     code = make_room()
     nickname = join_room(student, code)
