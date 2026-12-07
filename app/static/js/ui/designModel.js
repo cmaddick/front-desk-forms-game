@@ -200,6 +200,70 @@ export function resizeControl(design, name, width, height) {
   control.height = Math.max(GRID * 2, snap(height));
 }
 
+// ------------------------------------------------------------ several controls at once
+// Shift+click, Ctrl+click or dragging a box selects several controls, as in Access.
+
+/** The controls (and their attached labels) a multiple selection moves, each once. */
+function controlsToMove(design, names) {
+  const moving = [];
+  for (const name of names) {
+    const control = findControl(design, name);
+    if (!control) continue;
+    for (const c of [control, attachedLabel(design, control.name)]) {
+      if (c && !moving.includes(c)) moving.push(c);
+    }
+  }
+  return moving;
+}
+
+/**
+ * Move several controls by the same amount, keeping their places relative to
+ * each other. Attached labels move with their controls (only once, even if the
+ * label is selected too). The group stops at the top and left edges of its
+ * sections, so no control's shape changes.
+ * Returns the distance actually moved: [dx, dy].
+ */
+export function moveControls(design, names, dx, dy) {
+  const moving = controlsToMove(design, names);
+  if (!moving.length) return [0, 0];
+  const stepX = Math.max(Math.round(dx), -Math.min(...moving.map((c) => c.left ?? 0)));
+  const stepY = Math.max(Math.round(dy), -Math.min(...moving.map((c) => c.top ?? 0)));
+  for (const c of moving) {
+    c.left = (c.left ?? 0) + stepX;
+    c.top = (c.top ?? 0) + stepY;
+  }
+  return [stepX, stepY];
+}
+
+/** Make several controls wider or taller by the same amount (never smaller than two grid squares). */
+export function resizeControls(design, names, dWidth, dHeight) {
+  for (const name of names) {
+    const control = findControl(design, name);
+    if (control) resizeControl(design, control.name, (control.width ?? 100) + dWidth, (control.height ?? 24) + dHeight);
+  }
+}
+
+/** Delete several controls (and their attached labels). */
+export function deleteControls(design, names) {
+  for (const name of names) deleteControl(design, name);
+}
+
+/**
+ * The controls in one section that a selection box touches, as Access selects
+ * them by default (a control only partly inside the box is still selected).
+ * box: { left, top, right, bottom } in the section's own coordinates.
+ */
+export function controlsInBox(design, section, box) {
+  return design.controls
+    .filter((c) => c.section === section)
+    .filter((c) => {
+      const left = c.left ?? 0;
+      const top = c.top ?? 0;
+      return left < box.right && left + (c.width ?? 100) > box.left && top < box.bottom && top + (c.height ?? 24) > box.top;
+    })
+    .map((c) => c.name);
+}
+
 /**
  * Point a Combo Box at a table, as typing a table name into Row Source does:
  * the first column is both shown and stored (Bound Column 1, Column Count 1).

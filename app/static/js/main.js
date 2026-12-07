@@ -35,6 +35,7 @@ const app = {
   design: null,
   today: engine.todayDate(),
   selected: null,
+  multiSelection: null, // names of the selected controls when there are two or more
   tool: null,
   useWizards: true,
   view: 'design',
@@ -226,6 +227,7 @@ async function openLevel(levelId) {
   app.level = engine.findLevel(app.pack, levelId);
   app.design = storage.load(`design:${levelId}`, null) ?? copyDesign(app.level.startingDesign);
   app.selected = null;
+  app.multiSelection = null;
   app.tool = null;
   app.view = 'design';
   app.levelStartedAt = performance.now();
@@ -244,6 +246,7 @@ function showDesign() {
       if (app.formLocked) return;
       app.design = copyDesign(app.level.startingDesign);
       app.selected = null;
+      app.multiSelection = null;
       storage.remove(`design:${app.level.id}`);
       showDesign();
     },

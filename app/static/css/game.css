@@ -390,6 +390,8 @@ code { font-family: var(--mono); }
 .dc-source { color: var(--ink); }
 .dc.selected { outline: 2px solid var(--selected); outline-offset: 0; overflow: visible; z-index: 2; }
 .dc:focus-visible { outline: 3px solid var(--focus); }
+.canvas:focus { outline: none; }
+.selection-box { position: absolute; border: 1px dashed var(--selected); pointer-events: none; z-index: 3; }
 .dc-move { position: absolute; top: -6px; left: -6px; width: 9px; height: 9px; background: var(--control-mark); }
 .dc-resize { position: absolute; bottom: -5px; right: -5px; width: 9px; height: 9px; background: var(--selected); border: 1px solid var(--paper); cursor: nwse-resize; }
 
@@ -409,6 +411,7 @@ code { font-family: var(--mono); }
 .fl-type { color: var(--ink-soft); font-size: 13px; }
 
 .ps-selection { padding: 6px 12px 2px; font-size: 15px; }
+.ps-multiple-note { padding: 8px 12px; margin: 0; font-size: 15px; color: var(--ink); }
 .ps-chooser { margin: 4px 12px 8px; width: calc(100% - 24px); padding: 3px; border: 1px solid var(--line); }
 .ps-tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 8px; }
 .ps-tab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 4px 9px; cursor: pointer; font-size: 15px; }

@@ -90,11 +90,15 @@ function displayValue(prop, target) {
 /**
  * Draw the Property Sheet into `container`.
  * ctx = {
- *   design, selectedName (null = the form), level, readOnly (the form is locked), tables (engine database tables), recordSourceFields,
+ *   design, selectedName (null = the form), multipleNames (two or more selected controls, or null), level, readOnly (the form is locked), tables (engine database tables), recordSourceFields,
  *   select(name), change(key, value) -> error message or null (async allowed), openBuilder(control)
  * }
  */
 export function renderPropertySheet(container, ctx) {
+  if (ctx.multipleNames) {
+    renderMultipleSelection(container, ctx);
+    return;
+  }
   const control = ctx.selectedName ? ctx.design.controls.find((c) => c.name === ctx.selectedName) : null;
   const target = control ?? ctx.design;
   const type = control ? control.controlType : 'Form';
@@ -127,6 +131,26 @@ export function renderPropertySheet(container, ctx) {
     tabs,
     h('table', { class: 'ps-grid', attrs: { role: 'tabpanel', 'aria-label': `${activeTab} properties` } },
       h('tbody', {}, rows)));
+}
+
+/** Several controls are selected: Access shows "Multiple selection" in the Property Sheet. */
+function renderMultipleSelection(container, ctx) {
+  const chooser = h('select', {
+    class: 'ps-chooser',
+    attrs: { 'aria-label': 'Choose the control to show properties for' },
+    onchange: (event) => ctx.select(event.target.value || null),
+  },
+  h('option', { value: '', selected: false }, 'Form'),
+  h('option', { value: '__multiple', selected: true, disabled: true }, 'Multiple selection'),
+  ctx.design.controls.map((c) => h('option', { value: c.name }, c.name)));
+
+  replaceChildren(container,
+    h('div', { class: 'pane-title' }, 'Property Sheet'),
+    h('div', { class: 'ps-selection' }, 'Selection type: ', h('strong', {}, 'Multiple selection')),
+    chooser,
+    h('p', { class: 'ps-multiple-note' }, `${ctx.multipleNames.length} controls are selected: ${ctx.multipleNames.join(', ')}. `
+      + 'Drag them or use the arrow keys to move them together, or Shift + arrow keys to resize them. '
+      + 'Select one control to see or change its properties.'));
 }
 
 function propertyRow(prop, target, control, ctx, editable) {
