@@ -543,6 +543,7 @@ td.cell-bad { font-weight: 700; color: var(--bad); text-decoration: underline wa
 
 .link-button { border: none; background: none; padding: 0; color: var(--link); text-decoration: underline; cursor: pointer; }
 .notice { background: var(--note-tint); border-left: 4px solid var(--note); padding: 8px 12px; border-radius: var(--radius); }
+.goal-bar .locked-note { margin: 6px 0 0; padding: 4px 10px; }
 
 .join { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
 .join h1 { font-size: 32px; margin: 8px 0; color: var(--access-ink); }
