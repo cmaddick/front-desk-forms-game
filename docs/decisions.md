@@ -19,6 +19,7 @@ These need the teacher, not code:
 - **Level 1 starts with an empty Detail section** (only the title and the provided Add member button), with a "Fields to place" checklist. The original start, with every field already a Text Box, confused learners. The checklist reports what's on the form without saying whether it's right.
 - **Branches:** `main` is development (nightly); `release` is production, with tags and GitHub releases. See `docs/releasing.md`.
 - **Releases publish themselves** when something is merged into `release`: a GitHub Actions workflow tags the version from `__version__` and writes the notes from the CHANGELOG entry plus the issues closed by the merged pull requests, grouped by their `bug` / `enhancement` labels. A merge without a version bump fails the workflow rather than releasing over an old tag.
+- **The tests run on GitHub before every release**, and on pull requests into `main` and `release` (`.github/workflows/tests.yml`). The Release workflow calls the same workflow first and publishes nothing if a test fails. It runs on Linux with Playwright's Chromium plus the Google Chrome and Microsoft Edge that GitHub's runners come with, so nothing is skipped.
 - **The server's nginx example** uses `listen 443 ssl http2;`, not `http2 on;`: the school VPS runs Ubuntu 22.04 with nginx 1.18.
 - **Dark mode and high contrast** (issue #8). A Theme list in the app bar of the game, the board and the dashboard offers Light, Dark, High contrast and Match my computer.
   - **Light is the default**, even on a computer set to dark, so a classroom's screens look the same for demos. Match my computer follows `prefers-color-scheme`, and `prefers-contrast: more` picks High contrast.
@@ -27,6 +28,10 @@ These need the teacher, not code:
   - **The board follows the setting** too. If a dark board looks washed out on a projector, choose Light on the board.
   - **How it works:** `app/static/js/theme.js` is a classic script in `<head>`, before the stylesheet, so there's no white flash. It isn't inline, so the CSP is unchanged. Every colour in `game.css` is a token in `:root`, and each theme (`[data-theme="dark"]`, `[data-theme="contrast"]`) only overrides tokens. `--access-ink` is Access red for text (headings), separate from `--access-dark` for fills, because the dark theme needs a light red for text. In Dark and High contrast the status colours are light, so `--on-status` (text on the round marks) is dark there.
   - **Contrast:** every text and background pair actually used passes WCAG AA (4.5:1) in all three themes, apart from disabled text in Light (4.47:1), which was already like that and is exempt.
+- **A form locks once its level scores 100** (issue #6). After a perfect shift, Design View is read-only for that level.
+  - **Still allowed:** selecting controls, reading the Property Sheet (every property greyed out) and the On Click macro (read-only view), Form View, the brief and more shifts. More shifts can't lower the score, because the best attempt counts (or, in a first-attempt room, only the first).
+  - **Turned off:** the control tools, Add Existing Fields, moving, resizing and deleting controls, Tab Order, the Expression Builder, the Macro Builder and Reset form.
+  - **Where it's kept:** `sessionStorage` (`frontdesk:complete:<level>`), like the saved form and best score, so it lasts as long as the browser tab. A new tab starts the level fresh, as it always has. Nothing new goes to the server.
 
 ## The game and the levels
 

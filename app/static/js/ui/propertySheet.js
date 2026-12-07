@@ -90,7 +90,7 @@ function displayValue(prop, target) {
 /**
  * Draw the Property Sheet into `container`.
  * ctx = {
- *   design, selectedName (null = the form), level, tables (engine database tables), recordSourceFields,
+ *   design, selectedName (null = the form), level, readOnly (the form is locked), tables (engine database tables), recordSourceFields,
  *   select(name), change(key, value) -> error message or null (async allowed), openBuilder(control)
  * }
  */
@@ -98,7 +98,8 @@ export function renderPropertySheet(container, ctx) {
   const control = ctx.selectedName ? ctx.design.controls.find((c) => c.name === ctx.selectedName) : null;
   const target = control ?? ctx.design;
   const type = control ? control.controlType : 'Form';
-  const editable = new Set(ctx.level.editableProperties ?? []);
+  // A locked form (full marks on the level) shows every property greyed out.
+  const editable = new Set(ctx.readOnly ? [] : ctx.level.editableProperties ?? []);
   const properties = (control ? CONTROL_PROPERTIES : FORM_PROPERTIES).filter((prop) => prop.appliesTo.includes(type));
   const shown = properties.filter((prop) => activeTab === 'All' || prop.tab === activeTab);
 
@@ -150,7 +151,8 @@ function propertyRow(prop, target, control, ctx, editable) {
     }, '…');
     input = h('div', { class: 'ps-event' }, box, builder);
   } else if (!canEdit) {
-    input = h('input', { id, value, disabled: true, attrs: { 'aria-label': `${prop.label} (not used in this level)` } });
+    const why = ctx.readOnly ? 'the form is locked' : 'not used in this level';
+    input = h('input', { id, value, disabled: true, attrs: { 'aria-label': `${prop.label} (${why})` } });
   } else if (prop.kind === 'yesno') {
     input = h('select', { id, onchange: (event) => commit(event.target.value === 'Yes') },
       ['Yes', 'No'].map((option) => h('option', { selected: option === value }, option)));

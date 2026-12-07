@@ -226,3 +226,58 @@ def test_works_at_1366_by_768_without_page_scroll(game):
     width = game.evaluate("document.documentElement.scrollWidth")
     assert width <= 1366
     assert game.get_by_role("button", name="Start the shift ▶").is_visible()
+
+
+def build_level1_model_answer(page):
+    for name in PLAIN_FIELDS + ["Inducted"]:
+        add_field(page, name)
+    add_membership_combo(page)
+
+
+def test_full_marks_locks_the_form(game):
+    """Issue #6: once a level scores 100, the form can be looked at but not changed."""
+    open_level1(game)
+    build_level1_model_answer(game)
+    assert run_shift(game)["score"] == 100
+    expect(game.get_by_text("Your form for this level is now locked")).to_be_visible()
+
+    game.get_by_role("button", name="◀ View your form").click()
+    game.wait_for_selector(".design-screen")
+    expect(game.locator(".goal-bar .locked-note")).to_be_visible()
+    for tool in ["Text Box", "Combo Box", "Check Box", "Label"]:
+        expect(game.get_by_role("button", name=tool, exact=True)).to_be_disabled()
+    expect(game.get_by_role("button", name="Start again with the original form")).to_be_disabled()
+    expect(game.locator(".fl-field").first).to_be_disabled()
+
+    # Controls can be selected but not deleted, moved or renamed.
+    canvas_control(game, "Mobile").click()
+    expect(game.get_by_role("button", name="Delete the selected control")).to_be_disabled()
+    left = canvas_control(game, "Mobile").evaluate("el => el.style.left")
+    game.keyboard.press("ArrowRight")
+    game.keyboard.press("Delete")
+    expect(canvas_control(game, "Mobile")).to_have_count(1)
+    assert canvas_control(game, "Mobile").evaluate("el => el.style.left") == left
+    expect(game.locator("#prop-name")).to_be_disabled()
+    expect(game.locator("#prop-name")).to_have_value("Mobile")
+
+    # Form View and more shifts still work, and the lock survives reopening the level.
+    game.get_by_role("button", name="Form View").click()
+    expect(game.locator(".form-preview")).to_be_visible()
+    game.get_by_role("button", name="Design View").click()
+    assert run_shift(game)["score"] == 100
+    game.locator("#home-link").click()
+    expect(game.get_by_text("Your best: 100 / 100 (form locked)")).to_be_visible()
+    open_level1(game)
+    expect(game.locator(".goal-bar .locked-note")).to_be_visible()
+    expect(canvas_control(game, "Inducted")).to_have_count(1)
+
+
+def test_a_score_below_full_marks_does_not_lock_the_form(game):
+    open_level1(game)
+    add_field(game, "FirstName")
+    assert run_shift(game)["score"] < 100
+    expect(game.get_by_text("Your form for this level is now locked")).to_have_count(0)
+    game.get_by_role("button", name="◀ Back to Design View").click()
+    expect(game.locator(".goal-bar .locked-note")).to_have_count(0)
+    expect(game.get_by_role("button", name="Text Box", exact=True)).to_be_enabled()
+    add_field(game, "Surname")
