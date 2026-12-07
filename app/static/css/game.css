@@ -521,6 +521,7 @@ code { font-family: var(--mono); }
 .verdict-outcome, .check-label { font-weight: 600; }
 .verdict-quote { color: var(--ink-soft); font-style: italic; font-size: 15px; }
 .verdict-why { margin-top: 2px; }
+.check-bonus { margin-top: 2px; font-style: italic; } /* "Nice touch": praise only, no points */
 .tag { margin-left: 8px; font-size: 13px; font-weight: 400; padding: 1px 8px; border-radius: 10px; background: var(--ribbon); border: 1px solid var(--line-soft); }
 .points { font-weight: 400; color: var(--ink-soft); margin-left: 6px; }
 .mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: var(--on-status); font-weight: 700; font-size: 14px; }

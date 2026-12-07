@@ -287,7 +287,7 @@ export function mountDesignView(root, app, hooks) {
   function chooseTool(tool, fromKeyboard) {
     if (fromKeyboard) {
       // Keyboard users can't click on the canvas, so place it in the next free spot.
-      const spot = nextFreeSpot(app.design);
+      const spot = nextFreeSpot(app.design, tool);
       placeTool(tool, spot.section, spot.left, spot.top);
       return;
     }
