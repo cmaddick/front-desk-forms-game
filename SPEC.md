@@ -212,11 +212,13 @@ Behind a single admin password. The teacher can:
 - see the live board full screen
 - freeze, reopen, clear or close a room
 - rename or remove a player and delete a single score
-- export a room's results as CSV (nickname, level, score, time and the points shown for each exam trait, plus an overall row per player with their total points and Activity 6 estimate and band). No other data exists to export.
+- export a room's results as CSV (nickname, level, score, time and the points shown for each exam trait, plus an overall row per player with their total points and Activity 6 estimate and band). Students can download their own rows (below); nothing else is stored to export.
 - see each player's Activity 6 estimate and band in the player list (section 4.7)
 - see a summary of the most common mistakes in the room (for example, "18 of 27 let Hours = 5 through"), which helps with the review at the end of the lesson
 
 Rooms close on their own after 24 hours.
+
+**Students' own results.** A student in a room can download their own results as CSV with a "Download my results (CSV)" button on the debrief and leaderboard screens. It holds only that player's rows: every attempt, with the columns level, attempt, score, time_seconds, counted and submitted_at. `counted` says which attempt the board uses, following the room's attempt mode at the time of the download. The file is named `frontdesk-<room code>-<nickname>.csv`, using the player's current nickname. Mistakes aren't included: the server only keeps room-wide counts, with no link to a player. The download works while the room is open or frozen; closed or expired rooms and removed nicknames are refused. There's no button when practising, and the token only lasts as long as the browser tab. Before downloading, the button tries to send any scores still waiting in the offline queue; if some still haven't reached the server, it says "Some scores haven't reached the server yet, so they aren't in this file."
 
 ## 8. Privacy and security
 
@@ -285,6 +287,8 @@ Turn on WAL mode so reads from the leaderboard streams don't block score writes.
 | `POST /api/rooms/<code>/join` | Student | Join with a chosen nickname; returns a player token |
 | `GET /api/nicknames` | Student | Three nickname suggestions |
 | `POST /api/scores` | Student | Submit a level result (token, level, score, time, mistake keys, points shown for each exam trait) |
+| `POST /api/me` | Student | The player's current nickname and whether they've been removed (token in the body) |
+| `POST /api/me/export.csv` | Student | Download the player's own results as CSV (token in the body; open or frozen rooms only) |
 | `GET /api/rooms/<code>/board` | Anyone with the code | Current board |
 | `GET /api/rooms/<code>/stream` | Anyone with the code | Event stream of board updates |
 | `POST /api/admin/login` | Teacher | Log in |

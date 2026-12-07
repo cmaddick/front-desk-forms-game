@@ -320,14 +320,21 @@ def counted_scores(db, room_id, attempt_mode):
             for row in counted_score_rows(db, room_id, attempt_mode)]
 
 
-def counted_score_rows(db, room_id, attempt_mode):
-    """The score that counts for each player and level.
+def counted_order(attempt_mode):
+    """How to sort one player's attempts at a level so the one that counts comes first.
 
     Best attempt mode: the highest score (a faster time breaks a tie).
     First attempt only: attempt 1.
+    """
+    return "s.attempt ASC" if attempt_mode == "first" else "s.score DESC, s.time_ms ASC, s.id ASC"
+
+
+def counted_score_rows(db, room_id, attempt_mode):
+    """The score that counts for each player and level (see counted_order).
+
     Each row has a traits dict for the exam-style estimate.
     """
-    order = "s.attempt ASC" if attempt_mode == "first" else "s.score DESC, s.time_ms ASC, s.id ASC"
+    order = counted_order(attempt_mode)
     rows = db.execute(
         f"""
         SELECT score_id, player_id, nickname, level, score, time_ms, trait1, trait2, trait3 FROM (
@@ -342,6 +349,26 @@ def counted_score_rows(db, room_id, attempt_mode):
         (room_id,),
     )
     return [{**dict(row), "traits": traits_from_row(row)} for row in rows]
+
+
+def player_score_rows(db, player_id, attempt_mode):
+    """Every attempt one player has made, by level and attempt number.
+
+    `counted` is 1 for the attempt the board uses under the room's attempt mode
+    right now, and 0 for the others.
+    """
+    order = counted_order(attempt_mode)
+    rows = db.execute(
+        f"""
+        SELECT s.level, s.attempt, s.score, s.time_ms, s.created_at,
+               ROW_NUMBER() OVER (PARTITION BY s.level ORDER BY {order}) = 1 AS counted
+        FROM scores s
+        WHERE s.player_id = ?
+        ORDER BY s.level, s.attempt
+        """,
+        (player_id,),
+    )
+    return [dict(row) for row in rows]
 
 
 # ---------------------------------------------------------------- the teacher's dashboard

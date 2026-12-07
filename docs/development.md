@@ -10,11 +10,12 @@ Notes for whoever works on this repo next, human or Claude Code. Read `CLAUDE.md
 | Student pages and API | `app/routes_game.py` |
 | Teacher dashboard API | `app/routes_admin.py` |
 | All SQL, backup and restore | `app/db.py` |
+| CSV downloads (teacher's export and a student's own results) | `app/csv_files.py` |
 | Leaderboard ranking | `app/leaderboard.py` |
 | Nickname word lists | `app/nicknames.py` (hand-checked; `tests/test_nicknames.py` blocks bad words) |
 | Scenario pack loading and checks | `app/scenarios.py`, `scenarios/schema.json`, `scenarios/cliffside.json` |
 | Game engine (no DOM) | `app/static/js/engine/` — see `docs/engine.md` |
-| Game screens | `app/static/js/ui/` — `designView.js` (Design View), `propertySheet.js`, `wizards.js`, `macroBuilder.js` + `macroModel.js`, `expressionBuilder.js`, `formView.js`, `shiftView.js`, `questionsView.js`, `debrief.js`, `leaderboardView.js`, `joinView.js`, `dialogs.js`, `designModel.js`, `dom.js`, `storage.js` |
+| Game screens | `app/static/js/ui/` — `designView.js` (Design View), `propertySheet.js`, `wizards.js`, `macroBuilder.js` + `macroModel.js`, `expressionBuilder.js`, `formView.js`, `shiftView.js`, `questionsView.js`, `debrief.js`, `leaderboardView.js`, `resultsDownload.js` (a student's CSV download), `joinView.js`, `dialogs.js`, `designModel.js`, `dom.js`, `storage.js` |
 | Talking to the server | `app/static/js/net/` — `api.js`, `player.js`, `scoreQueue.js` (offline queue), `boardClient.js` (SSE + polling) |
 | Page entry points | `app/static/js/main.js` (game), `admin.js` (dashboard), `boardPage.js` (projector) |
 | Templates and styles | `app/templates/`, `app/static/css/game.css` (one stylesheet, with colour tokens in `:root`) |

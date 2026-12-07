@@ -134,11 +134,12 @@ export function activityEstimate(estimate, note = null) {
 /**
  * Show the debrief.
  * options: { level, result, best, tableFields, onRebuild(), onReplay(), onNextLevel (null if none yet), formLocked,
- *            estimate (the Activity 6 estimate from examMarks.js), estimateNote }
+ *            estimate (the Activity 6 estimate from examMarks.js), estimateNote,
+ *            scoreStatus and resultsDownload (elements to show, or null) }
  */
 export function renderDebrief(root, {
   level, result, best, tableFields, onRebuild, onReplay, nextLevelNote, scoreStatus = null, onLeaderboard = null, onNextLevel = null,
-  formLocked = false, estimate = null, estimateNote = null,
+  formLocked = false, estimate = null, estimateNote = null, resultsDownload = null,
 }) {
   const scored = result.verdicts.filter((v) => v.scored);
   const right = scored.filter((v) => v.correct).length;
@@ -160,7 +161,8 @@ export function renderDebrief(root, {
       h('button', { type: 'button', class: 'button', onclick: onReplay }, 'Run another shift with new customers'),
       onLeaderboard ? h('button', { type: 'button', class: 'button', onclick: onLeaderboard }, 'Leaderboard') : null,
       h('button', { type: 'button', class: 'button', disabled: !onNextLevel, onclick: onNextLevel, attrs: { title: onNextLevel ? null : nextLevelNote } }, 'Next level ▶'),
-      !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null),
+      !onNextLevel && nextLevelNote ? h('span', { class: 'note' }, nextLevelNote) : null,
+      resultsDownload),
     scoreStatus,
     formLocked ? h('p', { class: 'notice locked-note' }, '✓ Full marks! Your form for this level is now locked, so it can\'t be changed. You can still look at it in Design View and run more shifts.') : null,
 
