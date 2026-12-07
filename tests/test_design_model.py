@@ -80,3 +80,15 @@ def test_row_source_typed_by_hand_shows_and_stores_the_first_column(dm):
         return c;
     """)
     assert result["boundField"] == result["displayField"] == "MembershipTypeID"
+
+
+def test_keyboard_label_goes_in_an_empty_form_header(js):
+    """A keyboard user can't drag between sections, so their first Label becomes the title (issue #17)."""
+    spots = js("""
+        const m = window.designModel;
+        const d = m.copyDesign(e.findLevel(pack, 'level1').startingDesign);  // no title yet
+        const first = m.nextFreeSpot(d, 'Label');
+        m.addControl(d, 'Label', first);
+        return [first.section, m.nextFreeSpot(d, 'Label').section, m.nextFreeSpot(d, 'TextBox').section];
+    """)
+    assert spots == ["Form Header", "Detail", "Detail"]

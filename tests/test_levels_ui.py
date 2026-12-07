@@ -174,6 +174,18 @@ def test_level3_model_answer_through_the_ui(game):
     game.locator(".ps-chooser").select_option("")  # the Form itself
     set_choice_property(game, "dataEntry", "Yes")
 
+    # Trait 1: mark the required fields and fix the widths the wizard left.
+    for label, caption in [("lblMemberID", "Member *"), ("lblSessionDate", "Session date *"), ("lblHours", "Hours *")]:
+        select_control(game, label)
+        set_text_property(game, "caption", caption)
+        expect(game.locator(f".dc[data-name='{label}']")).to_have_text(caption)
+    for name, width, shown in [("SessionID", "2cm", "2.12cm"), ("Hours", "1.5cm", "1.48cm")]:  # snapped to the grid
+        select_control(game, name)
+        set_text_property(game, "width", width)
+        expect(game.locator("#prop-width")).to_have_value(shown)
+    game.get_by_role("button", name="Label", exact=True).press("Enter")  # a note explaining the asterisks
+    set_text_property(game, "caption", "* required")
+
     select_control(game, "cmdSubmit")
     game.get_by_role("button", name="Open the builder for On Click").click()
     choose = game.locator("dialog", has=game.get_by_text("Macro Builder", exact=True))
@@ -193,6 +205,7 @@ def test_level3_model_answer_through_the_ui(game):
         r for r in result["designResults"] if not r["passed"]]
     walk_off = [v for v in result["verdicts"] if v["outcome"] == "walkOff"]
     assert walk_off and "bound-form limitation" in walk_off[0]["explanation"]
+    expect(game.locator(".check-bonus")).to_have_text("Nice touch: the “* required” note tells users what the asterisks mean.")
 
 
 def test_next_level_button(game):

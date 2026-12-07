@@ -139,6 +139,26 @@ def test_member_with_no_sessions_counts_as_zero_hours(play):
     assert verdict["formAnswer"] is None  # DSum of no records is Null: the box is blank
 
 
+def test_calculated_controls_left_enabled(play):
+    """Trait 1 (issue #17): Enabled = No on each calculated control. The answers are still right."""
+    result = play("level5", mutate="find('txtSessionCount').enabled = true; delete find('txtTotalHours').enabled;")
+    assert wrong(result) == {}
+    assert failed_checks(result) == {"count-enabled", "hours-enabled"}
+    assert result["design"]["points"] == 30 - 3 - 3
+    assert result["traits"]["1"] == 0  # both Enabled checks are trait 1, and Level 5 has no others
+    check = next(r for r in result["designResults"] if r["id"] == "count-enabled")
+    assert "Enabled property to No" in check["explanation"]
+
+
+def test_level5_starting_form_has_calculated_controls_enabled(js):
+    controls = js("""
+        const level = e.findLevel(pack, 'level5');
+        return level.startingDesign.controls.filter(c => c.name.startsWith('txt')).map(c => [c.name, c.enabled, c.locked]);
+    """)
+    assert controls == [["txtSessionCount", True, True], ["txtTotalHours", True, True]]
+    assert "enabled" in js("return e.findLevel(pack, 'level5').editableProperties;")
+
+
 def test_nz_wrapper_still_counts_as_dsum(play):
     result = play("level5", mutate="""find('txtTotalHours').controlSource = '=Nz(DSum("Hours","tblSession","MemberID=" & [MemberID]),0)';""")
     assert result["score"] == 100
