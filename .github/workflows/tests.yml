@@ -4,8 +4,8 @@
 # - From the Release workflow, after the merge: the release is only published if they pass.
 # - By hand from the Actions tab (Run workflow), on any branch.
 #
-# Google Chrome is installed on GitHub's runners, so tests/test_browsers.py runs in it
-# as well as in Chromium. Microsoft Edge isn't, so those tests are skipped.
+# GitHub's runners have Google Chrome and Microsoft Edge installed, so tests/test_browsers.py
+# runs in both as well as in Playwright's Chromium.
 
 name: Tests
 
