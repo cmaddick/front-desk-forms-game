@@ -1042,7 +1042,7 @@
       "recordSource": "tblMember",
       "concept": "Directed input",
       "brief": "The front desk keeps typing membership types in different ways: \"adult\", \"Adlt\", \"ADULT\". Reports don't add up any more. Set up frmAddMember so the temp can only enter data the table can use.",
-      "goal": "Add a control for each field the form needs. Drag a field from Add Existing Fields, or choose a control from the ribbon and set its Control Source. Think about which control stops the temp typing rubbish. The submit macro is already built: it only saves and clears.",
+      "goal": "Add a control for each field the form needs. Drag a field from Add Existing Fields, or choose a control from the ribbon and set its Control Source. Think about which control stops the temp typing rubbish. The submit macro is already built: it only saves and clears. Give the form a title in the Form Header, and make every Label easy to read.",
       "fields": [
         "FirstName",
         "Surname",
@@ -1069,16 +1069,6 @@
         "caption": "Add a new member",
         "dataEntry": true,
         "controls": [
-          {
-            "name": "lblTitle",
-            "controlType": "Label",
-            "caption": "Add a new member",
-            "section": "Form Header",
-            "left": 24,
-            "top": 12,
-            "width": 360,
-            "height": 24
-          },
           {
             "name": "cmdSubmit",
             "controlType": "CommandButton",
@@ -1320,6 +1310,7 @@
         ]
       },
       "queue": {
+        "trait": 1,
         "size": 10,
         "pool": [
           {
@@ -1987,10 +1978,11 @@
           "id": "type-control",
           "type": "controlType",
           "field": "MembershipTypeID",
-          "points": 10,
+          "points": 9,
+          "trait": 1,
           "accepted": {
-            "ComboBox": 10,
-            "OptionGroup": 6,
+            "ComboBox": 9,
+            "OptionGroup": 5,
             "TextBox": 0,
             "CheckBox": 0
           },
@@ -2002,6 +1994,7 @@
           "type": "comboShowsAndStores",
           "field": "MembershipTypeID",
           "points": 4,
+          "trait": 3,
           "rowSource": "tblMembershipType",
           "boundField": "MembershipTypeID",
           "displayField": "TypeName",
@@ -2011,11 +2004,12 @@
           "id": "inducted-control",
           "type": "controlType",
           "field": "Inducted",
-          "points": 8,
+          "points": 6,
+          "trait": 1,
           "accepted": {
-            "CheckBox": 8,
-            "OptionGroup": 3,
-            "ComboBox": 2,
+            "CheckBox": 6,
+            "OptionGroup": 2,
+            "ComboBox": 1,
             "TextBox": 0
           },
           "label": "Inducted uses a Check Box",
@@ -2025,9 +2019,10 @@
           "id": "firstname-control",
           "type": "controlType",
           "field": "FirstName",
-          "points": 2,
+          "points": 1,
+          "trait": 1,
           "accepted": {
-            "TextBox": 2
+            "TextBox": 1
           },
           "label": "FirstName uses a Text Box"
         },
@@ -2035,9 +2030,10 @@
           "id": "surname-control",
           "type": "controlType",
           "field": "Surname",
-          "points": 2,
+          "points": 1,
+          "trait": 1,
           "accepted": {
-            "TextBox": 2
+            "TextBox": 1
           },
           "label": "Surname uses a Text Box"
         },
@@ -2045,9 +2041,10 @@
           "id": "dob-control",
           "type": "controlType",
           "field": "DateOfBirth",
-          "points": 2,
+          "points": 1,
+          "trait": 1,
           "accepted": {
-            "TextBox": 2
+            "TextBox": 1
           },
           "label": "DateOfBirth uses a Text Box"
         },
@@ -2055,11 +2052,33 @@
           "id": "mobile-control",
           "type": "controlType",
           "field": "Mobile",
-          "points": 2,
+          "points": 1,
+          "trait": 1,
           "accepted": {
-            "TextBox": 2
+            "TextBox": 1
           },
           "label": "Mobile uses a Text Box"
+        },
+        {
+          "id": "labels",
+          "type": "labelCaptions",
+          "fields": [
+            "FirstName",
+            "DateOfBirth",
+            "MembershipTypeID"
+          ],
+          "points": 4,
+          "trait": 1,
+          "label": "Labels use plain words, not field names",
+          "hint": "Change each Label's Caption to plain words (Property Sheet, Format tab), such as “Date of birth” instead of DateOfBirth"
+        },
+        {
+          "id": "title",
+          "type": "formTitle",
+          "points": 3,
+          "trait": 1,
+          "label": "The form has a title in the Form Header",
+          "hint": "Add a Label to the Form Header and set its Caption to a title that says what the form is for, such as “Add a new member”. The form's name, frmAddMember, isn't a title."
         }
       ],
       "editableProperties": [
@@ -2092,6 +2111,10 @@
         {
           "title": "The Combo Box Wizard",
           "text": "Choose Combo Box on the ribbon and click on the form. The wizard asks where the list comes from and which field stores the choice. Hide the key column so people see names, not numbers."
+        },
+        {
+          "title": "Labels and titles",
+          "text": "Access captions each Label with the field name, such as DateOfBirth. Select the Label and change its Caption (Property Sheet, Format tab) to plain words: Date of birth. Then add a Label to the Form Header as the form's title, saying what the form is for."
         }
       ]
     },
@@ -2635,6 +2658,7 @@
         ]
       },
       "queue": {
+        "trait": 3,
         "size": 12,
         "pool": [
           {
@@ -3228,6 +3252,7 @@
           "property": "defaultValue",
           "equals": "=Date()",
           "points": 6,
+          "trait": 1,
           "label": "SessionDate defaults to today",
           "hint": "Set SessionDate's Default Value to =Date() (Property Sheet, Data tab)."
         },
@@ -3238,6 +3263,7 @@
           "property": "enabled",
           "equals": false,
           "points": 3,
+          "trait": 1,
           "label": "SessionID is not enabled",
           "hint": "SessionID is filled in by Access. Set Enabled to No so nobody can click into it."
         },
@@ -3248,6 +3274,7 @@
           "property": "locked",
           "equals": true,
           "points": 3,
+          "trait": 1,
           "label": "SessionID is locked",
           "hint": "Set SessionID's Locked property to Yes as well."
         },
@@ -3255,12 +3282,14 @@
           "id": "messages",
           "type": "messagesExplainFix",
           "points": 8,
+          "trait": 3,
           "label": "Error messages say how to fix the problem"
         },
         {
           "id": "goto",
           "type": "goToMatchesCondition",
           "points": 6,
+          "trait": 3,
           "label": "Each check moves to the right control"
         },
         {
@@ -3275,6 +3304,7 @@
             "cmdSubmit"
           ],
           "points": 4,
+          "trait": 1,
           "label": "Tab Order runs top to bottom"
         }
       ],
@@ -3338,7 +3368,7 @@
       "recordSource": "tblSession",
       "concept": "Naming, Data Entry, completing the macro",
       "brief": "Someone made a new session form with the Form Wizard and left it. The controls are called Text4 and Text6, and it opens on an old session. Finish it properly.",
-      "goal": "Rename the controls after their fields, name the button cmdSubmit, set Data Entry to Yes, rebuild the checks and finish the Else branch: SaveRecord, a success MessageBox, GoToRecord New.",
+      "goal": "Rename the controls after their fields, name the button cmdSubmit, set Data Entry to Yes, rebuild the checks and finish the Else branch: SaveRecord, a success MessageBox, GoToRecord New. Mark the fields the macro says are required with an asterisk (*), and make each control a sensible width.",
       "fields": [
         "SessionID",
         "MemberID",
@@ -3428,7 +3458,7 @@
             "section": "Detail",
             "left": 184,
             "top": 16,
-            "width": 220,
+            "width": 460,
             "height": 24,
             "tabIndex": 0,
             "tabStop": true,
@@ -3510,7 +3540,7 @@
             "section": "Detail",
             "left": 184,
             "top": 136,
-            "width": 220,
+            "width": 460,
             "height": 24,
             "tabIndex": 3,
             "tabStop": true,
@@ -3622,7 +3652,7 @@
             "section": "Detail",
             "left": 184,
             "top": 16,
-            "width": 220,
+            "width": 80,
             "height": 24,
             "tabIndex": 0,
             "tabStop": false,
@@ -3633,7 +3663,7 @@
           {
             "name": "lblMemberID",
             "controlType": "Label",
-            "caption": "Member",
+            "caption": "Member *",
             "section": "Detail",
             "left": 24,
             "top": 56,
@@ -3663,7 +3693,7 @@
           {
             "name": "lblSessionDate",
             "controlType": "Label",
-            "caption": "Session date",
+            "caption": "Session date *",
             "section": "Detail",
             "left": 24,
             "top": 96,
@@ -3689,7 +3719,7 @@
           {
             "name": "lblHours",
             "controlType": "Label",
-            "caption": "Hours",
+            "caption": "Hours *",
             "section": "Detail",
             "left": 24,
             "top": 136,
@@ -3704,7 +3734,7 @@
             "section": "Detail",
             "left": 184,
             "top": 136,
-            "width": 220,
+            "width": 60,
             "height": 24,
             "tabIndex": 3,
             "tabStop": true,
@@ -3763,6 +3793,16 @@
             "enabled": true,
             "locked": false,
             "defaultValue": ""
+          },
+          {
+            "name": "lblRequired",
+            "controlType": "Label",
+            "caption": "* required",
+            "section": "Form Footer",
+            "left": 24,
+            "top": 12,
+            "width": 150,
+            "height": 24
           },
           {
             "name": "cmdSubmit",
@@ -3849,6 +3889,7 @@
         ]
       },
       "queue": {
+        "trait": 3,
         "size": 13,
         "pool": [
           {
@@ -4470,14 +4511,16 @@
             "ShoesHired",
             "Paid"
           ],
-          "points": 8,
+          "points": 7,
+          "trait": 1,
           "label": "Controls are named after their fields"
         },
         {
           "id": "button-name",
           "type": "buttonName",
           "expected": "cmdSubmit",
-          "points": 4,
+          "points": 3,
+          "trait": 1,
           "label": "The submit button is named cmdSubmit"
         },
         {
@@ -4486,26 +4529,63 @@
           "property": "dataEntry",
           "equals": true,
           "points": 4,
+          "trait": 3,
           "label": "Data Entry is set to Yes",
           "hint": "Set the form's Data Entry property to Yes so it opens on a new, blank record."
         },
         {
           "id": "else",
           "type": "elseCompletesSave",
-          "points": 8,
+          "points": 7,
+          "trait": 3,
           "label": "The Else branch saves, confirms and clears"
         },
         {
           "id": "messages",
           "type": "messagesExplainFix",
-          "points": 3,
+          "points": 2,
+          "trait": 3,
           "label": "Error messages say how to fix the problem"
         },
         {
           "id": "goto",
           "type": "goToMatchesCondition",
-          "points": 3,
+          "points": 2,
+          "trait": 3,
           "label": "Each check moves to the right control"
+        },
+        {
+          "id": "required-marked",
+          "type": "requiredMarked",
+          "points": 3,
+          "trait": 1,
+          "label": "Required fields are marked with an asterisk"
+        },
+        {
+          "id": "widths",
+          "type": "controlWidth",
+          "widths": {
+            "SessionID": {
+              "min": 40,
+              "max": 120
+            },
+            "MemberID": {
+              "min": 120,
+              "max": 300
+            },
+            "SessionDate": {
+              "min": 80,
+              "max": 240
+            },
+            "Hours": {
+              "min": 40,
+              "max": 100
+            }
+          },
+          "points": 2,
+          "trait": 1,
+          "label": "Controls are a sensible width",
+          "hint": "Drag the corner of each control, or set its Width (Property Sheet, Format tab), so it's about as wide as what it holds"
         }
       ],
       "editableProperties": [
@@ -4545,6 +4625,14 @@
         {
           "title": "Finishing the Else",
           "text": "SaveRecord, then a MessageBox to confirm the save, then GoToRecord with Record set to New so the form clears for the next record."
+        },
+        {
+          "title": "Marking required fields",
+          "text": "The fields your macro checks with IsNull must be filled in. Put an asterisk at the end of each one's Label Caption, such as Hours *. A Label saying * required tells users what the asterisk means."
+        },
+        {
+          "title": "Control widths",
+          "text": "The Form Wizard made some boxes far too wide. Drag the corner of a control, or set Width (Format tab), so each one is about as wide as what it holds: a number of hours needs much less room than a member's name."
         }
       ]
     },
@@ -4805,6 +4893,7 @@
         "Subform"
       ],
       "questions": {
+        "trait": 2,
         "size": 10,
         "childTable": "tblSession",
         "keyField": "MemberID",
@@ -4962,6 +5051,7 @@
           "aspect": "source",
           "expected": "tblSession",
           "points": 8,
+          "trait": 2,
           "label": "The subform shows tblSession"
         },
         {
@@ -4970,6 +5060,7 @@
           "aspect": "name",
           "expected": "subSessions",
           "points": 4,
+          "trait": 1,
           "label": "The subform control is named subSessions"
         },
         {
@@ -4978,6 +5069,7 @@
           "aspect": "linkMaster",
           "expected": "MemberID",
           "points": 9,
+          "trait": 2,
           "label": "Link Master Fields is MemberID"
         },
         {
@@ -4986,6 +5078,7 @@
           "aspect": "linkChild",
           "expected": "MemberID",
           "points": 9,
+          "trait": 2,
           "label": "Link Child Fields is MemberID"
         }
       ]
@@ -4999,7 +5092,7 @@
       "recordSource": "tblMember",
       "concept": "Calculated controls, D functions",
       "brief": "Members want their totals at a glance: how many sessions they've had and how many hours they've climbed. Counting rows in the subform takes the temp too long.",
-      "goal": "Give txtSessionCount and txtTotalHours a Control Source that works out the totals for the member on screen: DCount for the number of sessions and DSum for the total hours. Click … next to Control Source to build each one.",
+      "goal": "Give txtSessionCount and txtTotalHours a Control Source that works out the totals for the member on screen: DCount for the number of sessions and DSum for the total hours. Click … next to Control Source to build each one. Then set Enabled to No on both, so nobody can click into a total.",
       "fields": [
         "MemberID",
         "FirstName",
@@ -5018,6 +5111,10 @@
         {
           "title": "Criteria from the form",
           "text": "The criteria picks this member's records. It joins the form's value on with &, as in \"MemberID=\" & [MemberID]. Without the &, every record is counted."
+        },
+        {
+          "title": "Enabled on calculated controls",
+          "text": "A calculated control works out its own value, so nobody should click into it. Set Enabled to No (Data tab) on each one. Locked is already Yes."
         }
       ],
       "startingDesign": {
@@ -5314,7 +5411,7 @@
             "height": 24,
             "tabIndex": 4,
             "tabStop": true,
-            "enabled": true,
+            "enabled": false,
             "locked": true,
             "defaultValue": ""
           },
@@ -5340,7 +5437,7 @@
             "height": 24,
             "tabIndex": 5,
             "tabStop": true,
-            "enabled": true,
+            "enabled": false,
             "locked": true,
             "defaultValue": ""
           }
@@ -5350,6 +5447,7 @@
         "name",
         "caption",
         "controlSource",
+        "enabled",
         "linkMasterFields",
         "linkChildFields",
         "left",
@@ -5362,6 +5460,7 @@
         "Label"
       ],
       "questions": {
+        "trait": 2,
         "size": 10,
         "childTable": "tblSession",
         "keyField": "MemberID",
@@ -5510,7 +5609,8 @@
           "fn": "DCount",
           "domain": "tblSession",
           "joins": "MemberID",
-          "points": 15,
+          "points": 12,
+          "trait": 2,
           "label": "txtSessionCount counts this member's sessions with DCount"
         },
         {
@@ -5521,8 +5621,31 @@
           "field": "Hours",
           "domain": "tblSession",
           "joins": "MemberID",
-          "points": 15,
+          "points": 12,
+          "trait": 2,
           "label": "txtTotalHours adds up this member's hours with DSum"
+        },
+        {
+          "id": "count-enabled",
+          "type": "controlProperty",
+          "control": "txtSessionCount",
+          "property": "enabled",
+          "equals": false,
+          "points": 3,
+          "trait": 1,
+          "label": "txtSessionCount is not enabled",
+          "hint": "Nobody should type into a calculated control. Set txtSessionCount's Enabled property to No (Property Sheet, Data tab)."
+        },
+        {
+          "id": "hours-enabled",
+          "type": "controlProperty",
+          "control": "txtTotalHours",
+          "property": "enabled",
+          "equals": false,
+          "points": 3,
+          "trait": 1,
+          "label": "txtTotalHours is not enabled",
+          "hint": "Nobody should type into a calculated control. Set txtTotalHours's Enabled property to No (Property Sheet, Data tab)."
         }
       ]
     }

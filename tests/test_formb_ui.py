@@ -115,7 +115,13 @@ def test_level5_with_the_expression_builder(game):
     expect(builder.locator(".eb-result")).to_have_text("For Amara Okafor, this gives: 9")
     builder.get_by_role("button", name="OK").click()
 
+    # Nobody should click into a total: Enabled = No on both calculated controls.
+    for name in ["txtSessionCount", "txtTotalHours"]:
+        game.locator(f".dc[data-name='{name}']").click()
+        game.locator("#prop-enabled").select_option("No")
+
     game.get_by_role("button", name="Form View").click()
+    expect(game.get_by_role("textbox", name="Sessions booked")).to_be_disabled()
     expect(game.get_by_role("textbox", name="Sessions booked")).to_have_value("3")
     expect(game.get_by_role("textbox", name="Total hours")).to_have_value("9")
     game.get_by_role("button", name="Design View").click()

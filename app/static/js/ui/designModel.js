@@ -67,8 +67,15 @@ export function sectionHeight(design, section) {
   return Math.max(MIN_SECTION_HEIGHT[section], snap(needed + GRID));
 }
 
-/** A free spot near the bottom of the Detail section, for controls added with the keyboard. */
-export function nextFreeSpot(design) {
+/**
+ * A free spot for a control added with the keyboard: near the bottom of the
+ * Detail section. A Label goes in the Form Header while that is empty, so a
+ * keyboard user can give the form a title (they can't drag between sections).
+ */
+export function nextFreeSpot(design, controlType = null) {
+  if (controlType === 'Label' && !design.controls.some((c) => c.section === 'Form Header')) {
+    return { section: 'Form Header', left: 24, top: 16 };
+  }
   const detail = design.controls.filter((c) => c.section === 'Detail');
   const bottom = detail.length ? Math.max(...detail.map((c) => (c.top ?? 0) + (c.height ?? 24))) : 0;
   return { section: 'Detail', left: 24, top: snap(bottom + 2 * GRID) };
@@ -191,6 +198,70 @@ export function resizeControl(design, name, width, height) {
   const control = findControl(design, name);
   control.width = Math.max(GRID * 2, snap(width));
   control.height = Math.max(GRID * 2, snap(height));
+}
+
+// ------------------------------------------------------------ several controls at once
+// Shift+click, Ctrl+click or dragging a box selects several controls, as in Access.
+
+/** The controls (and their attached labels) a multiple selection moves, each once. */
+function controlsToMove(design, names) {
+  const moving = [];
+  for (const name of names) {
+    const control = findControl(design, name);
+    if (!control) continue;
+    for (const c of [control, attachedLabel(design, control.name)]) {
+      if (c && !moving.includes(c)) moving.push(c);
+    }
+  }
+  return moving;
+}
+
+/**
+ * Move several controls by the same amount, keeping their places relative to
+ * each other. Attached labels move with their controls (only once, even if the
+ * label is selected too). The group stops at the top and left edges of its
+ * sections, so no control's shape changes.
+ * Returns the distance actually moved: [dx, dy].
+ */
+export function moveControls(design, names, dx, dy) {
+  const moving = controlsToMove(design, names);
+  if (!moving.length) return [0, 0];
+  const stepX = Math.max(Math.round(dx), -Math.min(...moving.map((c) => c.left ?? 0)));
+  const stepY = Math.max(Math.round(dy), -Math.min(...moving.map((c) => c.top ?? 0)));
+  for (const c of moving) {
+    c.left = (c.left ?? 0) + stepX;
+    c.top = (c.top ?? 0) + stepY;
+  }
+  return [stepX, stepY];
+}
+
+/** Make several controls wider or taller by the same amount (never smaller than two grid squares). */
+export function resizeControls(design, names, dWidth, dHeight) {
+  for (const name of names) {
+    const control = findControl(design, name);
+    if (control) resizeControl(design, control.name, (control.width ?? 100) + dWidth, (control.height ?? 24) + dHeight);
+  }
+}
+
+/** Delete several controls (and their attached labels). */
+export function deleteControls(design, names) {
+  for (const name of names) deleteControl(design, name);
+}
+
+/**
+ * The controls in one section that a selection box touches, as Access selects
+ * them by default (a control only partly inside the box is still selected).
+ * box: { left, top, right, bottom } in the section's own coordinates.
+ */
+export function controlsInBox(design, section, box) {
+  return design.controls
+    .filter((c) => c.section === section)
+    .filter((c) => {
+      const left = c.left ?? 0;
+      const top = c.top ?? 0;
+      return left < box.right && left + (c.width ?? 100) > box.left && top < box.bottom && top + (c.height ?? 24) > box.top;
+    })
+    .map((c) => c.name);
 }
 
 /**

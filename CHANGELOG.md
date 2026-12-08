@@ -4,6 +4,32 @@ What changed in each release of Front Desk. Versions are explained in `docs/rele
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- **Select several controls at once in Design View** (#3), as in Access. Shift+click or Ctrl+click adds a control to the selection or takes it out, dragging a box on an empty part of a section selects every control the box touches, and Ctrl+A selects them all. Dragging, the resize handle, the arrow keys (Shift + arrow keys to resize) and Delete then act on the whole selection. Attached labels move with their controls. The Property Sheet shows "Multiple selection".
+- **Exam-style marks** (#5): alongside the points, the game estimates a mark out of 14 for Activity 6 (Interface and functionality), in the exam's bands, using positive marking (SPEC.md 4.7).
+  - The debrief shows what the level gives evidence for under each trait (Interface; Criteria and calculations; Validation and automation), its band and what's still to show, plus the overall estimate. The level list shows the estimate too.
+  - The Overall tab of the leaderboard shows each player's estimate and band next to their points. The ranking still uses points.
+  - The dashboard's player list shows each player's estimate. To fit beside the board at 1366 × 768, its level columns are now headed L1, L2 and so on, and the list scrolls when the room is big. The CSV export adds the points for each trait and an `overall` row per player with their estimate and band.
+  - Each design check and each level's customers are tagged with a `trait` in the scenario pack, so the teacher can change what counts towards which trait without code.
+- **Students can download their own results** (#4). A **Download my results (CSV)** button on the debrief and leaderboard screens saves every attempt the student made in the room: level, attempt, score, time in seconds, whether it counts on the board, and when it was submitted. It works while the room is open or frozen, not once it has closed, and not for a removed nickname. There's no button when practising. Scores still waiting to be sent are sent first, and the student is told if some still haven't reached the server.
+- **More interface checks for Trait 1** (#17), each with a "New in this level" tip:
+  - Level 1 starts without a title. Students add one in the Form Header and reword the Labels Access captions with field names (DateOfBirth becomes Date of birth).
+  - Level 3 starts with the Form Wizard's full-width boxes for SessionID and Hours. Students resize them and put an asterisk (*) in the Labels of the fields the submit macro checks with IsNull. A "* required" note gets a "Nice touch" in the debrief, with no extra points.
+  - Level 5 checks that both calculated controls have Enabled set to No.
+  - The points are rebalanced so each level's design checks still add up to 30.
+  - Adding a Label from the keyboard puts it in the Form Header when that's empty, so keyboard users can add a title too.
+
+### Fixed
+
+- **Add Else and Add Else If in the Macro Builder now match Access** (#7). They were the wrong way round: Add Else now comes first and Add Else If second, at the lower right of the If block. As in Access, they only show on the If block you've selected (click in it, or Tab into it).
+
+### On the server
+
+- The database gets three new columns (`trait1`, `trait2`, `trait3` on `scores`) by itself when the app starts. Nothing to do beyond the usual update. Scores sent before the update count as nothing shown towards the estimate.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

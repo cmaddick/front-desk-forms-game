@@ -22,11 +22,11 @@ def read(name):
 # ------------------------------------------------------------------ what the database stores
 
 ALLOWED_COLUMNS = {
-    # SPEC.md 8: room code, nickname, level, score, time taken, attempt number and timestamps,
-    # plus the room settings and a random token hash that says nothing about the student.
+    # SPEC.md 8: room code, nickname, level, score (with points for each exam trait), time taken,
+    # attempt number and timestamps, plus the room settings and a random token hash that says nothing about the student.
     "rooms": {"id", "code", "created_at", "expires_at", "status", "attempt_mode", "open_levels", "board_version"},
     "players": {"id", "room_id", "nickname", "token_hash", "created_at", "removed"},
-    "scores": {"id", "player_id", "level", "score", "time_ms", "attempt", "created_at"},
+    "scores": {"id", "player_id", "level", "score", "time_ms", "attempt", "created_at", "trait1", "trait2", "trait3"},
     "mistakes": {"room_id", "level", "mistake_key", "count"},
 }
 
@@ -40,6 +40,29 @@ def test_only_the_data_in_spec_section_8_is_stored(tmp_path):
     for table, allowed in ALLOWED_COLUMNS.items():
         columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
         assert columns == allowed, table
+    connection.close()
+
+
+def test_an_older_database_gets_the_new_columns(tmp_path):
+    """A database made by version 1.2 or earlier (no trait columns) is brought up to date at start-up."""
+    path = tmp_path / "old.sqlite3"
+    connection = sqlite3.connect(path)
+    connection.executescript(database.SCHEMA.split("CREATE TABLE IF NOT EXISTS scores")[0])  # rooms and players
+    connection.execute(
+        "CREATE TABLE scores (id INTEGER PRIMARY KEY, player_id INTEGER NOT NULL, level TEXT NOT NULL,"
+        " score INTEGER NOT NULL, time_ms INTEGER NOT NULL, attempt INTEGER NOT NULL, created_at TEXT NOT NULL)"
+    )
+    connection.execute("INSERT INTO scores (player_id, level, score, time_ms, attempt, created_at) VALUES (1, 'level1', 80, 60000, 1, 'now')")
+    connection.commit()
+    connection.close()
+
+    database.init_db(path)
+    database.init_db(path)  # running it again changes nothing
+
+    connection = sqlite3.connect(path)
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(scores)")}
+    assert columns == ALLOWED_COLUMNS["scores"]
+    assert connection.execute("SELECT score, trait1 FROM scores").fetchone() == (80, None)
     connection.close()
 
 

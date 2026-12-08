@@ -104,7 +104,7 @@ Make it look and behave like Access:
 
 - a ribbon strip with the Controls group (Text Box, Combo Box, Option Group, Check Box, Command Button, Label, Subform/Subreport)
 - an Add Existing Fields list
-- the form canvas with Form Header, Detail and Form Footer sections; controls can be dragged, resized and aligned to a grid
+- the form canvas with Form Header, Detail and Form Footer sections; controls can be dragged, resized and aligned to a grid, one at a time or several at once (Shift+click or Ctrl+click, a selection box dragged on the canvas, or Ctrl+A)
 - a Property Sheet with the Format, Data, Event, Other and All tabs, showing only the properties the current level needs (the others shown greyed out so the layout still looks real)
 - a simplified Macro Builder, opened from the On Click property of a Command Button through Choose Builder, with If, Else If and Else blocks and the actions MessageBox, GoToControl, SaveRecord and GoToRecord
 - a Form View toggle to preview the form
@@ -128,11 +128,11 @@ Randomise the order and pick from a larger pool so that neighbours' screens don'
 
 | Level | Form | Concept | What the student does |
 |---|---|---|---|
-| 1. Pick the control | frmAddMember (input form) | Directed input | Choose a control for each field. Combo Box for MembershipTypeID (showing TypeName, storing the ID), Check Box for Inducted, Text Box for names. Free-text membership types let "adult", "Adlt" and "ADULT" into the table. The submit macro is provided and only saves and clears, so control choice is the only thing that protects the data. |
+| 1. Pick the control | frmAddMember (input form) | Directed input | Choose a control for each field. Combo Box for MembershipTypeID (showing TypeName, storing the ID), Check Box for Inducted, Text Box for names. Free-text membership types let "adult", "Adlt" and "ADULT" into the table. The submit macro is provided and only saves and clears, so control choice is the only thing that protects the data. The student also gives the form a title in the Form Header and rewords the Labels that Access captions with field names (DateOfBirth to Date of birth). |
 | 2. Check it in the macro | frmAddSession (input form) | Validation in the submit macro, defaults | Controls are already named. Set Default Value `=Date()` for SessionDate and SessionID Enabled = No, Locked = Yes. Then build the checks in `cmdSubmit`'s macro: If / Else If conditions such as `IsNull([MemberID])`, `IsNull([Hours]) Or [Hours]<1 Or [Hours]>4` and `[SessionDate]>Date()`, each with a MessageBox (chosen from options; the best say how to fix the problem) and GoToControl. The Else branch (save and clear) is provided. |
-| 3. Name it, save it, clear it | frmAddSession (input form) | Naming, Data Entry, completing the macro | The form starts as a wizard would leave it, with controls named `Text12` and so on and Data Entry = No. Rename the controls, set Data Entry = Yes, name the button `cmdSubmit`, rebuild the checks and finish the Else branch: SaveRecord, a success MessageBox, GoToRecord New. A macro that names a control that doesn't exist fails during the shift. Includes the "customer walks off part-way" event. |
+| 3. Name it, save it, clear it | frmAddSession (input form) | Naming, Data Entry, completing the macro | The form starts as a wizard would leave it, with controls named `Text12` and so on and Data Entry = No. Rename the controls, set Data Entry = Yes, name the button `cmdSubmit`, rebuild the checks and finish the Else branch: SaveRecord, a success MessageBox, GoToRecord New. Mark the required fields (the ones the macro tests with IsNull) with an asterisk in their Labels, and resize the controls the wizard left full width. A macro that names a control that doesn't exist fails during the shift. Includes the "customer walks off part-way" event. |
 | 4. Link it | frmMemberSessions (Form B style) | Subforms | No validation on this form. Add a Subform/Subreport control (`subSessions`) based on tblSession, then set Link Master Fields and Link Child Fields. A live preview steps through members: with a wrong or missing link every session shows for every member; with the right link the subform matches the member. Instead of a temp, the "shift" here is a set of customer questions ("How many sessions have I booked?") the form has to answer. |
-| 5. Totals on the main form | frmMemberSessions (Form B style) | Calculated controls, D functions | No validation on this form. Add calculated controls on the main form: number of sessions with DCount and total hours with DSum, using criteria built from the main form's MemberID. Students build each function from parts (function, field, domain, criteria) with drop-downs. A stretch mode lets them type the whole expression. |
+| 5. Totals on the main form | frmMemberSessions (Form B style) | Calculated controls, D functions | No validation on this form. Add calculated controls on the main form: number of sessions with DCount and total hours with DSum, using criteria built from the main form's MemberID. Students build each function from parts (function, field, domain, criteria) with drop-downs. A stretch mode lets them type the whole expression. Then set Enabled = No on both calculated controls. |
 | Bonus. Navigation | frmMemberSessions (Form B style) | Navigation buttons | Command Button Wizard, Record Navigation category: Go To Next Record, Go To Previous Record, plus a Close Form button. |
 
 A later milestone (not first release) can add a separate **Break It** mode. Students get a finished input form and score points for each way they find to break it, sorted into normal, erroneous and extreme data.
@@ -159,6 +159,36 @@ Once a level scores full marks (100), its form is locked: the student can still 
 
 Each level's score is the student's best attempt by default. The teacher can switch a room to "first attempt only" (section 7). The overall score is the sum of the level scores.
 
+These points are the game's own score, used for the leaderboard ranking. They separate players more finely than the exam's 0–14 scale would. Alongside them, the game shows an exam-style estimate (section 4.7).
+
+### 4.7 Exam-style estimate (Activity 6)
+
+Added 7 December 2026 (issue #5), using the Unit 2 marking bands and the examiners' marking guidance from past papers (January 2020, January 2022 and May 2023). The teacher holds these documents; they are not copied into the repo, and every descriptor in the game is in our own words.
+
+In the exam, Activity 6 (Interface and functionality) is marked out of 14 in bands: Band 0 = 0, Band 1 = 1–4, Band 2 = 5–7, Band 3 = 8–10, Band 4 = 11–14. Examiners judge the whole solution on a best-fit basis, guided by four traits:
+
+1. **Interface:** titles, clear labels, sensible widths, input aids (Combo Boxes, defaults), ID and calculated fields disabled, consistent naming and house style, Tab Order.
+2. **Criteria and calculations:** the second form shows the right related records and calculated values.
+3. **Validation and automation:** opens at a new record; presence and range checks in the macro (not in table or control properties); suitable error messages; saves, confirms and clears. Lookups (Combo Boxes) are accepted as validation for foreign keys.
+4. **Functionality:** awarded from how well the rest works, so in the game it is the overall mark itself.
+
+How the game estimates it:
+
+- **Tagging:** in the scenario pack, each design check and each level's `queue` or `questions` has a `trait` (1, 2 or 3): the trait it gives evidence for. The teacher can change the tags without code. A level can show 100 points of evidence in all, split across the traits.
+- **Positive marking:** the evidence counts only what the student's form shows. Unlike the points score, a wrong outcome loses nothing; it just isn't credited.
+- **Per trait:** the evidence shown on the levels in scope, divided by the most those levels could show. Levels not played count as nothing shown, as missing work does in the exam. A trait the levels in scope can't show at all is left out.
+- **Mark and band:** the mark out of 14 is 14 × the average of the trait shares, rounded (halves up), with at least 1 for anything shown. The band follows from the mark. Each trait also gets its own band from its share, the same way.
+- **Scope:** in a room, the room's open levels and each player's counted score per level (best or first attempt). When practising, every playable level and the best result in that browser tab.
+- **Where it shows:** the debrief (each trait the level gives evidence for, its band, what's still to show, and the overall estimate); the level list; the Overall tab of the leaderboard (the estimate and band next to the points, without changing the ranking); the teacher dashboard's player list; and the CSV export.
+- It is always labelled an estimate.
+- **Trait 1 checks (issue #17, agreed with the teacher 7 December 2026):**
+  - Level 1: a **form title**, which is a Label in the Form Header whose Caption isn't empty, the form's name or the Label's own name (the starting design has no title). And **clear labels**: the Labels of the multi-word fields the pack lists (FirstName, DateOfBirth, MembershipTypeID) must say more than the raw field name, ignoring a trailing colon.
+  - Level 3: **required fields marked**: every control the submit macro tests with IsNull has an asterisk (*) in its Label's Caption. A "* required" note is praised in the debrief ("Nice touch") but earns no points. And **sensible widths**: the starting design has the Form Wizard's full-width SessionID and Hours, and the pack gives each field a width range.
+  - Level 5: **Enabled = No** on both calculated controls.
+  - House style (fonts and colours) isn't checked: it would need new Property Sheet properties and drawing support, so it's left for a later issue.
+
+The same sums run in the browser (`app/static/js/engine/examMarks.js`) and on the server (`app/exam_marks.py`), and a test checks they agree.
+
 ## 5. Nicknames
 
 - Generated as adjective + animal ("Swift Kestrel", "Calm Otter"). Students pick from three options and can reroll as often as they like. Free-text names are not allowed.
@@ -169,7 +199,7 @@ Each level's score is the student's best attempt by default. The teacher can swi
 ## 6. Live leaderboard
 
 - One board per room, with an Overall tab and a tab for each level.
-- Shows rank, nickname and score, and updates live (section 9.1).
+- Shows rank, nickname and score, and updates live (section 9.1). The Overall tab also shows each player's exam-style estimate out of 14 and its band (section 4.7); it never changes the ranking.
 - Students see the board on their own screen with their own row highlighted. The teacher shows it full screen on the projector.
 - When the teacher freezes a room, scores stop being accepted and the board shows "Final results".
 - If the server can't be reached, the game still works offline: students see their own score, the board shows "Leaderboard offline", and the game retries submissions quietly in the background.
@@ -182,14 +212,17 @@ Behind a single admin password. The teacher can:
 - see the live board full screen
 - freeze, reopen, clear or close a room
 - rename or remove a player and delete a single score
-- export a room's results as CSV (nickname, level, score, time). No other data exists to export.
+- export a room's results as CSV (nickname, level, score, time and the points shown for each exam trait, plus an overall row per player with their total points and Activity 6 estimate and band). Students can download their own rows (below); nothing else is stored to export.
+- see each player's Activity 6 estimate and band in the player list (section 4.7)
 - see a summary of the most common mistakes in the room (for example, "18 of 27 let Hours = 5 through"), which helps with the review at the end of the lesson
 
 Rooms close on their own after 24 hours.
 
+**Students' own results.** A student in a room can download their own results as CSV with a "Download my results (CSV)" button on the debrief and leaderboard screens. It holds only that player's rows: every attempt, with the columns level, attempt, score, time_seconds, counted and submitted_at. `counted` says which attempt the board uses, following the room's attempt mode at the time of the download. The file is named `frontdesk-<room code>-<nickname>.csv`, using the player's current nickname. Mistakes aren't included: the server only keeps room-wide counts, with no link to a player. The download works while the room is open or frozen; closed or expired rooms and removed nicknames are refused. There's no button when practising, and the token only lasts as long as the browser tab. Before downloading, the button tries to send any scores still waiting in the offline queue; if some still haven't reached the server, it says "Some scores haven't reached the server yet, so they aren't in this file."
+
 ## 8. Privacy and security
 
-- **Data stored:** room code, nickname, level, score, time taken, attempt number and timestamps. No real names, emails or device identifiers.
+- **Data stored:** room code, nickname, level, score (with the points shown for each exam trait, section 4.7), time taken, attempt number and timestamps. No real names, emails or device identifiers.
 - Don't store IP addresses in the database. Keep them out of application logs, or keep them for at most 7 days for rate limiting and abuse handling.
 - **Admin:** a single password hash (made with Werkzeug's `generate_password_hash`) set through an environment variable. Use Flask's signed session cookie with Secure, HttpOnly and SameSite set. Rate-limit login attempts.
 - **Input checks on the server:** check every request (types, ranges, room exists and is open, nickname belongs to the room).
@@ -242,7 +275,7 @@ front-desk-forms-game/
 
 - `rooms`: id, code, created_at, expires_at, status (open, frozen, closed), attempt_mode, open_levels
 - `players`: id, room_id, nickname, created_at, removed
-- `scores`: id, player_id, level, score, time_ms, attempt, created_at
+- `scores`: id, player_id, level, score, time_ms, attempt, created_at, trait1, trait2, trait3 (points shown for each exam trait; added in 1.3, and an older database gets them at start-up)
 - `mistakes`: room_id, level, mistake_key, count (for the dashboard summary)
 
 Turn on WAL mode so reads from the leaderboard streams don't block score writes.
@@ -253,7 +286,9 @@ Turn on WAL mode so reads from the leaderboard streams don't block score writes.
 |---|---|---|
 | `POST /api/rooms/<code>/join` | Student | Join with a chosen nickname; returns a player token |
 | `GET /api/nicknames` | Student | Three nickname suggestions |
-| `POST /api/scores` | Student | Submit a level result (token, level, score, time, mistake keys) |
+| `POST /api/scores` | Student | Submit a level result (token, level, score, time, mistake keys, points shown for each exam trait) |
+| `POST /api/me` | Student | The player's current nickname and whether they've been removed (token in the body) |
+| `POST /api/me/export.csv` | Student | Download the player's own results as CSV (token in the body; open or frozen rooms only) |
 | `GET /api/rooms/<code>/board` | Anyone with the code | Current board |
 | `GET /api/rooms/<code>/stream` | Anyone with the code | Event stream of board updates |
 | `POST /api/admin/login` | Teacher | Log in |

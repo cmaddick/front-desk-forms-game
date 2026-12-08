@@ -2,7 +2,7 @@
 
 A self-hosted web game that teaches Microsoft Access form concepts for BTEC Level 3 IT Unit 2 (Part B, Activity 6): directed input, validation in the submit macro, naming and Data Entry, subforms, and D-function totals. Students play in the browser on school PCs, with a live class leaderboard that uses generated nicknames.
 
-**Status:** version 1.2.0 (SPEC.md milestones 1–7, plus fixes, a dark mode and a form lock at 100). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
+**Status:** version 1.3.0 (SPEC.md milestones 1–7, plus fixes, a dark mode, a form lock at 100, exam-style marks and a results download). Levels 1–5 are playable, students join rooms with generated nicknames, scores go to a live leaderboard, and the teacher runs rooms from the dashboard at `/admin`. Before the first lesson, settle the open decisions in SPEC.md section 16; `docs/decisions.md` lists them.
 
 **Branches:** `release` is the production version that the school server runs, and each release has a GitHub release and a tag such as `v1.0.0`. `main` is the development (nightly) branch, where new work lands first. See `docs/releasing.md` and `CHANGELOG.md`.
 
@@ -215,7 +215,7 @@ At `/admin`, after logging in with the admin password:
   - **Rename** gives a player one of three new generated nicknames.
   - **Remove** takes a player off the board.
   - **Delete** removes a single score.
-- **Export CSV:** nickname, level, score and time in seconds.
+- **Export CSV:** one row per player and level (nickname, level, score, time in seconds and the points shown for each exam trait), then an `overall` row per player with their total points, Activity 6 estimate out of 14 and band. The estimate (SPEC.md 4.7) is a guide to how the work would sit in the exam's bands, not a real mark.
 - **Most common mistakes:** for example "18 of 27 let Hours = 5 through", from each player's first attempt.
 
 The login lasts 8 hours. The cookie is HttpOnly, SameSite=Strict and Secure, and login attempts are limited to 5 a minute and 30 an hour.
@@ -226,8 +226,9 @@ The app bar's **Theme** list has Light (the default), Dark, High contrast and Ma
 
 ## How the leaderboard works
 
-- Each room has an Overall tab and a tab per open level. Higher scores rank first, and time only breaks ties.
+- Each room has an Overall tab and a tab per open level. Higher scores rank first, and time only breaks ties. The Overall tab also shows each player's exam-style Activity 6 estimate out of 14 and its band; it doesn't change the order.
 - Boards update live through Server-Sent Events. If the stream is blocked, the page checks every 5 seconds instead.
 - If the server can't be reached, the game carries on. Scores wait in the browser and are sent when the connection comes back, and the board says "Leaderboard offline".
 - The server refuses scores above 100, times under 15 seconds, levels that aren't open, and anything from a frozen or closed room. Each player can send 10 scores a minute.
 - Rooms close by themselves after 24 hours.
+- **Students can download their own results** with **Download my results (CSV)** on the debrief and leaderboard screens: every attempt they made in the room, with a `counted` column showing which one the board uses (under the room's attempt mode at the time). It works while the room is open or frozen, but not once it has closed, and not for a removed nickname. It only works in the browser tab they played in, so remind students to download before closing the tab.

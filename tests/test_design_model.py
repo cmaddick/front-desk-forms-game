@@ -80,3 +80,66 @@ def test_row_source_typed_by_hand_shows_and_stores_the_first_column(dm):
         return c;
     """)
     assert result["boundField"] == result["displayField"] == "MembershipTypeID"
+
+
+def test_keyboard_label_goes_in_an_empty_form_header(js):
+    """A keyboard user can't drag between sections, so their first Label becomes the title (issue #17)."""
+    spots = js("""
+        const m = window.designModel;
+        const d = m.copyDesign(e.findLevel(pack, 'level1').startingDesign);  // no title yet
+        const first = m.nextFreeSpot(d, 'Label');
+        m.addControl(d, 'Label', first);
+        return [first.section, m.nextFreeSpot(d, 'Label').section, m.nextFreeSpot(d, 'TextBox').section];
+    """)
+    assert spots == ["Form Header", "Detail", "Detail"]
+
+
+# ------------------------------------------------------------ multiple selection
+
+
+def test_moving_several_controls_keeps_them_in_line_and_moves_labels_once(dm):
+    result = dm("""
+        const moved = m.moveControls(d, ['FirstName', 'Surname', 'lblSurname'], 16, 8);
+        const at = (n) => { const c = m.findControl(d, n); return [c.left, c.top]; };
+        return { moved, first: at('FirstName'), surname: at('Surname'), lblFirst: at('lblFirstName'), lblSurname: at('lblSurname'), mobile: at('Mobile') };
+    """)
+    assert result["moved"] == [16, 8]
+    assert result["first"] == [200, 24]
+    assert result["surname"] == [200, 64]
+    assert result["lblFirst"] == [40, 24]
+    assert result["lblSurname"] == [40, 64]  # selected and attached: moved once, not twice
+    assert result["mobile"] == [184, 136]  # not selected
+
+
+def test_a_group_stops_at_the_edge_of_the_section(dm):
+    result = dm("""
+        const moved = m.moveControls(d, ['FirstName', 'Surname'], -400, -100);
+        const at = (n) => { const c = m.findControl(d, n); return [c.left, c.top]; };
+        return { moved, first: at('FirstName'), surname: at('Surname'), lbl: at('lblFirstName') };
+    """)
+    assert result["moved"] == [-24, -16]  # the labels reach the edge first
+    assert result["lbl"] == [0, 0]
+    assert result["first"] == [160, 0]
+    assert result["surname"] == [160, 40]  # still 40 below FirstName
+
+
+def test_resizing_several_controls_changes_each_by_the_same_amount(dm):
+    result = dm("""
+        m.resizeControls(d, ['FirstName', 'Inducted'], 16, 8);
+        const size = (n) => { const c = m.findControl(d, n); return [c.width, c.height]; };
+        return [size('FirstName'), size('Inducted'), size('Surname')];
+    """)
+    assert result == [[240, 32], [40, 32], [220, 24]]  # sizes snap to the grid, as with one control
+
+
+def test_deleting_several_controls(dm):
+    names = dm("m.deleteControls(d, ['FirstName', 'lblFirstName', 'Surname']); return d.controls.map(c => c.name);")
+    for gone in ("FirstName", "lblFirstName", "Surname", "lblSurname"):
+        assert gone not in names
+    assert "Mobile" in names
+
+
+def test_a_selection_box_picks_every_control_it_touches(dm):
+    names = dm("return m.controlsInBox(d, 'Detail', { left: 300, top: 40, right: 320, bottom: 100 });")
+    assert names == ["Surname", "DateOfBirth"]
+    assert dm("return m.controlsInBox(d, 'Form Footer', { left: 300, top: 40, right: 320, bottom: 100 });") == []
